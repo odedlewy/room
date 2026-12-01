@@ -219,7 +219,6 @@ body.phone footer{font-size:12px;opacity:.45;text-align:center;padding:6px}
     <h1>מצטרפים לפעילות</h1>
     <p>כתבו את השם הפרטי שלכם</p>
     <input id="name" maxlength="16" placeholder="השם שלי" autocomplete="off">
-    <div class="gsel"><button id="gM" data-g="m">אני בן</button><button id="gF" data-g="f">אני בת</button></div>
     <input id="code" inputmode="numeric" maxlength="4" placeholder="קוד מהמסך (4 ספרות)" autocomplete="off">
     <button id="go">כניסה</button>
     <div class="err" id="err"></div>
@@ -889,12 +888,9 @@ function startPhone() {
   let pid = store.get('sn-pid'); if (!pid) { pid = newPid(); store.set('sn-pid', pid); }
   if (params.has('auto')) pid = 'a' + Math.random().toString(36).slice(2, 9);
   let P = null, joined = false, kicked = false, curKey = '', wake = null;
-  let gender = store.get('sn-g') || '';
+  const gender = 'm';   // כל המשפטים בלשון זכר (החלטת המורה)
   $('code').value = params.get('c') || ''; $('name').value = store.get('sn-name') || '';
   if (params.get('c')) { $('code').style.display = 'none'; }
-  const setG = g => { gender = g; store.set('sn-g', g); $('gM').classList.toggle('on', g === 'm'); $('gF').classList.toggle('on', g === 'f'); };
-  if (gender) setG(gender);
-  $('gM').onclick = () => setG('m'); $('gF').onclick = () => setG('f');
 
   /* ---------- משפטי חיזוק: [לבן, לבת] ---------- */
   const SAY = {
@@ -936,11 +932,10 @@ function startPhone() {
   $('go').onclick = () => {
     const code = $('code').value.trim(), name = $('name').value.trim();
     if (!name) { $('err').textContent = 'כתבו שם'; return; }
-    if (!gender) { $('err').textContent = 'בחרו "אני בן" או "אני בת"'; return; }
     if (!/^\d{4}$/.test(code)) { $('code').style.display = ''; $('err').textContent = 'הקלידו את הקוד בן 4 הספרות שעל המסך'; return; }
     store.set('sn-name', name); $('err').textContent = 'מתחבר...'; $('go').disabled = true; keepAwake();
     P = makePhone(code, {
-      onOpen: () => { joined = true; $('led').classList.add('on'); sendJoin(); $('join').classList.add('hidden'); $('app').classList.remove('hidden'); render({ kind:'wait', title:gender === 'f' ? 'נכנסת! ברוכה הבאה' : 'נכנסת! ברוך הבא', text:'הסתכלו על המסך' }); },
+      onOpen: () => { joined = true; $('led').classList.add('on'); sendJoin(); $('join').classList.add('hidden'); $('app').classList.remove('hidden'); render({ kind:'wait', title:'נכנסת! ברוך הבא', text:'הסתכלו על המסך' }); },
       onMsg, onState: s => { if (!joined) return; $('led').classList.toggle('on', s === 'connected'); if (s === 'connected') sendJoin(); },
       onError: m => { if (joined) return; $('err').textContent = m; $('go').disabled = false; }
     });
@@ -995,7 +990,7 @@ function startPhone() {
   }
 
   if (params.has('auto')) {
-    $('name').value = params.get('auto'); setG(Math.random() < .5 ? 'm' : 'f'); $('go').click();
+    $('name').value = params.get('auto'); $('go').click();
     setInterval(() => { const b = [...$('app').querySelectorAll('[data-i]')]; if (b.length && Math.random() < .4) b[Math.floor(Math.random() * b.length)].click(); }, 900);
   }
 }
