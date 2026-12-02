@@ -199,6 +199,75 @@ body.phone button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--hd)}
 .flash{animation:fl .9s}
 @keyframes fl{0%{background:#ffc49a}100%{background:var(--g)}}
 body.phone footer{font-size:12px;opacity:.45;text-align:center;padding:6px}
+/* ======================= סיעור מוחות (לבנדר וענבר) =======================
+   הצבעים מתחלפים רק כשהפעילות רצה: body.bs דורס את משתני האפרסק */
+body.bs{--g:#e3def0;--g2:#d6cfe8;--card:#f2eff8;--h:#5b3f9f;--hd:#3d2873;--ink:#231c34;--mut:#6d6485;--soft:#d9d0f0;--softd:#b3a6d6;
+  --a:#f2a33c;--ad:#bf7a1b;--ak:#2c1a02;--n0:#fbe3c4;--n1:#d9d0f0;--n2:#f6d6dd;--n3:#d3e6e3;--bad:#d2453b}
+.act.bsact{background:#5b3f9f;box-shadow:0 10px 0 #3d2873}
+.btn.acc{background:var(--a);color:var(--ak);box-shadow:0 8px 0 var(--ad)}.btn.acc.small{box-shadow:0 6px 0 var(--ad)}
+.bsask{position:absolute;top:170px;left:160px;right:160px;display:flex;flex-direction:column;gap:30px}
+.bsask h2{font-size:64px;font-weight:800;line-height:1.1}
+.bsask p{font-size:34px;color:var(--mut)}
+.bsask textarea{font:700 50px "Rubik","Arial Hebrew",Arial,sans-serif;height:270px;resize:none;border:4px solid transparent;border-radius:30px;padding:28px 36px;background:var(--card);color:var(--ink);line-height:1.25;outline:none;user-select:text;-webkit-user-select:text}
+.bsask textarea:focus{border-color:var(--h)}
+.bsask .row2{display:flex;gap:26px;align-items:center}
+.bsq{position:absolute;left:60px;right:60px;top:130px;height:150px;background:var(--card);border-radius:30px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.2;padding:0 260px}
+.bsq .n{position:absolute;right:40px;top:50%;transform:translateY(-50%);text-align:center;font-size:28px;color:var(--mut);font-weight:500;line-height:1.1;width:180px}
+.bsq .n b{display:block;font-size:72px;color:var(--ink);font-weight:900}
+.bsq .st{position:absolute;left:40px;top:50%;transform:translateY(-50%);font-size:28px;font-weight:700;color:var(--h);width:190px;line-height:1.25}
+.bswall{position:absolute;left:60px;right:60px;top:304px;height:508px;display:grid;gap:18px}
+.idea{border-radius:22px;padding:10px 22px;font-weight:600;line-height:1.22;display:flex;align-items:center;position:relative;color:var(--ink);overflow:hidden;overflow-wrap:anywhere;animation:pop .45s}
+.idea.t0{background:var(--n0)}.idea.t1{background:var(--n1)}.idea.t2{background:var(--n2)}.idea.t3{background:var(--n3)}
+.idea.mg{overflow:visible}
+.idea.mg::after{content:attr(data-x);position:absolute;top:-14px;left:-8px;background:var(--a);color:var(--ak);font-size:22px;font-weight:800;border-radius:30px;padding:2px 16px;white-space:nowrap}
+.pick .idea{cursor:pointer}
+.idea.sel{box-shadow:0 0 0 7px var(--h)}
+.idea.arm{background:var(--bad);color:#fff}
+.bswait{position:absolute;inset:304px 60px auto 60px;text-align:center;font-size:44px;color:var(--mut);padding-top:150px}
+.bshint{position:absolute;top:858px;right:60px;font-size:28px;color:var(--mut);max-width:760px;text-align:right;line-height:1.35}
+/* שחזור ותוצאות */
+.bsboard{position:absolute;top:136px;left:60px;right:60px;height:780px}
+.ctl.bsend{top:944px}
+.bsrow{position:absolute;display:flex;align-items:center;gap:20px;background:var(--card);border-radius:20px;padding:0 26px;font-weight:700;overflow:hidden;transition:top .55s cubic-bezier(.2,.8,.2,1),right .55s cubic-bezier(.2,.8,.2,1)}
+.bsrow .fill{position:absolute;inset:0 0 0 auto;width:0;background:var(--soft);transition:width 1.2s cubic-bezier(.2,.8,.2,1);z-index:0}
+.bsrow>*{position:relative;z-index:1}
+.bsrow .rk{border-radius:50%;background:var(--g2);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.bsrow .tx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsrow .pt{font-weight:900;direction:ltr;opacity:0;transition:opacity .6s;flex:none}
+.bsboard.shown .pt{opacity:1}
+.bsrow.top1{background:var(--h);color:#fff}.bsrow.top1 .fill{background:#7a5cc4}.bsrow.top1 .rk{background:rgba(255,255,255,.25)}
+.bsrow.bump{animation:bump .5s}
+@keyframes bump{40%{box-shadow:0 0 0 6px var(--a)}}
+.bsside{font-size:64px;font-weight:800;text-align:center;line-height:1.25;margin-top:60px}
+.bsside small{display:block;font-size:40px;color:var(--mut);font-weight:500;margin-top:40px}
+/* טלפון */
+body.phone.bs main.top{justify-content:flex-start}
+.pin{display:flex;flex-direction:column;gap:10px}
+.pin textarea{width:100%;font:500 21px "Rubik","Arial Hebrew",Arial,sans-serif;padding:14px;border-radius:14px;border:3px solid transparent;background:var(--card);color:var(--ink);resize:none;height:96px;outline:none;user-select:text;-webkit-user-select:text;text-align:right}
+.pin textarea:focus{border-color:var(--h)}
+.pin .cc{font-size:14px;color:var(--mut);text-align:left}
+.mine{display:flex;flex-direction:column;gap:8px;text-align:right}
+.mine h3{font-size:17px;color:var(--mut);font-weight:600}
+.mine div{background:var(--card);border-radius:12px;padding:10px 14px;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.mine div.pend{opacity:.55}
+.ptop{position:sticky;top:0;z-index:2;background:var(--g);padding-bottom:8px;display:flex;flex-direction:column;gap:8px}
+.left{background:var(--card);border-radius:16px;padding:10px;font-size:16px;color:var(--mut);font-weight:500}
+.left b{display:block;font-size:44px;line-height:1.05;color:var(--ink);font-weight:900}
+.pbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.pbar i{display:block;height:100%;background:var(--a);transition:width .25s}
+.prow{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:8px 10px;text-align:right}
+.prow .t{flex:1;font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+body.phone .prow button{width:46px;height:46px;padding:0;border-radius:12px;background:var(--g);color:var(--ink);box-shadow:0 3px 0 var(--softd);font-size:26px;font-weight:800;flex:none}
+body.phone .prow button:disabled{opacity:.3}
+.prow .v{width:30px;text-align:center;font-size:24px;font-weight:900;flex:none}
+.prow.on .v{color:var(--h)}
+.prow.own{opacity:.55}.prow.own em{font-style:normal;font-size:14px;color:var(--mut);flex:none}
+.conf{display:flex;flex-direction:column;gap:8px;text-align:right}
+.conf div{display:flex;gap:12px;background:var(--card);border-radius:12px;padding:10px 14px;font-size:17px;line-height:1.3}
+.conf div b{color:var(--h);font-size:20px;flex:none;min-width:28px}
+.conf div span{flex:1;overflow-wrap:anywhere}
+body.phone button.sec{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--softd)}
+body.bs.flash{animation:flb .9s}
+@keyframes flb{0%{background:#d3c4f2}100%{background:var(--g)}}
 </style>
 </head>
 <body>
@@ -583,7 +652,7 @@ function startHost() {
     if (S.act && S.act.stop) S.act.stop();
     S.act = null;
     Core.view({ kind:'wait', title:'נכנסת!', text:'עוד רגע מתחילים. הסתכלו על המסך.' });
-    const acts = ACTIVITIES.map((a, i) => '<div class="act" data-act="open" data-i="' + i + '"><div class="ic">' + a.icon + '</div><div class="nm">' + esc(a.name) + '</div><div class="ds">' + esc(a.desc) + '</div></div>').join('') +
+    const acts = ACTIVITIES.map((a, i) => '<div class="act' + (a.cls ? ' ' + a.cls : '') + '" data-act="open" data-i="' + i + '"><div class="ic">' + a.icon + '</div><div class="nm">' + esc(a.name) + '</div><div class="ds">' + esc(a.desc) + '</div></div>').join('') +
       '<div class="act soon"><div class="nm" style="font-size:40px">עוד פעילויות</div><div class="ds">בקרוב</div></div>';
     Core.screen('<div class="hdr"><span>סנאפ <span class="sub">· כיתה בזמן אמת</span></span><span class="sub">בחרו פעילות</span></div>' +
       joinCard('qrMain') + netButton() +
@@ -1236,8 +1305,316 @@ function startHost() {
              open: () => load().then(pick), onAct, next, reveal: () => { if (G && G.phase === 'q') reveal(); }, pause, stop, onNewPlayer, sideBoard, hold, resume, onRekey };
   })();
 
+  /* ============================================================
+     פעילות: סיעור מוחות
+     שלבים: ask (המורה כותב שאלה) → ideas (התלמידים שולחים רעיונות) → merge (המורה מאחד רעיונות זהים)
+            → vote (כל תלמיד מחלק 25 נקודות) → replay (שחזור ההצבעה קול אחרי קול) → final (הנקודות)
+     ניקוד הוגן לרעיון מאוחד: ממוצע הנקודות לכל מצביע שהיה מותר לו לתת לרעיון,
+     כפול מספר התלמידים ששלחו הצבעה, מעוגל. ככה זה נראה כמו נקודות רגילות.
+     ============================================================ */
+  const BRAIN = (() => {
+    const TOTAL = 25, PER = 10, MAXLEN = 80, TH = 'bs';
+    let B = null, lastQ = '';
+    const SIMIDEAS = ['עמודי שמש על גגות בית הספר', 'להפוך חניון לגינה קהילתית', 'תחבורה ציבורית חינם לבני נוער', 'לאסוף מי גשמים מהמרזבים', 'יום בשבוע בלי מכוניות', 'תיבת החלפת בגדים בכל שכבה', 'השקיה בטפטוף במקום ממטרות', 'בקבוק רב פעמי לכל תלמיד', 'לכבות מזגנים בהפסקות', 'נורות חסכוניות בכל הכיתות', 'מכונת מחזור בקבוקים בכניסה', 'שיעורים בחוץ כשנעים'];
+    const waitV = (title, text) => ({ kind:'wait', title, text, th:TH });
+    const clean = t => String(t || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAXLEN);
+
+    function open() { document.body.classList.add('bs'); ask(); }
+    function stop() { if (B) { clearTimeout(B.rt); B.simT.forEach(clearTimeout); } B = null; document.body.classList.remove('bs'); }
+
+    /* ---------- שלב 1: המורה כותב שאלה ---------- */
+    function ask() {
+      if (B) { clearTimeout(B.rt); B.simT.forEach(clearTimeout); }
+      B = { phase:'ask', q:'', base:[], groups:[], sel:[], mine:{}, ballots:[], voted:{}, seq:0, vid:'', simT:[], rt:0, closeArm:0, drawn:new Set() };
+      Core.view(waitV('עוד רגע מתחילים', 'המורה כותב שאלה. הסתכלו על המסך.'));
+      Core.screen(Core.header('סיעור מוחות', 'כתיבת השאלה') +
+        '<div class="bsask"><h2>על מה חושבים היום?</h2><p>כתבו שאלה. היא תופיע על המסך ובטלפונים, והתלמידים ישלחו רעיונות.</p>' +
+        '<textarea id="bsQ" maxlength="160" placeholder="למשל: איך בית הספר שלנו יכול לחסוך במים ובאנרגיה?"></textarea>' +
+        '<div class="row2"><button class="btn" data-act="go">התחלת איסוף הרעיונות</button><button class="btn sec small" data-act="lobby">חזרה ללובי</button></div></div>',
+        { go: () => startIdeas(), lobby: () => Core.home() });
+      const ta = $('bsQ'); ta.value = lastQ; ta.focus();
+      ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); startIdeas(); } });
+      Core.side();
+    }
+
+    /* ---------- שלב 2: איסוף רעיונות ---------- */
+    function startIdeas() {
+      const q = String(($('bsQ') || {}).value || '').replace(/\s+/g, ' ').trim();
+      if (!q) { Core.toast('כתבו שאלה קודם', 'bad'); return; }
+      lastQ = q; B.q = q; B.phase = 'ideas'; B.vid = 'i' + Date.now() % 1000000;
+      Core.view({ kind:'ideas', id:B.vid, q, max:MAXLEN, th:TH });
+      Core.SND.start();
+      drawWall();
+      simIdeas();
+    }
+    function onIdea(pid, d) {
+      const t = clean(d.x), k = String(d.k || '').slice(0, 20); if (!t) return;
+      const m = B.mine[pid] = B.mine[pid] || { ks:[], ts:[] };
+      if (k && m.ks.includes(k)) return;          // אותו רעיון שהגיע פעמיים
+      m.ks.push(k); m.ts.push(t);
+      const p = S.players[pid];
+      B.base.push({ id:'b' + (++B.seq), t, by:pid, n:B.seq, tint:B.seq % 4 });
+      if (p && !p.sim) Core.viewFor(pid, { kind:'ideas', id:B.vid, q:B.q, max:MAXLEN, th:TH, mine:m.ts, ks:m.ks, quiet:1 });
+      Core.SND.blip();
+      drawWall(true);
+    }
+
+    /* רשימת הרעיונות כפי שהם על המסך: רעיונות בודדים + רעיונות מאוחדים, לפי סדר ההגעה */
+    function items() {
+      const inG = new Set(); B.groups.forEach(g => g.parts.forEach(id => inG.add(id)));
+      const byId = id => B.base.find(b => b.id === id);
+      const out = B.base.filter(b => !inG.has(b.id)).map(b => ({ id:b.id, t:b.t, n:b.n, tint:b.tint, by:[b.by], parts:1 }));
+      B.groups.forEach(g => { const ps = g.parts.map(byId).filter(Boolean); out.push({ id:g.id, t:g.t, n:Math.min(...ps.map(p => p.n)), tint:g.tint, by:[...new Set(ps.map(p => p.by))], parts:ps.length, group:true }); });
+      return out.sort((a, b) => a.n - b.n);
+    }
+
+    /* גודל הכרטיסים מתאים את עצמו למספר הרעיונות */
+    function grid(n) {
+      const W = 1800, H = 508, G = 18; let best = { c:1, s:-1 };
+      for (let c = 1; c <= 8; c++) {
+        const r = Math.ceil(n / c), w = (W - (c - 1) * G) / c, h = (H - (r - 1) * G) / r;
+        const s = Math.min(w / 3.4, h); if (s > best.s) best = { c, r, w, h, s };
+      }
+      return best;
+    }
+    function fontFor(t, w, h) {
+      const f = Math.sqrt(.55 * (w - 44) * (h - 20) / (Math.max(t.length, 6) * .72));
+      return Math.max(16, Math.min(46, Math.floor(f), Math.floor(h * .42)));
+    }
+    function drawWall(update) {
+      const its = items(), n = its.length, ph = B.phase;
+      const sub = { ideas:'שולחים רעיונות', merge:'מאחדים רעיונות זהים', vote:'מחלקים נקודות' }[ph];
+      const qf = B.q.length > 110 ? 36 : B.q.length > 70 ? 44 : B.q.length > 40 ? 52 : 58;
+      const L = grid(Math.max(n, 1));
+      const st = ph === 'vote' ? '<div class="n"><b id="bsVc">' + Object.keys(B.voted).length + '</b>מתוך <span id="bsVo">' + Core.online().length + '</span> הצביעו</div>'
+        : '<div class="n"><b>' + n + '</b>' + (n === 1 ? 'רעיון' : 'רעיונות') + '</div>';
+      const cards = n ? '<div class="bswall' + (ph === 'merge' ? ' pick' : '') + '" id="bsWall" style="grid-template-columns:repeat(' + L.c + ',minmax(0,1fr));grid-template-rows:repeat(' + L.r + ',minmax(0,1fr))">' +
+        its.map(it => '<div class="idea t' + it.tint + (it.group ? ' mg' : '') + (B.sel.includes(it.id) ? ' sel' : '') + '" data-id="' + it.id + '"' + (it.group ? ' data-x="מאוחד מ-' + it.parts + '"' : '') + ' style="font-size:' + fontFor(it.t, L.w, L.h) + 'px' + (update && !B.drawn.has(it.id) ? '' : ';animation:none') + '">' + esc(it.t) + '</div>').join('') + '</div>'
+        : '<div class="bswait">מחכים לרעיון הראשון...</div>';
+      B.drawn = new Set(its.map(i => i.id));
+      let ctl = '', hint = '';
+      if (ph === 'ideas') ctl = '<button class="btn" data-act="stopI">עצירת הרעיונות</button>';
+      else if (ph === 'merge') {
+        const sg = B.sel.length === 1 && B.groups.find(g => g.id === B.sel[0]);
+        ctl = '<button class="btn" data-act="release">שחרור ההצבעה</button>' +
+          (B.sel.length >= 2 ? '<button class="btn acc small" data-act="merge" style="align-self:center">איחוד ' + B.sel.length + ' הנבחרים</button>' : '') +
+          (sg ? '<button class="btn sec small" data-act="split" style="align-self:center">ביטול האיחוד</button>' : '') +
+          (B.sel.length ? '<button class="btn sec small" data-act="clear" style="align-self:center">ניקוי הבחירה</button>' : '');
+        hint = 'לחצו על רעיונות זהים כדי לבחור אותם, ואז "איחוד". נשאר הנוסח של הרעיון הראשון שנבחר.';
+      } else if (ph === 'vote') ctl = '<button class="btn" data-act="close">סגירת ההצבעה</button>';
+      Core.screen(Core.header('סיעור מוחות', sub) +
+        '<div class="bsq" style="font-size:' + qf + 'px">' + esc(B.q) + st + '</div>' + cards +
+        '<div class="ctl">' + ctl + '</div>' + (hint ? '<div class="bshint">' + hint + '</div>' : ''),
+        { stopI: () => stopIdeas(), release: () => release(), merge: () => merge(), split: () => split(), clear: () => { B.sel = []; drawWall(); },
+          close: el => Core.arm(el, () => closeVote(), 'לחצו שוב לסגירה') });
+      if (ph === 'merge') $('bsWall') && $('bsWall').addEventListener('click', e => {
+        const c = e.target.closest('.idea'); if (!c) return;
+        const id = c.dataset.id, i = B.sel.indexOf(id);
+        if (i >= 0) B.sel.splice(i, 1); else B.sel.push(id);
+        Core.tone(520, .05, 'triangle', .08); drawWall();
+      });
+      Core.side();
+    }
+
+    /* ---------- שלב 3: איחוד ---------- */
+    function stopIdeas() {
+      if (B.phase !== 'ideas') return;
+      B.phase = 'merge'; B.sel = []; B.simT.forEach(clearTimeout); B.simT = [];
+      Core.view(waitV('הרעיונות נאספו!', 'המורה מסדר את הרעיונות. עוד רגע מצביעים.'));
+      drawWall();
+    }
+    function merge() {
+      if (B.sel.length < 2) return;
+      const parts = [], first = B.sel[0];
+      const fg = B.groups.find(g => g.id === first), fb = B.base.find(b => b.id === first);
+      B.sel.forEach(id => { const g = B.groups.find(x => x.id === id); if (g) { parts.push(...g.parts); B.groups = B.groups.filter(x => x !== g); } else parts.push(id); });
+      B.groups.push({ id:'g' + (++B.seq), parts, t:fg ? fg.t : fb.t, tint:fg ? fg.tint : fb.tint });
+      B.sel = []; Core.toast('אוחדו ' + parts.length + ' רעיונות'); drawWall();
+    }
+    function split() {
+      const g = B.groups.find(x => x.id === B.sel[0]); if (!g) return;
+      B.groups = B.groups.filter(x => x !== g); B.sel = []; Core.toast('האיחוד בוטל'); drawWall();
+    }
+
+    /* ---------- שלב 4: הצבעה ---------- */
+    function voteView(pid) {
+      return { kind:'points', id:B.vid, q:B.q, total:TOTAL, per:PER, th:TH, items:B.items.map(it => ({ id:it.id, t:it.t, own:it.by.includes(pid) ? 1 : 0 })) };
+    }
+    function release() {
+      if (B.phase !== 'merge') return;
+      B.items = items();
+      if (!B.items.length) { Core.toast('אין רעיונות להצבעה', 'bad'); return; }
+      B.phase = 'vote'; B.sel = []; B.vid = 'v' + Date.now() % 1000000;
+      Core.view(waitV('ההצבעה מתחילה', 'רגע...'));
+      Core.list().forEach(p => Core.viewFor(p.pid, voteView(p.pid)));
+      Core.SND.start(); drawWall(); simVotes();
+    }
+    function onVote(pid, d) {
+      if (B.voted[pid] || d.id !== B.vid || !d.alloc || typeof d.alloc !== 'object') return;
+      const alloc = {}; let sum = 0;
+      for (const it of B.items) {
+        const v = Math.floor(+d.alloc[it.id] || 0); if (!v) continue;
+        if (v < 0 || v > PER || it.by.includes(pid)) return;   // הצבעה לא תקינה לא נקלטת
+        alloc[it.id] = v; sum += v;
+      }
+      if (sum > TOTAL) return;
+      B.voted[pid] = 1; B.ballots.push({ pid, alloc, sum });
+      Core.viewFor(pid, waitV('ההצבעה נשלחה!', 'תודה. מחכים לשאר הכיתה.'));
+      Core.SND.blip(); voteCount();
+    }
+    function voteCount() {
+      if ($('bsVc')) $('bsVc').textContent = Object.keys(B.voted).length;
+      const on = Core.online(); if ($('bsVo')) $('bsVo').textContent = on.length;
+      if (on.length && on.every(p => B.voted[p.pid])) setTimeout(() => { if (B && B.phase === 'vote' && Core.online().every(p => B.voted[p.pid])) closeVote(); }, 900);
+    }
+
+    /* ---------- שלב 5: שחזור ההצבעה ---------- */
+    function scores(upTo) {
+      const N = B.ballots.length;
+      return B.items.map(it => {
+        const elig = B.ballots.filter(b => !it.by.includes(b.pid)).length;
+        const raw = B.ballots.slice(0, upTo).reduce((s, b) => s + (b.alloc[it.id] || 0), 0);
+        const rawAll = B.ballots.reduce((s, b) => s + (b.alloc[it.id] || 0), 0);
+        return { it, raw, rawAll, elig, pts:elig ? Math.round(raw / elig * N) : 0 };
+      });
+    }
+    const order = sc => sc.slice().sort((a, b) => b.pts - a.pts || b.raw - a.raw || a.it.n - b.it.n);
+    function closeVote() {
+      if (!B || B.phase !== 'vote') return;
+      B.phase = 'replay'; B.simT.forEach(clearTimeout); B.simT = [];
+      Core.view(waitV('ההצבעה נסגרה', 'הסתכלו על המסך.'));
+      if (!B.ballots.length) { Core.toast('אף אחד לא הצביע'); }
+      const n = B.items.length, cols = n > 30 ? 3 : n > 12 ? 2 : 1, per = Math.ceil(n / cols);
+      const H = 780, gap = per > 14 ? 8 : 14, rh = Math.min(96, Math.floor((H - (per - 1) * gap) / per));
+      const cw = cols === 3 ? 588 : cols === 2 ? 891 : 1500, fs = Math.max(16, Math.min(44, Math.floor(rh * .46)));
+      B.lay = { cols, per, rh, gap, cw, fs };
+      Core.screen(Core.header('סיעור מוחות', 'שחזור ההצבעה') +
+        '<div class="bsboard" id="bsB">' + B.items.map(it => '<div class="bsrow" id="r_' + it.id + '" style="height:' + rh + 'px;width:' + cw + 'px;font-size:' + fs + 'px"><div class="fill"></div><span class="rk" style="width:' + Math.round(rh * .66) + 'px;height:' + Math.round(rh * .66) + 'px;font-size:' + Math.round(fs * .8) + 'px"></span><span class="tx">' + esc(it.t) + '</span><span class="pt"></span></div>').join('') + '</div>' +
+        '<div class="ctl" id="bsCtl"></div>', {});
+      B.step = 0; place(order(scores(0)), true);
+      B.rt = setTimeout(stepReplay, 1200);
+      Core.side();
+    }
+    function place(sorted, instant) {
+      const L = B.lay, sideOff = (1800 - L.cw) / 2;
+      sorted.forEach((s, i) => {
+        const el = $('r_' + s.it.id); if (!el) return;
+        const col = Math.floor(i / L.per), row = i % L.per;
+        if (instant) el.style.transition = 'none';
+        el.style.top = row * (L.rh + L.gap) + 'px';
+        el.style.right = (L.cols > 1 ? col * (L.cw + 18) : sideOff) + 'px';
+        el.querySelector('.rk').textContent = i + 1;
+        if (instant) { void el.offsetWidth; el.style.transition = ''; }
+      });
+    }
+    function stepReplay() {
+      if (!B || B.phase !== 'replay') return;
+      const N = B.ballots.length;
+      if (B.step >= N) { final(); return; }
+      B.step++;
+      place(order(scores(B.step)));
+      Object.keys(B.ballots[B.step - 1].alloc).forEach(id => { const el = $('r_' + id); if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } });
+      Core.tone(500 + Math.min(B.step, 30) * 18, .08, 'triangle', .07);
+      const hd = $('main').querySelector('.hdr .sub'); if (hd) hd.textContent = '· שחזור ההצבעה: ' + B.step + ' מתוך ' + N;
+      B.rt = setTimeout(stepReplay, Math.max(450, Math.min(1400, 18000 / N)));
+    }
+
+    /* ---------- שלב 6: הנקודות ---------- */
+    function final() {
+      B.phase = 'final';
+      const sorted = order(scores(B.ballots.length)), max = Math.max(1, ...sorted.map(s => s.pts));
+      B.final = sorted;
+      place(sorted);
+      sorted.forEach((s, i) => {
+        const el = $('r_' + s.it.id); if (!el) return;
+        el.querySelector('.pt').textContent = fmt(s.pts);
+        if (i === 0 && s.pts > 0) el.classList.add('top1');
+        requestAnimationFrame(() => { el.querySelector('.fill').style.width = (100 * s.pts / max) + '%'; });
+      });
+      $('bsB').classList.add('shown');
+      const hd = $('main').querySelector('.hdr .sub'); if (hd) hd.textContent = '· התוצאות';
+      $('bsCtl').classList.add('bsend');
+      $('bsCtl').innerHTML = '<button class="btn acc small" data-act="save">שמירת קובץ תוצאות</button><button class="btn sec small" data-act="again">שאלה חדשה</button><button class="btn sec small" data-act="lobby">ללובי</button>';
+      S.handlers = { save: () => saveFile(), again: () => ask(), lobby: () => Core.home() };
+      Core.view(waitV('הנה התוצאות!', 'תודה שהשתתפת. הסתכלו על המסך.'));
+      Core.SND.win(); Core.side();
+    }
+    async function saveFile() {
+      try { await Core.lib(LIB_XLSX); } catch (_) { Core.toast('לא הצלחתי לטעון את רכיב האקסל', 'bad'); return; }
+      const N = B.ballots.length, byId = id => B.base.find(b => b.id === id);
+      const res = [['שאלה', B.q], ['מספר מצביעים', N], [], ['מקום', 'רעיון', 'נקודות', 'מאוחד מכמה רעיונות', 'סך הנקודות שקיבל', 'מצביעים שיכלו לתת לו נקודות']];
+      B.final.forEach((s, i) => res.push([i + 1, s.it.t, s.pts, s.it.parts, s.rawAll, s.elig]));
+      res.push([], ['הנקודות בטבלה: ממוצע הנקודות לכל מצביע שיכול היה לתת לרעיון, כפול מספר המצביעים, מעוגל.']);
+      const ideasS = [['מספר', 'הרעיון כפי שנשלח', 'אוחד לתוך']];
+      B.base.forEach(b => { const g = B.groups.find(x => x.parts.includes(b.id)); ideasS.push([b.n, b.t, g ? g.t : '']); });
+      const wb = XLSX.utils.book_new();
+      const w1 = XLSX.utils.aoa_to_sheet(res); w1['!cols'] = [{ wch:8 }, { wch:50 }, { wch:10 }, { wch:18 }, { wch:18 }, { wch:24 }];
+      const w2 = XLSX.utils.aoa_to_sheet(ideasS); w2['!cols'] = [{ wch:8 }, { wch:50 }, { wch:50 }];
+      XLSX.utils.book_append_sheet(wb, w1, 'תוצאות'); XLSX.utils.book_append_sheet(wb, w2, 'כל הרעיונות');
+      wb.Workbook = { Views:[{ RTL:true }] };
+      const d = new Date(), ds = d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear();
+      const name = 'סיעור מוחות - ' + B.q.replace(/[\\/:*?"<>|]/g, '').slice(0, 40).trim() + ' - ' + ds + '.xlsx';
+      Core.download(new Blob([XLSX.write(wb, { bookType:'xlsx', type:'array' })], { type:'application/octet-stream' }), name);
+      Core.toast('הקובץ נשמר בתיקיית ההורדות');
+    }
+
+    /* ---------- תלמידים מדומים (מקש T) ---------- */
+    function simIdeas() {
+      Core.list().filter(p => p.sim && p.online).forEach(p => {
+        const k = 1 + Math.floor(Math.random() * 3);
+        for (let j = 0; j < k; j++) B.simT.push(setTimeout(() => { if (B && B.phase === 'ideas') onIdea(p.pid, { x:SIMIDEAS[Math.floor(Math.random() * SIMIDEAS.length)], k:'s' + Math.random() }); }, 1200 + Math.random() * 9000));
+      });
+    }
+    function simVotes() {
+      Core.list().filter(p => p.sim && p.online).forEach(p => {
+        B.simT.push(setTimeout(() => {
+          if (!B || B.phase !== 'vote') return;
+          const ok = B.items.filter(it => !it.by.includes(p.pid)), alloc = {}; let left = TOTAL;
+          for (let g = 0; g < 40 && left > 0 && ok.length; g++) { const it = ok[Math.floor(Math.random() * ok.length)], c = alloc[it.id] || 0; if (c < PER) { const v = Math.min(left, PER - c, 1 + Math.floor(Math.random() * 5)); alloc[it.id] = c + v; left -= v; } }
+          onVote(p.pid, { id:B.vid, alloc });
+        }, 2000 + Math.random() * 8000));
+      });
+    }
+
+    /* ---------- חיבור לליבה ---------- */
+    function onAct(pid, d) {
+      if (!B) return;
+      if (B.phase === 'ideas' && d.id === B.vid && d.x != null) onIdea(pid, d);
+      else if (B.phase === 'vote' && d.alloc) onVote(pid, d);
+    }
+    function onNewPlayer(p) {
+      if (!B) return;
+      if (B.phase === 'vote') S.pview[p.pid] = voteView(p.pid);
+      if (B.phase === 'ideas' && p.sim) B.simT.push(setTimeout(() => { if (B && B.phase === 'ideas') onIdea(p.pid, { x:SIMIDEAS[Math.floor(Math.random() * SIMIDEAS.length)], k:'s' + Math.random() }); }, 1500 + Math.random() * 4000));
+      if (B.phase === 'vote' && p.sim) simVotes();
+    }
+    function onPlayers() { if (B && B.phase === 'vote') voteCount(); }
+    function onRekey(op, pid) {
+      if (!B) return;
+      B.base.forEach(b => { if (b.by === op) b.by = pid; });
+      (B.items || []).forEach(it => { it.by = it.by.map(x => x === op ? pid : x); });
+      B.ballots.forEach(b => { if (b.pid === op) b.pid = pid; });
+      if (B.voted[op]) { B.voted[pid] = 1; delete B.voted[op]; }
+      if (B.mine[op]) { B.mine[pid] = B.mine[op]; delete B.mine[op]; }
+    }
+    function next() {
+      if (!B) return;
+      if (B.phase === 'ask') startIdeas();
+      else if (B.phase === 'ideas') stopIdeas();
+      else if (B.phase === 'merge') release();
+      else if (B.phase === 'vote') { if (B.closeArm) closeVote(); else { B.closeArm = 1; Core.toast('לחצו שוב כדי לסגור את ההצבעה'); setTimeout(() => { if (B) B.closeArm = 0; }, 3000); } }
+    }
+    function sideBoard() {
+      if (!B || !B.q) return '<h2>סיעור מוחות</h2><div class="bsside"><small>מחכים לשאלה...</small></div>';
+      const n = items().length;
+      return '<h2>השאלה</h2><div class="bsside">' + esc(B.q) + '<small>' + (B.phase === 'vote' ? 'הצביעו ' + Object.keys(B.voted).length + ' מתוך ' + Core.online().length : n + ' רעיונות') + '</small></div>';
+    }
+    return { id:'brainstorm', icon:'✦', name:'סיעור מוחות', desc:'רעיונות מהטלפון והצבעה בנקודות', cls:'bsact',
+             open, stop, onAct, next, onNewPlayer, onPlayers, onRekey, sideBoard };
+  })();
+
   /* רשימת הפעילויות. פעילות חדשה נכנסת כאן. */
-  const ACTIVITIES = [TRIVIA];
+  const ACTIVITIES = [TRIVIA, BRAIN];
 
   window.__S = S; window.__Core = Core;
   fit();
@@ -1335,10 +1712,11 @@ function startPhone() {
     if (!m || typeof m !== 'object' || kicked) return;
     if (m.t === 'hi') { $('me').textContent = m.name; }
     else if (m.t === 'kicked') { kicked = true; joined = false; P && P.close && P.close(); render({ kind:'kicked' }); }
-    else if (m.t === 'view' && m.v) { const key = JSON.stringify(m.v); if (key === curKey) return; curKey = key; render(m.v); notify(); }
+    else if (m.t === 'view' && m.v) { const key = JSON.stringify(m.v); if (key === curKey) return; curKey = key; render(m.v); if (!m.v.quiet) notify(); }
   }
   function notify() { document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash'); try { navigator.vibrate && navigator.vibrate(80); } catch (_) {} }
   const act = (v, extra) => P && P.send(Object.assign({ t:'act', id:v.id }, extra));
+  let IDP = { pend:[] }, PV = { id:'' };
   const TR = { up:['▲', 'up'], down:['▼', 'down'], same:['↔', 'same'] };
 
   /* תצוגות כלליות. פעילות חדשה יכולה להשתמש בהן, או להוסיף כאן סוג תצוגה חדש. */
@@ -1369,6 +1747,71 @@ function startPhone() {
       if (v.score > 0) lines.push('צברת <b>' + fmt(v.score) + '</b> נקודות');
       return '<div class="emo">🎉</div><h1>' + esc(say('end')) + '</h1>' + (lines.length ? '<div class="sum">' + lines.map(l => '<div>' + l + '</div>').join('') + '</div>' : '<p>' + (gender === 'f' ? 'תודה שהשתתפת! בפעם הבאה זה שלך.' : 'תודה שהשתתפת! בפעם הבאה זה שלך.') + '</p>') + '<p>הסתכלו על המסך</p>';
     },
+    /* סיעור מוחות: שליחת רעיונות. כשמגיע אישור מהמורה רק הרשימה מתעדכנת, והטקסט שבאמצע ההקלדה נשאר */
+    ideas: (v, a) => {
+      const ks = v.ks || [];
+      IDP.pend = IDP.pend.filter(x => !ks.includes(x.k));
+      const drawMine = () => {
+        const all = (v.mine || []).map(t => ({ t })).concat(IDP.pend.map(x => ({ t:x.t, p:1 }))).reverse();
+        $('idMine').innerHTML = all.length ? '<h3>שלחת ' + (all.length === 1 ? 'רעיון אחד' : all.length + ' רעיונות') + '. אפשר לשלוח עוד!</h3>' + all.map(x => '<div' + (x.p ? ' class="pend"' : '') + '>' + esc(x.t) + '</div>').join('') : '';
+      };
+      if (a.dataset.vid === v.id && $('idIn')) { drawMine(); return null; }
+      a.dataset.vid = v.id; IDP.pend = [];
+      a.innerHTML = '<div class="pq">' + esc(v.q) + '</div><div class="pin"><textarea id="idIn" maxlength="' + (v.max || 80) + '" placeholder="כתבו רעיון אחד..."></textarea>' +
+        '<div class="cc" id="idCc">0/' + (v.max || 80) + '</div><button id="idGo">שליחת הרעיון</button></div><div class="mine" id="idMine"></div>';
+      const ta = $('idIn'), send = () => {
+        const t = ta.value.replace(/\s+/g, ' ').trim(); if (!t) { ta.focus(); return; }
+        const k = 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        act(v, { x:t, k }); IDP.pend.push({ k, t }); ta.value = ''; $('idCc').textContent = '0/' + (v.max || 80); drawMine(); ta.focus();
+      };
+      ta.oninput = () => { $('idCc').textContent = ta.value.length + '/' + (v.max || 80); };
+      ta.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); send(); } };
+      $('idGo').onclick = send;
+      drawMine();
+      return null;
+    },
+    /* סיעור מוחות: חלוקת נקודות, ואז אישור לפני שליחה. אחרי השליחה אין שינויים */
+    points: (v, a) => {
+      if (PV.id !== v.id) PV = { id:v.id, alloc:{}, conf:false };
+      const used = () => Object.values(PV.alloc).reduce((s, x) => s + x, 0);
+      const refresh = () => {
+        const u = used(), left = v.total - u;
+        $('pLeft').textContent = left; $('pBar').style.width = (100 * u / v.total) + '%';
+        a.querySelectorAll('.prow[data-id]').forEach(r => {
+          const c = PV.alloc[r.dataset.id] || 0;
+          r.querySelector('.v').textContent = c; r.classList.toggle('on', c > 0);
+          r.querySelector('[data-d="1"]').disabled = c >= v.per || left <= 0;
+          r.querySelector('[data-d="-1"]').disabled = c <= 0;
+        });
+      };
+      const confirmView = () => {
+        const u = used(), left = v.total - u, chosen = v.items.filter(it => PV.alloc[it.id] > 0);
+        a.innerHTML = '<h1>לשלוח את ההצבעה?</h1>' +
+          (chosen.length ? '<div class="conf">' + chosen.map(it => '<div><b>' + PV.alloc[it.id] + '</b><span>' + esc(it.t) + '</span></div>').join('') + '</div>' : '<p>לא חילקת נקודות לאף רעיון.</p>') +
+          (left > 0 && chosen.length ? '<p>נשארו ' + left + ' נקודות שלא חילקת. זה בסדר.</p>' : '') +
+          '<p><b>אחרי השליחה אי אפשר לשנות.</b></p><button id="pYes">כן, לשלוח</button><button class="sec" id="pBack">חזרה לשינויים</button>';
+        $('pYes').onclick = () => { act(v, { alloc:PV.alloc }); a.innerHTML = VIEWS.wait({ title:'שולח...', text:'' }); };
+        $('pBack').onclick = () => { PV.conf = false; draw(); };
+        window.scrollTo(0, 0);
+      };
+      const draw = () => {
+        if (PV.conf) { confirmView(); return; }
+        a.innerHTML = '<div class="ptop"><div class="pq">' + esc(v.q) + '</div><div class="left">נשארו לך<b id="pLeft"></b>מתוך ' + v.total + ' נקודות · עד ' + v.per + ' לרעיון</div><div class="pbar"><i id="pBar"></i></div></div>' +
+          v.items.map(it => it.own ? '<div class="prow own"><span class="t">' + esc(it.t) + '</span><em>הרעיון שלך</em></div>'
+            : '<div class="prow" data-id="' + esc(it.id) + '"><span class="t">' + esc(it.t) + '</span><button data-d="-1">−</button><span class="v">0</span><button data-d="1">+</button></div>').join('') +
+          '<button id="pGo">שליחה</button>';
+        a.querySelectorAll('.prow[data-id] button').forEach(b => b.onclick = () => {
+          const id = b.closest('.prow').dataset.id, c = PV.alloc[id] || 0, d = +b.dataset.d;
+          const nv = Math.max(0, Math.min(v.per, c + d)); if (d > 0 && used() >= v.total) return;
+          if (nv) PV.alloc[id] = nv; else delete PV.alloc[id];
+          refresh();
+        });
+        $('pGo').onclick = () => { PV.conf = true; confirmView(); };
+        refresh();
+      };
+      draw();
+      return null;
+    },
     kicked: (v, a) => {
       a.innerHTML = '<h1>יצאת מהפעילות</h1><p>המורה הסיר את השם. אפשר להיכנס שוב עם השם האמיתי.</p><button id="rejoin">כניסה מחדש</button>';
       $('rejoin').onclick = () => { pid = newPid(); store.set('sn-pid', pid); kicked = false; curKey = ''; $('app').classList.add('hidden'); $('join').classList.remove('hidden'); $('go').disabled = false; $('err').textContent = ''; $('name').value = ''; $('me').textContent = ''; $('led').classList.remove('on'); };
@@ -1377,6 +1820,9 @@ function startPhone() {
   };
   function render(v) {
     const a = $('app'), f = VIEWS[v.kind] || VIEWS.wait;
+    document.body.classList.toggle('bs', v.th === 'bs');
+    a.classList.toggle('top', v.kind === 'ideas' || v.kind === 'points');
+    if (v.kind !== 'ideas') delete a.dataset.vid;
     const html = f(v, a); if (html != null) a.innerHTML = html;
   }
 
