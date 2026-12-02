@@ -514,8 +514,98 @@ function startHost() {
      ============================================================ */
   const TRIVIA = (() => {
     const KEY = 'snaaap-quizzes';
-    let mine = []; try { mine = JSON.parse(ls.get(KEY) || '[]'); } catch (_) { mine = []; }
-    const save = () => ls.set(KEY, JSON.stringify(mine));
+    let mine = [];
+
+    /* ---------- שמירה במאגר הגדול של הדפדפן ----------
+       רשימת השאלונים (טקסט בלבד) נשמרת ברשומה אחת, וכל תמונה נשמרת בנפרד כקובץ תמונה.
+       בזיכרון התמונות נשארות כמחרוזת, כמו קודם, ולכן שאר הקוד לא משתנה. */
+    const DB_NAME = 'snaaap', DB_VER = 1;
+    let db = null, useLS = false, imgKey = new Map(), saveTimer = 0, saving = Promise.resolve(), lastErr = 0;
+    const openDB = () => new Promise((res, rej) => {
+      const r = indexedDB.open(DB_NAME, DB_VER);
+      r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv'); if (!d.objectStoreNames.contains('img')) d.createObjectStore('img'); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
+    });
+    const done = tx => new Promise((res, rej) => { tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('abort')); });
+    const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    function urlToBlob(u) {
+      const i = u.indexOf(','), mime = (u.slice(5, i).split(';')[0]) || 'image/jpeg', bin = atob(u.slice(i + 1)), a = new Uint8Array(bin.length);
+      for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k);
+      return new Blob([a], { type:mime });
+    }
+    const blobToUrl = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => rej(f.error); f.readAsDataURL(b); });
+    function saveFailed() {
+      if (Date.now() - lastErr < 8000) return; lastErr = Date.now();
+      toast('השמירה בדפדפן נכשלה. כדאי לשמור את השאלון כקובץ', 'bad');
+    }
+    async function writeAll() {
+      const tx = db.transaction(['kv', 'img'], 'readwrite'), kv = tx.objectStore('kv'), im = tx.objectStore('img'), used = new Set();
+      const list = mine.map(z => ({ ...z, qs:z.qs.map(q => {
+        const o = { ...q }; delete o.img;
+        if (q.img) {
+          let k = imgKey.get(q.img);
+          if (!k) { k = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); im.put(urlToBlob(q.img), k); imgKey.set(q.img, k); }
+          o.imgKey = k; used.add(k);
+        }
+        return o;
+      }) }));
+      kv.put(list, 'quizzes');
+      const keys = await req(im.getAllKeys());
+      keys.forEach(k => { if (!used.has(k)) im.delete(k); });
+      for (const [u, k] of imgKey) if (!used.has(k)) imgKey.delete(u);
+      await done(tx);
+    }
+    function save() {
+      if (useLS) { const ok = ls.set(KEY, JSON.stringify(mine)); if (!ok) saveFailed(); return ok; }
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(flush, 300);
+      return true;
+    }
+    function flush() {
+      clearTimeout(saveTimer); saveTimer = 0;
+      saving = saving.then(writeAll).catch(() => { imgKey = new Map(); saveFailed(); });
+    }
+    addEventListener('pagehide', () => { if (saveTimer) flush(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) flush(); });
+    async function readAll() {
+      const tx = db.transaction(['kv', 'img'], 'readonly');
+      const list = await req(tx.objectStore('kv').get('quizzes'));
+      if (!list) return null;
+      const im = tx.objectStore('img'), keys = [];
+      list.forEach(z => z.qs.forEach(q => { if (q.imgKey) keys.push(q.imgKey); }));
+      const blobs = await Promise.all(keys.map(k => req(im.get(k))));
+      const urls = await Promise.all(blobs.map(b => b ? blobToUrl(b) : null));
+      const map = {}; keys.forEach((k, i) => map[k] = urls[i]);
+      imgKey = new Map();
+      list.forEach(z => z.qs.forEach(q => { if (q.imgKey) { const u = map[q.imgKey]; if (u) { q.img = u; imgKey.set(u, q.imgKey); } delete q.imgKey; } }));
+      return list;
+    }
+    const ready = (async () => {
+      let old = null; try { old = JSON.parse(ls.get(KEY) || 'null'); } catch (_) { old = null; }
+      try {
+        if (!window.indexedDB) throw new Error('no db');
+        db = await openDB();
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}
+        const have = await readAll();
+        if (have) mine = have;
+        if (Array.isArray(old) && old.length) {
+          // מעבר חד פעמי מהזיכרון הקטן: מוסיפים את מה שעוד לא הועבר, מוודאים, ורק אז מוחקים את הישן
+          const ids = new Set(mine.map(z => z.id));
+          old.forEach(z => { if (!ids.has(z.id)) mine.push(z); });
+          await writeAll();
+          const back = await readAll();
+          const count = l => l.reduce((n, z) => n + z.qs.length, 0), pics = l => l.reduce((n, z) => n + z.qs.filter(q => q.img).length, 0);
+          const okIds = old.every(z => back.some(b => b.id === z.id));
+          if (back && okIds && count(back) === count(mine) && pics(back) === pics(mine)) {
+            mine = back;
+            try { localStorage.removeItem(KEY); } catch (_) {}
+          }
+        }
+      } catch (_) {
+        db = null; useLS = true; mine = Array.isArray(old) ? old : [];
+        toast('לא הצלחתי לפתוח את מאגר השמירה של הדפדפן. כדאי לשמור שאלונים גם כקובץ', 'bad');
+      }
+    })();
     const all = () => [SAMPLE].concat(mine);
     let G = null;   // מצב המשחק הנוכחי
     const HEAD = ['שאלה', 'תשובה 1', 'תשובה 2', 'תשובה 3', 'תשובה 4', 'תשובה 5', 'תשובה 6', 'נכונה', 'זמן', 'תמונה'];
@@ -868,7 +958,7 @@ function startHost() {
       return '<h2>חמשת הראשונים</h2>' + (top.length ? top.map((p, i) => '<div class="row' + (i === 0 && p.score > 0 ? ' first' : '') + '"><span class="rk">' + p.rank + '</span><span class="nm">' + esc(p.name) + '</span><span class="sc">' + fmt(p.score) + '</span></div>').join('') : '<div class="center" style="top:200px">מחכים לתלמידים...</div>');
     }
     return { id:'trivia', icon:'?', name:'טריוויה', desc:'שאלות עם ניקוד לפי מהירות',
-             open: pick, onAct, next, reveal: () => { if (G && G.phase === 'q') reveal(); }, pause, stop, onNewPlayer, sideBoard };
+             open: () => ready.then(pick), onAct, next, reveal: () => { if (G && G.phase === 'q') reveal(); }, pause, stop, onNewPlayer, sideBoard };
   })();
 
   /* רשימת הפעילויות. פעילות חדשה נכנסת כאן. */
