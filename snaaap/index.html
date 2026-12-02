@@ -241,7 +241,7 @@ body.bs{--g:#e3def0;--g2:#d6cfe8;--card:#f2eff8;--h:#5b3f9f;--hd:#3d2873;--ink:#
 .bsside{font-size:64px;font-weight:800;text-align:center;line-height:1.25;margin-top:60px}
 .bsside small{display:block;font-size:40px;color:var(--mut);font-weight:500;margin-top:40px}
 /* טלפון */
-body.phone.bs main.top{justify-content:flex-start}
+body.phone.bs main.top,body.phone.lm main.top{justify-content:flex-start}
 .pin{display:flex;flex-direction:column;gap:10px}
 .pin textarea{width:100%;font:500 21px "Rubik","Arial Hebrew",Arial,sans-serif;padding:14px;border-radius:14px;border:3px solid transparent;background:var(--card);color:var(--ink);resize:none;height:96px;outline:none;user-select:text;-webkit-user-select:text;text-align:right}
 .pin textarea:focus{border-color:var(--h)}
@@ -268,6 +268,67 @@ body.phone .prow button:disabled{opacity:.3}
 body.phone button.sec{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--softd)}
 body.bs.flash{animation:flb .9s}
 @keyframes flb{0%{background:#d3c4f2}100%{background:var(--g)}}
+/* ======================= מדמים מודל שפה (גרפיט וירוק מסוף) =======================
+   הצבעים מתחלפים רק כשהפעילות רצה: body.lm דורס את משתני האפרסק */
+body.lm{--g:#dfe3e6;--g2:#d0d6da;--card:#eef1f3;--h:#2b3a44;--hd:#18232a;--ink:#1b252c;--mut:#5f6d77;--soft:#d3dade;--softd:#a7b2ba;
+  --a:#2fc46f;--ad:#1f8f4f;--ak:#06240f;--hl:#46596a;--bad:#d2453b}
+.act.lmact{background:#2b3a44;box-shadow:0 10px 0 #18232a}
+/* ארבעה כרטיסים בשורה: הכרטיסים מתחלקים ברוחב, ו"עוד פעילויות" צר יותר */
+.acts .act{flex:1 1 0;width:auto;min-width:0;padding:14px;height:306px;gap:8px}.acts .act .nm{font-size:44px;line-height:1.05}.acts .act .ic{width:96px;height:96px;font-size:62px;flex:none}.acts .act.soon{flex:0 0 210px}
+.lmset{position:absolute;top:150px;left:160px;right:160px;display:flex;flex-direction:column;gap:24px}
+.lmset h2{font-size:60px;font-weight:800;line-height:1.1}
+.lmset p{font-size:32px;color:var(--mut)}
+.lmset textarea{font:700 46px "Rubik","Arial Hebrew",Arial,sans-serif;height:200px;resize:none;border:4px solid transparent;border-radius:30px;padding:24px 36px;background:var(--card);color:var(--ink);line-height:1.3;outline:none;user-select:text;-webkit-user-select:text}
+.lmset textarea:focus{border-color:var(--h)}
+.lmtemp{background:var(--card);border-radius:30px;padding:22px 36px;display:flex;align-items:center;gap:36px}
+.lmtemp .lb{font-size:36px;font-weight:700;flex:none}
+.lmtemp .val{font-size:64px;font-weight:900;color:var(--h);width:120px;text-align:center;flex:none;direction:ltr}
+.lmtemp input{flex:1;height:60px;accent-color:var(--h);cursor:pointer;direction:ltr}
+.lmtemp .ex{font-size:28px;color:var(--mut);width:520px;flex:none;line-height:1.3}
+.lmset .row2{display:flex;gap:26px;align-items:center}
+.lmtext{position:absolute;top:136px;left:60px;right:60px;height:310px;background:var(--card);border-radius:30px;padding:24px 40px;font-weight:700;line-height:1.45;overflow:hidden;overflow-wrap:anywhere}
+.lmtext.big{height:660px}
+.lmtext .pr{color:var(--mut)}
+.lmtext .w{border-bottom:.12em solid var(--a)}
+.lmtext .w.new{display:inline-block;animation:pop .6s}
+.lmtext .cur{display:inline-block;width:2.2em;height:.85em;vertical-align:middle;border-radius:.2em;background:var(--a);opacity:.45;animation:blink 1.1s infinite}
+@keyframes blink{50%{opacity:.12}}
+.lmtext.click .w,.lmtext.click .endm{cursor:pointer}
+.lmtext .endm{display:inline-block;font-size:.62em;background:var(--h);color:#fff;border-radius:.4em;padding:0 .5em;vertical-align:middle}
+.lmtext .cut{background:var(--a);color:var(--ak);border-radius:.2em;padding:0 .2em;text-decoration:line-through}
+.lmchips{position:absolute;top:466px;right:60px;left:60px;display:flex;gap:16px;font-size:30px;font-weight:600}
+.lmchip{background:var(--card);border-radius:40px;padding:8px 26px}.lmchip b{color:var(--h);font-weight:800}
+.lmbars{position:absolute;top:540px;right:60px;left:500px;height:440px;display:grid;gap:12px 18px;grid-auto-flow:column}
+.lmbar{position:relative;background:var(--card);border-radius:18px;display:flex;align-items:center;gap:16px;padding:0 22px;font-weight:700;overflow:hidden;cursor:pointer;min-height:0;min-width:0;animation:pop .4s}
+.lmbar .fill{position:absolute;inset:0 0 0 auto;background:#cdeedb;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.lmbar>*:not(.fill){position:relative}
+.lmbar .tx{flex:none;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+.lmbar .nms{flex:1;font-size:.6em;font-weight:500;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lmbar .pc{font-size:.6em;font-weight:600;color:var(--mut);flex:none;direction:ltr}
+.lmbar .ct{font-weight:900;direction:ltr;min-width:1.3em;text-align:center;flex:none}
+.lmbar .og{font-size:.55em;background:var(--h);color:#fff;border-radius:30px;padding:2px 14px;flex:none}
+.lmbar.hl{box-shadow:0 0 0 7px var(--a)}
+.lmbar.pick{background:var(--h);color:#fff}.lmbar.pick .fill{background:var(--hl)}.lmbar.pick .nms,.lmbar.pick .pc{color:#d5dde2}
+.lmbar.sel{box-shadow:0 0 0 7px var(--a)}
+.lmbar.arm{background:var(--bad);color:#fff}.lmbar.arm .fill{display:none}.lmbar.arm .nms,.lmbar.arm .pc{color:#fff}
+.lmleft{position:absolute;left:60px;width:400px;top:540px;bottom:60px;display:flex;flex-direction:column;gap:24px}
+.lmleft .btn{width:100%}.lmleft .btn.wrap{white-space:normal;height:auto;min-height:106px;padding:16px 24px;line-height:1.2;font-size:36px}
+.lmtimer{width:230px;height:230px;border-radius:50%;border:16px solid var(--a);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:100px;font-weight:900;align-self:center}
+.lmtimer.low{border-color:var(--bad)}
+.lmhint{font-size:26px;color:var(--mut);line-height:1.35}
+.lmwait{position:absolute;top:560px;right:60px;left:500px;text-align:center;font-size:52px;font-weight:700;line-height:1.4}
+.lmwait b{display:block;font-size:150px;font-weight:900;color:var(--h);line-height:1.1}
+.lmwait small{display:block;font-size:34px;color:var(--mut);font-weight:500}
+.lmendbar{position:absolute;top:820px;left:60px;right:60px;display:flex;gap:26px;align-items:center}
+.lmendbar .lmhint{flex:1}
+.lmsidet{font-size:44px;font-weight:700;line-height:1.5;text-align:right}
+.lmsidet .w{border-bottom:5px solid var(--a)}
+/* טלפון */
+.lmt{background:var(--card);border-radius:14px;padding:12px 14px;font-size:18px;line-height:1.55;text-align:right;max-height:30vh;overflow-y:auto;overflow-wrap:anywhere}
+.lmt .pr{color:var(--mut)}.lmt .w{border-bottom:3px solid var(--a)}
+body.phone button.lmend{background:var(--a);color:var(--ak);box-shadow:0 5px 0 var(--ad)}
+body.lm.flash{animation:flm .9s}
+@keyframes flm{0%{background:#bfe9cf}100%{background:var(--g)}}
 </style>
 </head>
 <body>
@@ -342,6 +403,8 @@ const IS_HOST = !params.has('phone') && (params.has('moreh') || (SERVED_LOCAL ? 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const SYM = ['▲', '◆', '●', '■', '★', '⬟'];
+/* מפתח של מילה: בלי ניקוד, פיסוק וגרשיים, כדי ש"ים" ו"ים." ייספרו יחד */
+const wordKey = t => String(t || '').replace(/[\u0591-\u05C7]/g, '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
 const fmt = n => Number(n || 0).toLocaleString('he-IL');
 
 /* ============================================================
@@ -1627,8 +1690,334 @@ function startHost() {
              open, stop, onAct, next, onNewPlayer, onPlayers, onRekey, sideBoard };
   })();
 
+  /* ============================================================
+     פעילות: מדמים מודל שפה
+     המורה כותב פתיחה ובוחר טמפרטורה. בכל סיבוב כל תלמיד שולח מילה אחת (15 שניות),
+     והמילה הבאה נבחרת כמו במודל שפה אמיתי: הגרלה לפי מספר הפעמים שכל מילה נכתבה,
+     כשהסיכוי של מילה הוא (מספר הפעמים) בחזקת 1 חלקי הטמפרטורה.
+     טמפרטורה 0: תמיד המילה הנפוצה ביותר (בתיקו: זו שנשלחה ראשונה).
+     שלבים: setup → round (שולחים מילים) → bars (העמודות, אפשר למחוק מילה) → drawing (ההגרלה)
+            → picked → ... → end (הטקסט, שמירה, נקודת מפנה) ↔ turn (בחירת מילה אחרת בנקודה מסוימת)
+     ============================================================ */
+  const LLM = (() => {
+    const TH = 'lm', DUR = 15, MIN_END = 8, MAX_W = 40, END = 'סוף', MAXLEN = 20;
+    let L = null, lastPrompt = '', lastTemp = 1;
+    const SIMW = ['ואז', 'הוא', 'פתאום', 'ראה', 'רובוט', 'ים', 'גדול', 'קטן', 'חלום', 'לבד', 'יחד', 'בית', 'אהב', 'רץ', 'שמש', 'כוכב', 'מסתורי', 'שקט'];
+    const waitV = (title, text) => ({ kind:'wait', title, text, th:TH });
+    const cleanWord = t => String(t || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, '').slice(0, MAXLEN);
+    const words = () => L.hist.filter(h => !h.end).map(h => h.t);
+    const count = () => L.hist.filter(h => !h.end).length;
+    const tempTxt = t => t.toFixed(1);
+    const clearT = () => { if (!L) return; clearInterval(L.timer); L.timer = 0; L.anim.forEach(clearTimeout); L.anim = []; L.simT.forEach(clearTimeout); L.simT = []; clearTimeout(L.delT); };
+
+    function open() { document.body.classList.add('lm'); setup(); }
+    function stop() { clearT(); L = null; document.body.classList.remove('lm'); }
+
+    /* ---------- פתיחה וטמפרטורה ---------- */
+    const TEX = t => t < .05 ? 'תמיד המילה שהכי הרבה תלמידים כתבו' : t < .95 ? 'המילים הנפוצות מקבלות סיכוי גבוה יותר מחלקן בהצבעה' : t < 1.05 ? 'הסיכוי של כל מילה שווה לחלק שלה מכל המילים שנשלחו' : 'הסיכויים משתווים: גם מילה שנכתבה פעם אחת מקבלת סיכוי טוב';
+    function setup() {
+      clearT();
+      L = { phase:'setup', prompt:'', temp:lastTemp, hist:[], versions:[], anim:[], simT:[], timer:0, endBy:'' };
+      Core.view(waitV('עוד רגע מתחילים', 'המורה כותב את פתיחת הטקסט. הסתכלו על המסך.'));
+      Core.screen(Core.header('מדמים מודל שפה', 'פתיחה') +
+        '<div class="lmset"><h2>איך מתחיל הטקסט?</h2><p>כתבו פתיחה. בכל סיבוב כל תלמיד ישלח מהטלפון מילה אחת, ומודל השפה הכיתתי יבחר את המילה הבאה.</p>' +
+        '<textarea id="lmP" maxlength="200" placeholder="למשל: פעם אחת, בעיר קטנה ליד הים,"></textarea>' +
+        '<div class="lmtemp"><span class="lb">טמפרטורה</span><span class="val" id="lmTv"></span><input type="range" id="lmTr" min="0" max="2" step="0.1"><span class="ex" id="lmTe"></span></div>' +
+        '<div class="row2"><button class="btn" data-act="go">התחלה</button><button class="btn sec small" data-act="lobby">חזרה ללובי</button></div></div>',
+        { go: () => start(), lobby: () => Core.home() });
+      const ta = $('lmP'), tr = $('lmTr');
+      ta.value = lastPrompt; ta.focus();
+      ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); start(); } });
+      const showT = () => { L.temp = Math.round(+tr.value * 10) / 10; $('lmTv').textContent = tempTxt(L.temp); $('lmTe').textContent = TEX(L.temp); };
+      tr.value = L.temp; tr.oninput = showT; showT();
+      Core.side();
+    }
+    function start() {
+      const pr = String(($('lmP') || {}).value || '').replace(/\s+/g, ' ').trim();
+      if (!pr) { Core.toast('כתבו פתיחה קודם', 'bad'); return; }
+      lastPrompt = L.prompt = pr; lastTemp = L.temp;
+      Core.SND.start();
+      nextRound();
+    }
+
+    /* ---------- סיבוב: כל תלמיד שולח מילה ---------- */
+    function nextRound() {
+      clearT();
+      if (count() >= MAX_W) { finish('max'); return; }
+      L.phase = 'round'; L.rid = 'w' + Date.now() % 1000000;
+      L.groups = {}; L.ord = 0; L.sent = {}; L.left = DUR; L.showN = new Set(); L.delArm = ''; L.held = false; L.drawnOnce = false;
+      Core.view({ kind:'word', id:L.rid, pr:L.prompt, ws:words(), n:count() + 1, canEnd:count() >= MIN_END, dur:DUR, th:TH });
+      drawScreen();
+      L.timer = setInterval(tick, 1000);
+      simWords();
+    }
+    function tick() {
+      if (!L || L.phase !== 'round' || L.held) return;
+      L.left--;
+      const t = $('lmTm'); if (t) { t.textContent = Math.max(0, L.left); t.classList.toggle('low', L.left <= 5); }
+      if (L.left <= 5 && L.left > 0) Core.SND.tick();
+      if (L.left <= 0) closeRound();
+    }
+    function onWord(pid, d) {
+      if (L.sent[pid]) return;
+      const t = cleanWord(d.w), k = wordKey(t); if (!k) return;
+      if (k === END && count() < MIN_END) return;
+      const p = S.players[pid]; if (!p) return;
+      L.sent[pid] = 1;
+      const g = L.groups[k] = L.groups[k] || { k, t:k === END ? END : t, by:[], ord:++L.ord, end:k === END };
+      g.by.push({ pid, name:p.name });
+      if (!p.sim) Core.viewFor(pid, waitV('המילה נשלחה!', 'שלחת: «' + t + '». מחכים לשאר הכיתה...'));
+      Core.SND.blip();
+      sentCount();
+    }
+    function sentCount() {
+      if (!L || L.phase !== 'round') return;
+      const on = Core.online(), n = Object.keys(L.sent).length;
+      if ($('lmSc')) $('lmSc').textContent = n;
+      if ($('lmSo')) $('lmSo').textContent = on.length;
+      // נסגר מוקדם כשכל המחוברים שלחו
+      if (on.length && on.every(p => L.sent[p.pid])) setTimeout(() => { if (L && L.phase === 'round' && Core.online().every(p => L.sent[p.pid])) closeRound(); }, 700);
+    }
+    function closeRound() {
+      if (!L || L.phase !== 'round') return;
+      clearT();
+      L.cands = Object.values(L.groups).sort((a, b) => b.by.length - a.by.length || a.ord - b.ord);
+      L.phase = L.cands.length ? 'bars' : 'empty';
+      Core.view(waitV(L.cands.length ? 'הסיבוב נסגר' : 'הזמן נגמר', 'הסתכלו על המסך. עוד רגע תיבחר המילה הבאה.'));
+      Core.SND.reveal();
+      drawScreen();
+    }
+
+    /* ---------- ההגרלה, כמו במודל שפה ---------- */
+    function probs(cands, T) {
+      if (!cands.length) return [];
+      if (T < .05) return cands.map((c, i) => i === 0 ? 1 : 0);   // הרשימה ממוינת: הראשונה היא הנפוצה ביותר, ובתיקו זו שנשלחה ראשונה
+      const w = cands.map(c => Math.pow(c.by.length, 1 / T)), s = w.reduce((a, b) => a + b, 0);
+      return w.map(x => x / s);
+    }
+    function sample(ps) { let r = Math.random(), i = 0; for (; i < ps.length - 1; i++) { r -= ps[i]; if (r < 0) break; } return i; }
+    function draw() {
+      if (!L || L.phase !== 'bars' || !L.cands.length) return;
+      L.phase = 'drawing'; L.delArm = ''; clearTimeout(L.delT);
+      const ps = probs(L.cands, L.temp), win = sample(ps), n = L.cands.length;
+      drawScreen();
+      const els = [...document.querySelectorAll('.lmbar')];
+      // הסימון קופץ בין המילים, מאט, ונעצר על המילה שנבחרה
+      const hops = n === 1 ? 3 : Math.max(12, 2 * n) + ((win - (Math.max(12, 2 * n) % n)) + n) % n;
+      let tAcc = 0;
+      for (let s = 0; s <= hops; s++) {
+        const idx = n === 1 ? 0 : s % n, last = s === hops;
+        tAcc += 70 + Math.pow(s / Math.max(1, hops), 2.4) * 420;
+        L.anim.push(setTimeout(() => {
+          els.forEach((e, j) => e.classList.toggle('hl', j === idx));
+          Core.tone(last ? 990 : 600 + (s % 5) * 60, last ? .2 : .04, 'triangle', last ? .14 : .05);
+          if (last) L.anim.push(setTimeout(() => pick(win), 500));
+        }, tAcc));
+      }
+    }
+    function pick(i) {
+      const c = L.cands[i];
+      L.hist.push({ cands:L.cands.map(x => ({ k:x.k, t:x.t, by:x.by.slice(), ord:x.ord, end:x.end })), pick:c.k, t:c.t, end:!!c.end, temp:L.temp });
+      L.newIdx = c.end ? -1 : count() - 1;
+      Core.SND.win();
+      if (c.end) { Core.view(waitV('נבחרה המילה «סוף»', 'הטקסט הסתיים. הסתכלו על המסך.')); L.anim.push(setTimeout(() => finish('end'), 1600)); L.phase = 'picked'; drawScreen(i); return; }
+      Core.view(waitV('נבחרה המילה «' + c.t + '»', 'הסתכלו על המסך. עוד רגע הסיבוב הבא.'));
+      if (count() >= MAX_W) { L.phase = 'picked'; drawScreen(i); L.anim.push(setTimeout(() => finish('max'), 1800)); return; }
+      L.phase = 'picked'; drawScreen(i);
+    }
+
+    /* מחיקת מילה לא ראויה: לחיצה כפולה מסמנת, לחיצה כפולה נוספת תוך 3 שניות מוחקת */
+    function askDelete(k) {
+      if (L.phase !== 'bars') return;
+      if (L.delArm === k) {
+        clearTimeout(L.delT); L.delArm = '';
+        L.cands = L.cands.filter(c => c.k !== k); delete L.groups[k];
+        Core.toast('המילה נמחקה');
+        if (!L.cands.length) L.phase = 'empty';
+        drawScreen(); return;
+      }
+      clearTimeout(L.delT); L.delArm = k; drawScreen();
+      L.delT = setTimeout(() => { if (L && L.delArm === k) { L.delArm = ''; if (L.phase === 'bars') drawScreen(); } }, 3000);
+    }
+
+    /* ---------- תצוגה ---------- */
+    function textHTML(ws, o) {
+      o = o || {};
+      const pr = '<span class="pr">' + esc(L.prompt) + '</span>';
+      const w = ws.map((t, i) => '<span class="w' + (i === o.cut ? ' cut' : '') + (i === o.newIdx ? ' new' : '') + '" data-i="' + i + '">' + esc(t) + '</span>').join(' ');
+      return pr + (ws.length ? ' ' + w : '') + (o.endMark ? ' <span class="endm" data-i="' + o.endMark + '">סוף</span>' : '') + (o.cursor ? ' <span class="cur"></span>' : '');
+    }
+    function textFont(chars, W, H) {
+      const f = Math.sqrt(W * H / (.82 * Math.max(chars, 10)));
+      return Math.max(26, Math.min(64, Math.floor(f * .9)));
+    }
+    function barsHTML(cands, o) {
+      o = o || {};
+      const n = cands.length, cols = n > 16 ? 3 : n > 6 ? 2 : 1, rows = Math.max(Math.ceil(n / cols), cols === 1 ? 4 : 1);
+      const rh = (440 - (rows - 1) * 12) / rows, fs = Math.max(20, Math.min(46, Math.floor(rh * .5)));
+      const max = Math.max(1, ...cands.map(c => c.by.length)), ps = probs(cands, o.temp == null ? L.temp : o.temp);
+      return '<div class="lmbars" id="lmBars" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr));grid-template-rows:repeat(' + rows + ',minmax(0,1fr));font-size:' + fs + 'px">' +
+        cands.map((c, i) => {
+          const armed = o.delArm === c.k, names = o.showN && o.showN.has(c.k);
+          return '<div class="lmbar' + (i === o.pickIdx ? ' pick' : '') + (o.sel === c.k ? ' sel' : '') + (armed ? ' arm' : '') + '" data-k="' + esc(c.k) + '"' + (o.noAnim ? ' style="animation:none"' : '') + '>' +
+            '<div class="fill" style="width:' + (100 * c.by.length / max) + '%"></div>' +
+            (armed ? '<span class="nms" style="font-size:.7em;color:#fff">לחיצה כפולה נוספת תמחק את «' + esc(c.t) + '»</span>'
+              : '<span class="tx">' + esc(c.t) + '</span><span class="nms">' + (names ? esc(c.by.map(b => b.name).join(', ')) : '') + '</span>' +
+                (o.orig === c.k ? '<span class="og">נבחרה</span>' : '') +
+                '<span class="pc">' + Math.round(ps[i] * 100) + '%</span><span class="ct">' + c.by.length + '</span>') +
+            '</div>';
+        }).join('') + '</div>';
+    }
+    function chips() {
+      return '<div class="lmchips"><span class="lmchip">טמפרטורה <b>' + tempTxt(L.temp) + '</b></span><span class="lmchip">מילים <b>' + count() + '</b> מתוך ' + MAX_W + '</span>' +
+        (L.phase === 'round' ? '<span class="lmchip">שלחו <b id="lmSc">' + Object.keys(L.sent).length + '</b> מתוך <span id="lmSo">' + Core.online().length + '</span></span>' : '') +
+        (count() >= MIN_END ? '<span class="lmchip">אפשר לבחור <b>«סוף»</b></span>' : '') + '</div>';
+    }
+    function drawScreen(pickIdx) {
+      const ph = L.phase, ws = words();
+      const txt = L.prompt + ' ' + ws.join(' ');
+      const sub = { round:'מילה ' + (count() + 1), bars:'בחירת המילה ' + (count() + 1), drawing:'בחירת המילה ' + (count() + 1), picked:'המילה ' + count() + ' נבחרה', empty:'מילה ' + (count() + 1) }[ph];
+      let mid = '', left = '';
+      if (ph === 'round') {
+        mid = '<div class="lmwait">כתבו בטלפון את המילה הבאה<small>מילה אחת, בלי רווחים' + (count() >= MIN_END ? '. אפשר גם «סוף»' : '') + '</small></div>';
+        left = '<div class="lmtimer' + (L.left <= 5 ? ' low' : '') + '" id="lmTm">' + L.left + '</div><button class="btn sec small" data-act="end">סיום הטקסט</button>';
+      } else if (ph === 'empty') {
+        mid = '<div class="lmwait">' + (L.ord ? 'כל המילים נמחקו' : 'אף אחד לא שלח מילה') + '<small>אפשר לפתוח את הסיבוב מחדש</small></div>';
+        left = '<button class="btn" data-act="again">סיבוב חוזר</button><button class="btn sec small" data-act="end">סיום הטקסט</button>';
+      } else {
+        const pk = ph === 'picked' ? (pickIdx != null ? pickIdx : L.cands.findIndex(c => c.k === L.hist[L.hist.length - 1].pick)) : -1;
+        mid = barsHTML(L.cands, { pickIdx:pk, showN:L.showN, delArm:ph === 'bars' ? L.delArm : '', noAnim:ph !== 'bars' || L.drawnOnce });
+        L.drawnOnce = ph === 'bars';
+        if (ph === 'bars') left = '<button class="btn" data-act="draw">בחירת המילה</button><button class="btn sec small" data-act="end">סיום הטקסט</button><div class="lmhint">לחיצה על מילה מציגה מי הציע אותה. לחיצה כפולה מסמנת אותה למחיקה.</div>';
+        else if (ph === 'picked') { const h = L.hist[L.hist.length - 1]; left = (h.end || count() >= MAX_W) ? '' : '<button class="btn" data-act="next">המילה הבאה</button><button class="btn sec small" data-act="end">סיום הטקסט</button><div class="lmhint">לחיצה על מילה מציגה מי הציע אותה.</div>'; }
+      }
+      const fs = textFont(txt.length + 4, 1800 - 80, 310 - 48);
+      Core.screen(Core.header('מדמים מודל שפה', sub) +
+        '<div class="lmtext" style="font-size:' + fs + 'px">' + textHTML(ws, { cursor:ph !== 'picked', newIdx:ph === 'picked' ? L.newIdx : -1 }) + '</div>' +
+        chips() + mid + '<div class="lmleft">' + left + '</div>',
+        { draw: () => draw(), next: () => nextRound(), again: () => nextRound(),
+          end: el => Core.arm(el, () => finish('teacher'), 'לחצו שוב לסיום') });
+      const bars = $('lmBars');
+      if (bars && (ph === 'bars' || ph === 'picked')) {
+        bars.addEventListener('click', e => {
+          const b = e.target.closest('.lmbar'); if (!b || e.detail > 1 || L.delArm === b.dataset.k) return;
+          const k = b.dataset.k; if (L.showN.has(k)) L.showN.delete(k); else L.showN.add(k);
+          Core.tone(520, .05, 'triangle', .08);
+          const c = L.cands.find(x => x.k === k), nm = b.querySelector('.nms');
+          if (c && nm) nm.textContent = L.showN.has(k) ? c.by.map(x => x.name).join(', ') : '';
+        });
+        if (ph === 'bars') bars.addEventListener('dblclick', e => { const b = e.target.closest('.lmbar'); if (b) askDelete(b.dataset.k); });
+      }
+      Core.side();
+    }
+
+    /* ---------- סוף הטקסט ---------- */
+    function finish(by) {
+      if (!L) return;
+      clearT();
+      L.phase = 'end'; L.endBy = by;
+      Core.view(waitV('הטקסט מוכן!', 'תודה שהשתתפתם. הסתכלו על המסך.'));
+      endScreen();
+    }
+    function endScreen() {
+      const ws = words(), endH = L.hist.length && L.hist[L.hist.length - 1].end;
+      const txt = L.prompt + ' ' + ws.join(' ');
+      const fs = textFont(txt.length + 6, 1800 - 80, 660 - 48);
+      Core.screen(Core.header('מדמים מודל שפה', 'הטקסט שנוצר') +
+        '<div class="lmtext big click" id="lmTxt" style="font-size:' + fs + 'px">' + textHTML(ws, { endMark:endH ? String(L.hist.length - 1) : '' }) + '</div>' +
+        '<div class="lmendbar"><button class="btn acc" data-act="save">שמירת הטקסט</button><button class="btn sec small" data-act="again">טקסט חדש</button><button class="btn sec small" data-act="lobby">ללובי</button>' +
+        '<div class="lmhint">נקודת מפנה: לחצו על מילה בטקסט כדי לחזור אליה ולבחור שם מילה אחרת.</div></div>',
+        { save: () => saveFile(), again: () => setup(), lobby: () => Core.home() });
+      $('lmTxt').addEventListener('click', e => {
+        const w = e.target.closest('[data-i]'); if (!w) return;
+        // במקום מילה מספר i בטקסט נמצא הסיבוב ה-i ברשימת הסיבובים (סוף תמיד אחרון)
+        turn(w.classList.contains('endm') ? L.hist.length - 1 : +w.dataset.i);
+      });
+      Core.side();
+    }
+
+    /* ---------- נקודת מפנה: חוזרים למילה, בוחרים שם מילה אחרת וממשיכים ---------- */
+    function turn(i) {
+      const h = L.hist[i]; if (!h) return;
+      if (h.cands.length < 2) { Core.toast('בנקודה הזו הוצעה רק מילה אחת', 'bad'); return; }
+      L.phase = 'turn'; L.ti = i; L.tsel = '';
+      drawTurn();
+    }
+    function drawTurn() {
+      const h = L.hist[L.ti], ws = words(), shown = ws.slice(0, h.end ? ws.length : L.ti + 1);
+      const txt = L.prompt + ' ' + shown.join(' ');
+      const fs = textFont(txt.length + 4, 1800 - 80, 310 - 48);
+      const ok = L.tsel && L.tsel !== h.pick, sel = h.cands.find(c => c.k === L.tsel);
+      Core.screen(Core.header('מדמים מודל שפה', 'נקודת מפנה') +
+        '<div class="lmtext" style="font-size:' + fs + 'px">' + textHTML(shown, { cut:h.end ? -1 : L.ti, endMark:h.end ? 'x' : '' }) + '</div>' +
+        '<div class="lmchips"><span class="lmchip">אילו המילה הייתה אחרת? בחרו מילה מהמילים שהוצעו כאן</span></div>' +
+        barsHTML(h.cands, { orig:h.pick, sel:L.tsel, showN:new Set(L.tsel ? [L.tsel] : []), noAnim:true, temp:h.temp }) +
+        '<div class="lmleft"><button class="btn wrap" data-act="go"' + (ok ? '' : ' disabled') + '>' + (ok ? 'ממשיכים עם<br>«' + esc(sel.t) + '»' : 'בחרו מילה אחרת') + '</button><button class="btn sec small" data-act="back">ביטול</button>' +
+        '<div class="lmhint">הטקסט שאחרי הנקודה הזו יוחלף. הגרסה הקודמת נשמרת בקובץ.</div></div>',
+        { go: () => { if (ok) branch(); }, back: () => { L.phase = 'end'; endScreen(); } });
+      $('lmBars').addEventListener('click', e => { const b = e.target.closest('.lmbar'); if (!b) return; L.tsel = b.dataset.k; Core.tone(520, .05, 'triangle', .08); drawTurn(); });
+    }
+    function branch() {
+      const h = L.hist[L.ti], c = h.cands.find(x => x.k === L.tsel); if (!c) return;
+      L.versions.push(plainText());
+      L.hist = L.hist.slice(0, L.ti);
+      L.hist.push({ cands:h.cands, pick:c.k, t:c.t, end:!!c.end, temp:h.temp });
+      Core.SND.start();
+      if (c.end) finish('end'); else nextRound();
+    }
+
+    /* ---------- שמירה ---------- */
+    function plainText() {
+      const endH = L.hist.length && L.hist[L.hist.length - 1].end;
+      return L.prompt + ' ' + words().join(' ') + (endH ? ' [סוף]' : '');
+    }
+    function saveFile() {
+      const d = new Date(), ds = d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear();
+      const lines = ['מדמים מודל שפה · ' + ds, 'טמפרטורה: ' + tempTxt(L.temp), 'פתיחה: ' + L.prompt, 'מילים שנוספו: ' + count(), '', 'הטקסט:', plainText()];
+      if (L.versions.length) { lines.push('', 'גרסאות קודמות (לפני נקודות המפנה):'); L.versions.forEach((v, i) => lines.push((i + 1) + '. ' + v)); }
+      const name = 'מדמים מודל שפה - ' + L.prompt.replace(/[\\/:*?"<>|]/g, '').slice(0, 30).trim() + ' - ' + ds + '.txt';
+      Core.download(new Blob(['﻿' + lines.join('\r\n') + '\r\n'], { type:'text/plain;charset=utf-8' }), name);
+      Core.toast('הקובץ נשמר בתיקיית ההורדות');
+    }
+
+    /* ---------- תלמידים מדומים (מקש T) ---------- */
+    function simOne(p) {
+      L.simT.push(setTimeout(() => {
+        if (!L || L.phase !== 'round') return;
+        const pool = count() >= MIN_END && Math.random() < .15 ? [END] : Math.random() < .6 ? SIMW.slice(0, 4) : SIMW;
+        onWord(p.pid, { id:L.rid, w:pool[Math.floor(Math.random() * pool.length)] });
+      }, 1500 + Math.random() * 9000));
+    }
+    function simWords() { Core.list().filter(p => p.sim && p.online).forEach(simOne); }
+
+    /* ---------- חיבור לליבה ---------- */
+    function onAct(pid, d) { if (L && L.phase === 'round' && d.id === L.rid && d.w != null) onWord(pid, d); }
+    function onNewPlayer(p) { if (L && L.phase === 'round' && p.sim) simOne(p); }
+    function onPlayers() { sentCount(); }
+    function onRekey(op, pid) {
+      if (!L) return;
+      if (L.sent && L.sent[op]) { L.sent[pid] = 1; delete L.sent[op]; }
+      const fix = g => g.by.forEach(b => { if (b.pid === op) b.pid = pid; });
+      Object.values(L.groups || {}).forEach(fix); L.hist.forEach(h => h.cands.forEach(fix));
+    }
+    function hold() { if (L && L.phase === 'round') L.held = true; }
+    function resume() { if (L && L.held) { L.held = false; drawScreen(); } }
+    function next() {
+      if (!L) return;
+      if (L.phase === 'setup') start();
+      else if (L.phase === 'bars') draw();
+      else if (L.phase === 'picked' || L.phase === 'empty') { const h = L.hist[L.hist.length - 1]; if (!(h && L.phase === 'picked' && (h.end || count() >= MAX_W))) nextRound(); }
+    }
+    function sideBoard() {
+      if (!L || !L.prompt) return '<h2>מדמים מודל שפה</h2><div class="bsside"><small>מחכים לפתיחה...</small></div>';
+      return '<h2>הטקסט</h2><div class="lmsidet"><span style="color:var(--mut)">' + esc(L.prompt) + '</span> ' + words().map(w => '<span class="w">' + esc(w) + '</span>').join(' ') + '</div>';
+    }
+    return { id:'llm', icon:'⋯', name:'מדמים מודל שפה', desc:'טקסט מילה אחר מילה', cls:'lmact',
+             open, stop, onAct, next, onNewPlayer, onPlayers, onRekey, hold, resume, sideBoard };
+  })();
+
   /* רשימת הפעילויות. פעילות חדשה נכנסת כאן. */
-  const ACTIVITIES = [TRIVIA, BRAIN];
+  const ACTIVITIES = [TRIVIA, BRAIN, LLM];
 
   window.__S = S; window.__Core = Core;
   fit();
@@ -1826,6 +2215,27 @@ function startPhone() {
       draw();
       return null;
     },
+    /* מדמים מודל שפה: מילה אחת בכל סיבוב, בלי רווחים */
+    word: (v, a) => {
+      a.innerHTML = '<div class="stat">מילה ' + v.n + '</div><div class="tbar" id="tbar"></div>' +
+        '<div class="lmt" id="lmT"><span class="pr">' + esc(v.pr) + '</span> ' + v.ws.map(w => '<span class="w">' + esc(w) + '</span>').join(' ') + ' …</div>' +
+        '<p>מה המילה הבאה?</p><input id="lmIn" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="מילה אחת">' +
+        '<div class="err" id="lmErr"></div><button id="lmGo">שליחה</button>' + (v.canEnd ? '<button class="lmend" id="lmEnd">סוף (לסיים את הטקסט)</button>' : '');
+      const inp = $('lmIn'), t = $('lmT');
+      t.scrollTop = t.scrollHeight;
+      inp.oninput = () => { const c = inp.value.replace(/\s+/g, ''); if (c !== inp.value) inp.value = c; $('lmErr').textContent = ''; };
+      const send = w => {
+        w = String(w || '').replace(/\s+/g, '');
+        if (!wordKey(w)) { $('lmErr').textContent = w ? 'כתבו מילה עם אותיות' : ''; inp.focus(); return; }
+        if (!v.canEnd && wordKey(w) === 'סוף') { $('lmErr').textContent = 'אפשר לסיים רק אחרי 8 מילים'; return; }
+        act(v, { w }); a.innerHTML = VIEWS.wait({ title:'המילה נשלחה!', text:'שלחת: «' + w + '». מחכים לשאר הכיתה...' });
+      };
+      inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); send(inp.value); } };
+      $('lmGo').onclick = () => send(inp.value);
+      if ($('lmEnd')) $('lmEnd').onclick = () => send('סוף');
+      if (v.dur) { const bar = $('tbar'); bar.style.transition = 'none'; bar.style.width = '100%'; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'width ' + v.dur + 's linear'; bar.style.width = '0%'; })); }
+      return null;
+    },
     kicked: (v, a) => {
       a.innerHTML = '<h1>יצאת מהפעילות</h1><p>המורה הסיר את השם. אפשר להיכנס שוב עם השם האמיתי.</p><button id="rejoin">כניסה מחדש</button>';
       $('rejoin').onclick = () => { pid = newPid(); store.set('sn-pid', pid); kicked = false; curKey = ''; $('app').classList.add('hidden'); $('join').classList.remove('hidden'); $('go').disabled = false; $('err').textContent = ''; $('name').value = ''; $('me').textContent = ''; $('led').classList.remove('on'); };
@@ -1835,7 +2245,8 @@ function startPhone() {
   function render(v) {
     const a = $('app'), f = VIEWS[v.kind] || VIEWS.wait;
     document.body.classList.toggle('bs', v.th === 'bs');
-    a.classList.toggle('top', v.kind === 'ideas' || v.kind === 'points');
+    document.body.classList.toggle('lm', v.th === 'lm');
+    a.classList.toggle('top', v.kind === 'ideas' || v.kind === 'points' || v.kind === 'word');
     if (v.kind !== 'ideas') delete a.dataset.vid;
     const html = f(v, a); if (html != null) a.innerHTML = html;
   }
