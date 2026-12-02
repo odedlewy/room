@@ -268,11 +268,11 @@ body.phone .prow button:disabled{opacity:.3}
 body.phone button.sec{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--softd)}
 body.bs.flash{animation:flb .9s}
 @keyframes flb{0%{background:#d3c4f2}100%{background:var(--g)}}
-/* ======================= מדמים מודל שפה (כחול קובלט וזהב) =======================
+/* ======================= מדמים מודל שפה (גרפיט וירוק מסוף) =======================
    הצבעים מתחלפים רק כשהפעילות רצה: body.lm דורס את משתני האפרסק */
-body.lm{--g:#d9e3f2;--g2:#cbd8ec;--card:#edf2f9;--h:#1f4ea0;--hd:#133370;--ink:#14213a;--mut:#56657f;--soft:#cfdcf0;--softd:#9fb4d6;
-  --a:#f0b429;--ad:#b9851a;--ak:#2a1d00;--hl:#3c6cc0;--bad:#d2453b}
-.act.lmact{background:#1f4ea0;box-shadow:0 10px 0 #133370}
+body.lm{--g:#dfe3e6;--g2:#d0d6da;--card:#eef1f3;--h:#2b3a44;--hd:#18232a;--ink:#1b252c;--mut:#5f6d77;--soft:#d3dade;--softd:#a7b2ba;
+  --a:#2fc46f;--ad:#1f8f4f;--ak:#06240f;--hl:#46596a;--bad:#d2453b}
+.act.lmact{background:#2b3a44;box-shadow:0 10px 0 #18232a}
 /* ארבעה כרטיסים בשורה: הכרטיסים מתחלקים ברוחב, ו"עוד פעילויות" צר יותר */
 .acts .act{flex:1 1 0;width:auto;min-width:0;padding:14px;height:306px;gap:8px}.acts .act .nm{font-size:44px;line-height:1.05}.acts .act .ic{width:96px;height:96px;font-size:62px;flex:none}.acts .act.soon{flex:0 0 210px}
 .lmset{position:absolute;top:150px;left:160px;right:160px;display:flex;flex-direction:column;gap:24px}
@@ -300,7 +300,7 @@ body.lm{--g:#d9e3f2;--g2:#cbd8ec;--card:#edf2f9;--h:#1f4ea0;--hd:#133370;--ink:#
 .lmchip{background:var(--card);border-radius:40px;padding:8px 26px}.lmchip b{color:var(--h);font-weight:800}
 .lmbars{position:absolute;top:540px;right:60px;left:500px;height:440px;display:grid;gap:12px 18px;grid-auto-flow:column}
 .lmbar{position:relative;background:var(--card);border-radius:18px;display:flex;align-items:center;gap:16px;padding:0 22px;font-weight:700;overflow:hidden;cursor:pointer;min-height:0;min-width:0;animation:pop .4s}
-.lmbar .fill{position:absolute;inset:0 0 0 auto;background:#c4d4ef;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.lmbar .fill{position:absolute;inset:0 0 0 auto;background:#cdeedb;transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .lmbar>*:not(.fill){position:relative}
 .lmbar .tx{flex:none;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
 .lmbar .nms{flex:1;font-size:.6em;font-weight:500;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -308,7 +308,7 @@ body.lm{--g:#d9e3f2;--g2:#cbd8ec;--card:#edf2f9;--h:#1f4ea0;--hd:#133370;--ink:#
 .lmbar .ct{font-weight:900;direction:ltr;min-width:1.3em;text-align:center;flex:none}
 .lmbar .og{font-size:.55em;background:var(--h);color:#fff;border-radius:30px;padding:2px 14px;flex:none}
 .lmbar.hl{box-shadow:0 0 0 7px var(--a)}
-.lmbar.pick{background:var(--h);color:#fff}.lmbar.pick .fill{background:var(--hl)}.lmbar.pick .nms,.lmbar.pick .pc{color:#dfe8f7}
+.lmbar.pick{background:var(--h);color:#fff}.lmbar.pick .fill{background:var(--hl)}.lmbar.pick .nms,.lmbar.pick .pc{color:#d5dde2}
 .lmbar.sel{box-shadow:0 0 0 7px var(--a)}
 .lmbar.arm{background:var(--bad);color:#fff}.lmbar.arm .fill{display:none}.lmbar.arm .nms,.lmbar.arm .pc{color:#fff}
 .lmleft{position:absolute;left:60px;width:400px;top:540px;bottom:60px;display:flex;flex-direction:column;gap:24px}
@@ -328,7 +328,7 @@ body.lm{--g:#d9e3f2;--g2:#cbd8ec;--card:#edf2f9;--h:#1f4ea0;--hd:#133370;--ink:#
 .lmt .pr{color:var(--mut)}.lmt .w{border-bottom:3px solid var(--a)}
 body.phone button.lmend{background:var(--a);color:var(--ak);box-shadow:0 5px 0 var(--ad)}
 body.lm.flash{animation:flm .9s}
-@keyframes flm{0%{background:#c2d3f0}100%{background:var(--g)}}
+@keyframes flm{0%{background:#bfe9cf}100%{background:var(--g)}}
 </style>
 </head>
 <body>
