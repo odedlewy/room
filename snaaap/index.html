@@ -48,6 +48,18 @@ body.room .floor{position:absolute;left:0;right:0;top:950px;bottom:0;background:
 .qr{width:440px;height:440px}.qr svg{width:100%;height:100%}
 .joincard .url{font-size:34px;font-weight:700;direction:ltr;color:var(--hd)}
 .joincard .code{font-size:40px;font-weight:500}.joincard .code b{font-size:76px;letter-spacing:8px;font-weight:900}
+/* רשת הכיתה: קודם מתחברים לרשת, אחר כך סורקים ונכנסים */
+.joincard.lan{gap:6px;padding:24px 30px}
+.joincard .step{font-size:36px;font-weight:800;display:flex;align-items:center;gap:14px}
+.joincard .step b{width:52px;height:52px;border-radius:50%;background:var(--h);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px}
+.wrow{display:flex;align-items:center;gap:24px;margin-bottom:8px}
+.qr.sm{width:190px;height:190px}.qr.md{width:280px;height:280px}
+.wtx{font-size:32px;text-align:right;line-height:1.5}.wtx b{font-weight:800;direction:ltr;unicode-bidi:isolate}
+.joincard.lan .code b{font-size:60px}
+.lanbox{position:absolute;inset:0;background:var(--g);z-index:12}
+.lanbox .lbtext{position:absolute;right:720px;left:60px;top:190px;display:flex;flex-direction:column;align-items:flex-start;gap:26px}
+.lanbox h2{font-size:72px;line-height:1.15;font-weight:800}
+.lanbox p{font-size:40px;max-width:1000px}.lanbox .lbcount{color:var(--mut)}.lanbox .lbcount b{color:var(--ink)}
 .acts{position:absolute;right:720px;left:60px;top:140px;display:flex;gap:30px}
 .act{width:360px;height:290px;border-radius:30px;background:var(--h);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 10px 0 var(--hd);text-align:center;padding:20px}
 .act:active{transform:translateY(8px);box-shadow:0 2px 0 var(--hd)}
@@ -96,6 +108,7 @@ body.room .floor{position:absolute;left:0;right:0;top:950px;bottom:0;background:
 .qcard{background:var(--card);border-radius:30px;padding:30px 34px;display:flex;flex-direction:column;gap:10px}
 .qcard h3{font-size:44px;font-weight:800;line-height:1.15;flex:1;overflow:hidden}.qcard .meta{font-size:29px;color:var(--mut)}
 .qcard .bb{display:flex;gap:18px}
+.fold{position:absolute;top:960px;left:60px;right:60px;font-size:26px;color:var(--mut);text-align:right}.fold bdi{direction:ltr;font-weight:600}
 .empty{position:absolute;top:300px;left:60px;right:60px;text-align:center;font-size:44px;color:var(--mut);line-height:1.6}
 /* עורך */
 .ed{position:absolute;inset:110px 0 0 0;background:var(--g);z-index:10}
@@ -243,13 +256,16 @@ const ABLY_KEY = 'vL085Q.1JUw5w:HUpVZFcB748qPlSMjFPHAavjrmX5cfvCqKChNEgwbsw';
 const PUBLIC_URL = 'https://odedlewy.github.io/room/snaaap/';
 const SHOW_URL = 'odedlewy.github.io/room/snaaap';
 const CH = 's';                          // אות הערוץ: game:sCODE
-const LIB_XLSX = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-const LIB_ZIP = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+/* כשהדף מגיע מתוכנת סנאפ שבמחשב של המורה (רשת הכיתה), הספריות מגיעות מהמחשב ולא מהאינטרנט */
+const SERVED_LOCAL = !!window.SNAAAP_LOCAL;
+const LIB_XLSX = SERVED_LOCAL ? '/lib/xlsx.full.min.js' : 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+const LIB_ZIP = SERVED_LOCAL ? '/lib/jszip.min.js' : 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
 const DEFAULT_TIME = 30;
 const params = new URLSearchParams(location.search);
 const LOCAL = params.has('local');
 const ON_PAGES = /github\.io$/.test(location.hostname);
-const IS_HOST = !params.has('phone') && (params.has('moreh') || !ON_PAGES);
+const LOOPBACK = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const IS_HOST = !params.has('phone') && (params.has('moreh') || (SERVED_LOCAL ? LOOPBACK : !ON_PAGES));
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const SYM = ['▲', '◆', '●', '■', '★', '⬟'];
@@ -359,7 +375,11 @@ function startHost() {
     });
   }
 
-  /* ---------- תקשורת ---------- */
+  /* ---------- תקשורת ----------
+     רגיל: דרך שירות ההודעות שבאינטרנט (Ably).
+     כשהדף מגיע מתוכנת סנאפ שבמחשב: גם דרך המחשב עצמו (רשת הכיתה). אין אינטרנט, או שהוא נפל באמצע?
+     עוברים לרשת הכיתה, התלמידים נכנסים שוב עם אותו שם ומקבלים בחזרה את הנקודות. */
+  const NET = { info:null, lan:false, dropT:0, off:0 };
   function makeHost(code, h) {
     const base = 'game:' + CH + code;
     if (LOCAL) {
@@ -368,39 +388,119 @@ function startHost() {
       setTimeout(() => h.onReady(), 30);
       return { sendTo:(pid, o) => bc.postMessage({ to:pid, d:o }), all:o => bc.postMessage({ to:'*', d:o }), close(){ bc.close(); } };
     }
-    if (typeof AblyPubSub === 'undefined') { h.onError('nolib'); return null; }
-    const rt = AblyPubSub.createClient({ key:ABLY_KEY, clientId:'host-' + Math.random().toString(36).slice(2, 8), echoMessages:false, disconnectedRetryTimeout:3000 });
-    const main = rt.channels.get(base), all = rt.channels.get(base + ':all'), pres = rt.channels.get(base + ':presence'), outs = {};
-    rt.connection.once('connected', async () => {
-      try {
-        const mem = await pres.presence.get();
-        if (mem.some(m => m.data && m.data.host)) { h.onError('taken'); return; }
-        await pres.presence.enter({ host:true });
-        await main.subscribe('up', msg => { const pid = String(msg.clientId || '').slice(0, 40); if (pid && msg.data) h.onMsg(pid, msg.data); });
-        pres.presence.subscribe('leave', m => h.onLeave(m.clientId));
-        h.onReady();
-      } catch (e) { h.onError('err'); }
-    });
+    let ably = null, ws = null, closed = false;
+    function openWS() {
+      if (!SERVED_LOCAL || closed) return;
+      ws = new WebSocket('ws://' + location.host + '/ws?role=host&code=' + code);
+      ws.onmessage = ev => {
+        let m; try { m = JSON.parse(ev.data); } catch (_) { return; }
+        if (m.from) h.onMsg(String(m.from).slice(0, 40), m.d, 'ws'); else if (m.leave) h.onLeave(m.leave, 'ws');
+      };
+      ws.onclose = () => { ws = null; if (!closed) setTimeout(openWS, 1000); };
+    }
+    function openAbly() {
+      if (typeof AblyPubSub === 'undefined') { h.onError('nolib'); return; }
+      const rt = AblyPubSub.createClient({ key:ABLY_KEY, clientId:'host-' + Math.random().toString(36).slice(2, 8), echoMessages:false, disconnectedRetryTimeout:3000 });
+      const main = rt.channels.get(base), pres = rt.channels.get(base + ':presence');
+      ably = { rt, all:rt.channels.get(base + ':all'), outs:{} };
+      rt.connection.on(st => h.onAblyState && h.onAblyState(st.current));
+      rt.connection.once('connected', async () => {
+        try {
+          const mem = await pres.presence.get();
+          if (mem.some(m => m.data && m.data.host)) { h.onError('taken'); return; }
+          await pres.presence.enter({ host:true });
+          await main.subscribe('up', msg => { const pid = String(msg.clientId || '').slice(0, 40); if (pid && msg.data) h.onMsg(pid, msg.data, 'ably'); });
+          pres.presence.subscribe('leave', m => h.onLeave(m.clientId, 'ably'));
+          h.onReady();
+        } catch (e) { h.onError('err'); }
+      });
+    }
+    openWS();
+    if (!NET.lan) openAbly();
+    const dropAbly = () => { if (ably) { try { ably.rt.close(); } catch (_) {} ably = null; } };
     return {
-      sendTo(pid, o) { (outs[pid] = outs[pid] || rt.channels.get(base + ':p:' + pid)).publish('m', o).catch(() => {}); },
-      all(o) { all.publish('b', o).catch(() => {}); },
-      close() { try { rt.close(); } catch (_) {} }
+      sendTo(pid, o, via) {
+        via = via || (S.players[pid] && S.players[pid].via) || 'ably';
+        if (via === 'ws') { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ to:pid, d:o })); }
+        else if (ably) (ably.outs[pid] = ably.outs[pid] || ably.rt.channels.get(base + ':p:' + pid)).publish('m', o).catch(() => {});
+      },
+      all(o) {
+        if (ws && ws.readyState === 1) ws.send(JSON.stringify({ to:'*', d:o }));
+        if (ably) ably.all.publish('b', o).catch(() => {});
+      },
+      dropAbly,
+      close() { closed = true; dropAbly(); try { ws && ws.close(); } catch (_) {} }
     };
+  }
+  function lanAddr() {
+    const i = NET.info || {}, ip = (i.ips && i.ips[0]) || location.hostname, pt = i.port && i.port !== 80 ? ':' + i.port : '';
+    return { url:'http://' + ip + pt + '/?c=' + S.code, show:ip + pt };
   }
   function connect() {
     S.code = String(1000 + Math.floor(Math.random() * 9000));
-    S.joinUrl = (LOCAL ? location.href.split('?')[0] + '?local&phone&c=' : PUBLIC_URL + '?c=') + S.code;
+    S.joinUrl = LOCAL ? location.href.split('?')[0] + '?local&phone&c=' + S.code : NET.lan ? lanAddr().url : PUBLIC_URL + '?c=' + S.code;
     T = makeHost(S.code, {
-      onReady: () => {},
-      onError: e => { if (e === 'taken') { T && T.close(); connect(); if (!S.act) lobby(); return; } toast('אין חיבור לטלפונים. בדקו את האינטרנט ורעננו.', 'bad'); },
+      onReady: () => { clearTimeout(NET.dropT); NET.dropT = 0; },
+      onError: e => {
+        if (e === 'taken') { T && T.close(); connect(); if (!S.act) lobby(); return; }
+        if (SERVED_LOCAL) { goLan(); return; }
+        toast('אין חיבור לטלפונים. בדקו את האינטרנט ורעננו.', 'bad');
+      },
       onMsg,
-      onLeave: pid => { const p = S.players[pid]; if (p) { p.online = false; refreshPlayers(); } }
+      onLeave: (pid, via) => { const p = S.players[pid]; if (p && (p.via || 'ably') === (via || 'ably')) { p.online = false; refreshPlayers(); } },
+      onAblyState: st => {
+        if (!SERVED_LOCAL || NET.lan) return;
+        if (st === 'connected') { clearTimeout(NET.dropT); NET.dropT = 0; }
+        else if (/disconnected|suspended|failed/.test(st) && !NET.dropT) NET.dropT = setTimeout(goLan, 6000);
+      }
     });
+    // ההתחברות הראשונה לאינטרנט צריכה להצליח תוך זמן קצר, אחרת עוברים לרשת הכיתה
+    if (SERVED_LOCAL && !NET.lan) { clearTimeout(NET.dropT); NET.dropT = setTimeout(goLan, 12000); }
     drawSideJoin();
   }
+  /* מעבר לרשת הכיתה: המשחק נעצר, ועל המסך מופיע איך מתחברים מחדש */
+  function goLan() {
+    if (NET.lan || !SERVED_LOCAL) return;
+    NET.lan = true; clearTimeout(NET.dropT); NET.dropT = 0;
+    if (T && T.dropAbly) T.dropAbly();
+    Core.list().forEach(p => { if (!p.sim && p.via !== 'ws') p.online = false; });
+    S.joinUrl = lanAddr().url;
+    drawSideJoin();
+    if (!S.act) { lobby(); toast('אין אינטרנט. עוברים לרשת הכיתה'); return; }
+    if (S.act.hold) S.act.hold();
+    showLanBox();
+  }
+  function showLanBox() {
+    const old = $('lanBox'); if (old) old.remove();
+    const d = document.createElement('div'); d.id = 'lanBox'; d.className = 'lanbox';
+    d.innerHTML = '<div class="lbtext"><h2>האינטרנט נפל.<br>ממשיכים ברשת הכיתה</h2><p>כל תלמיד מתחבר לרשת, סורק ונכנס שוב עם אותו שם. הנקודות שמורות.</p>' +
+      '<p class="lbcount">חזרו: <b id="lbCount">0</b> מתוך <b id="lbAll">0</b></p><button class="btn" id="lbGo">המשך</button></div>' + joinCard('qrLan');
+    $('main').appendChild(d); drawJoin('qrLan'); lanCount();
+    $('lbGo').onclick = () => { d.remove(); if (S.act && S.act.resume) S.act.resume(); };
+  }
+  function lanCount() {
+    if (!$('lbCount')) return;
+    const real = Core.list().filter(p => !p.sim);
+    $('lbCount').textContent = real.filter(p => p.online).length; $('lbAll').textContent = real.length;
+  }
+  if (SERVED_LOCAL) setInterval(async () => {
+    try {
+      const i = await (await fetch('/api/info', { cache:'no-store' })).json(); NET.info = i;
+      if (!NET.lan) { NET.off = i.online ? 0 : NET.off + 1; if (NET.off >= 2) goLan(); }
+    } catch (_) {}
+  }, 5000);
   function cleanName(n) { return String(n || '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'תלמיד'; }
-  function addPlayer(pid, name, sim) {
+  function addPlayer(pid, name, sim, via) {
     let p = S.players[pid];
+    if (!p && !sim) {
+      // מי שנותק ונכנס שוב עם אותו שם (למשל אחרי מעבר לרשת הכיתה) מקבל בחזרה את הנקודות שלו
+      const nm = cleanName(name), old = Core.list().find(q => !q.online && !q.sim && q.name === nm);
+      if (old) {
+        const op = old.pid; delete S.players[op]; old.pid = pid; S.players[pid] = p = old;
+        if (S.pview[op]) { S.pview[pid] = S.pview[op]; delete S.pview[op]; }
+        if (S.act && S.act.onRekey) S.act.onRekey(op, pid);
+      }
+    }
     if (!p) {
       let nm = cleanName(name), k = 2; const taken = n => Core.list().some(q => q.name === n);
       while (taken(nm)) nm = cleanName(name) + ' ' + k++;
@@ -408,30 +508,42 @@ function startHost() {
       SND.join();
       if (S.act && S.act.onNewPlayer) S.act.onNewPlayer(p);
     }
-    p.online = true;
+    p.online = true; if (via) p.via = via;
     if (!sim && T) { T.sendTo(pid, { t:'hi', name:p.name }); T.sendTo(pid, { t:'view', v:S.pview[pid] || S.view }); }
     refreshPlayers();
     return p;
   }
-  function onMsg(pid, d) {
+  function onMsg(pid, d, via) {
     if (!d || typeof d !== 'object') return;
     if (d.t === 'join') {
-      if (S.banned.has(pid)) { T && T.sendTo(pid, { t:'kicked' }); return; }
-      addPlayer(pid, d.name, false);
+      if (S.banned.has(pid)) { T && T.sendTo(pid, { t:'kicked' }, via); return; }
+      addPlayer(pid, d.name, false, via);
     } else if (d.t === 'act') {
       if (S.players[pid] && S.act && S.act.onAct) S.act.onAct(pid, d);
     }
   }
-  function refreshPlayers() { Core.side(); if (!S.act && $('plist')) renderPlayers(); if (S.act && S.act.onPlayers) S.act.onPlayers(); }
+  function refreshPlayers() { lanCount(); Core.side(); if (!S.act && $('plist')) renderPlayers(); if (S.act && S.act.onPlayers) S.act.onPlayers(); }
 
   /* ---------- לובי ---------- */
-  function drawQR(el) {
+  function drawQR(el, text) {
     if (!el) return;
     if (typeof qrcode === 'undefined') { el.innerHTML = '<div style="font-size:34px;padding-top:150px">אין קוד סריקה.<br>היכנסו לכתובת שמתחת.</div>'; return; }
-    try { const g = qrcode(0, 'M'); g.addData(S.joinUrl); g.make(); el.innerHTML = g.createSvgTag({ cellSize:8, margin:1, scalable:true }); } catch (_) {}
+    try { const g = qrcode(0, 'M'); g.addData(text || S.joinUrl); g.make(); el.innerHTML = g.createSvgTag({ cellSize:8, margin:1, scalable:true }); } catch (_) {}
   }
+  /* קוד סריקה שמחבר את הטלפון לרשת של הנתב */
+  const wifiText = () => { const i = NET.info || {}, e = t => String(t || '').replace(/([\\;,:"])/g, '\\$1'); return 'WIFI:T:WPA;S:' + e(i.ssid || 'snaaap') + ';P:' + e(i.pass) + ';;'; };
+  function joinCard(qid) {
+    if (!NET.lan) return '<div class="joincard"><h2>סרקו כדי להצטרף</h2><div class="qr" id="' + qid + '"></div><div style="font-size:28px">או היכנסו לכתובת</div><div class="url">' + esc(SHOW_URL) + '</div><div class="code">קוד <b>' + esc(S.code) + '</b></div></div>';
+    const i = NET.info || {};
+    return '<div class="joincard lan"><div class="step"><b>1</b>מתחברים לרשת</div>' +
+      '<div class="wrow">' + (i.pass ? '<div class="qr sm" id="' + qid + 'w"></div>' : '') + '<div class="wtx">רשת <b>' + esc(i.ssid || 'snaaap') + '</b>' + (i.pass ? '<br>סיסמה <b>' + esc(i.pass) + '</b>' : '') + '</div></div>' +
+      '<div class="step"><b>2</b>סורקים ונכנסים</div><div class="qr md" id="' + qid + '"></div><div class="url">' + esc(lanAddr().show) + '</div><div class="code">קוד <b>' + esc(S.code) + '</b></div></div>';
+  }
+  function drawJoin(qid) { drawQR($(qid)); if ($(qid + 'w')) drawQR($(qid + 'w'), wifiText()); }
   function drawSideJoin() {
-    $('sideJoin').innerHTML = '<div style="font-size:64px;font-weight:800">סרקו כדי להצטרף</div><div class="qr" id="qrSide"></div><div class="url">' + esc(SHOW_URL) + '</div><div class="code">קוד <b>' + esc(S.code) + '</b></div>';
+    const i = NET.info || {};
+    $('sideJoin').innerHTML = '<div style="font-size:64px;font-weight:800">סרקו כדי להצטרף</div><div class="qr" id="qrSide"></div><div class="url">' + esc(NET.lan ? lanAddr().show : SHOW_URL) + '</div>' +
+      (NET.lan ? '<div style="font-size:40px">רשת <b>' + esc(i.ssid || 'snaaap') + '</b>' + (i.pass ? ' · סיסמה <b>' + esc(i.pass) + '</b>' : '') + '</div>' : '') + '<div class="code">קוד <b>' + esc(S.code) + '</b></div>';
     drawQR($('qrSide'));
   }
   function lobby() {
@@ -441,11 +553,11 @@ function startHost() {
     const acts = ACTIVITIES.map((a, i) => '<div class="act" data-act="open" data-i="' + i + '"><div class="ic">' + a.icon + '</div><div class="nm">' + esc(a.name) + '</div><div class="ds">' + esc(a.desc) + '</div></div>').join('') +
       '<div class="act soon"><div class="nm" style="font-size:40px">עוד פעילויות</div><div class="ds">בקרוב</div></div>';
     Core.screen('<div class="hdr"><span>סנאפ <span class="sub">· כיתה בזמן אמת</span></span><span class="sub">בחרו פעילות</span></div>' +
-      '<div class="joincard"><h2>סרקו כדי להצטרף</h2><div class="qr" id="qrMain"></div><div style="font-size:28px">או היכנסו לכתובת</div><div class="url">' + esc(SHOW_URL) + '</div><div class="code">קוד <b>' + esc(S.code) + '</b></div></div>' +
+      joinCard('qrMain') +
       '<div class="acts">' + acts + '</div>' +
       '<div class="plbox"><h3>מחוברים: <b id="pcount">0</b></h3><div class="plist" id="plist"></div><div class="hint">לחיצה כפולה על שם מסירה אותו מהפעילות</div></div>',
       { open: el => { const a = ACTIVITIES[+el.dataset.i]; S.act = a; a.open(Core); Core.side(); } });
-    drawQR($('qrMain'));
+    drawJoin('qrMain');
     renderPlayers(); Core.side();
   }
   function renderPlayers() {
@@ -503,6 +615,7 @@ function startHost() {
   document.addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea')) return;
     let k = (e.key || '').toLowerCase(); k = KEYMAP[k] || k;
+    if ($('lanBox') && (k === 'n' || k === ' ' || k === 'enter')) { e.preventDefault(); $('lbGo').click(); return; }
     if (k === 'n' || k === ' ' || k === 'arrowleft' || k === 'pagedown' || k === 'enter') { e.preventDefault(); S.act && S.act.next && S.act.next(); }
     else if (k === 'd') { S.act && S.act.reveal && S.act.reveal(); }
     else if (k === 'p') { S.act && S.act.pause && S.act.pause(); }
@@ -520,6 +633,7 @@ function startHost() {
   const TRIVIA = (() => {
     const KEY = 'snaaap-quizzes';
     let mine = [];
+    const FOLDER = SERVED_LOCAL;   // שאלונים בתיקייה במחשב במקום בדפדפן
 
     /* ---------- שמירה במאגר הגדול של הדפדפן ----------
        רשימת השאלונים (טקסט בלבד) נשמרת ברשומה אחת, וכל תמונה נשמרת בנפרד כקובץ תמונה.
@@ -541,7 +655,7 @@ function startHost() {
     const blobToUrl = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => rej(f.error); f.readAsDataURL(b); });
     function saveFailed() {
       if (Date.now() - lastErr < 8000) return; lastErr = Date.now();
-      toast('השמירה בדפדפן נכשלה. כדאי לשמור את השאלון כקובץ', 'bad');
+      toast(FOLDER ? 'השמירה בתיקיית השאלונים נכשלה. כדאי לשמור את השאלון כקובץ' : 'השמירה בדפדפן נכשלה. כדאי לשמור את השאלון כקובץ', 'bad');
     }
     async function writeAll() {
       const tx = db.transaction(['kv', 'img'], 'readwrite'), kv = tx.objectStore('kv'), im = tx.objectStore('img'), used = new Set();
@@ -563,12 +677,12 @@ function startHost() {
     function save() {
       if (useLS) { const ok = ls.set(KEY, JSON.stringify(mine)); if (!ok) saveFailed(); return ok; }
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(flush, 300);
+      saveTimer = setTimeout(flush, FOLDER ? 800 : 300);
       return true;
     }
     function flush() {
       clearTimeout(saveTimer); saveTimer = 0;
-      saving = saving.then(writeAll).catch(() => { imgKey = new Map(); saveFailed(); });
+      saving = saving.then(FOLDER ? writeFolder : writeAll).catch(() => { if (!FOLDER) imgKey = new Map(); saveFailed(); });
     }
     addEventListener('pagehide', () => { if (saveTimer) flush(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) flush(); });
@@ -585,7 +699,7 @@ function startHost() {
       list.forEach(z => z.qs.forEach(q => { if (q.imgKey) { const u = map[q.imgKey]; if (u) { q.img = u; imgKey.set(u, q.imgKey); } delete q.imgKey; } }));
       return list;
     }
-    const ready = (async () => {
+    const ready = FOLDER ? Promise.resolve() : (async () => {
       let old = null; try { old = JSON.parse(ls.get(KEY) || 'null'); } catch (_) { old = null; }
       try {
         if (!window.indexedDB) throw new Error('no db');
@@ -611,6 +725,71 @@ function startHost() {
         toast('לא הצלחתי לפתוח את מאגר השמירה של הדפדפן. כדאי לשמור שאלונים גם כקובץ', 'bad');
       }
     })();
+    /* ---------- תיקיית השאלונים במחשב (כשסנאפ מופעל מהתוכנה שבמחשב) ----------
+       כל שאלון נשמר כקובץ אקסל, או כקובץ מכווץ עם התמונות, בדיוק כמו "שמירת קובץ".
+       אפשר גם להעתיק לתיקייה קבצים ביד: הם יופיעו ברשימה. שאלון שנמחק עובר לתיקייה "נמחקו". */
+    const files = new Map();   // מזהה שאלון -> { file, mtime, sig }
+    const sigOf = z => JSON.stringify([z.title, z.time, z.qs.map(q => [q.q, q.opts, q.ok, q.time || null, q.img ? q.img.length + q.img.slice(-48) : ''])]);
+    const safeName = t => String(t || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/^[.\s~$]+/, '').trim().slice(0, 80) || 'שאלון';
+    const api = n => '/api/quizzes/' + encodeURIComponent(n);
+    async function folderSync() {
+      const list = await (await fetch('/api/quizzes', { cache:'no-store' })).json();
+      const byFile = new Map([...files].map(([id, f]) => [f.file, id]));
+      const keep = [], bad = [];
+      for (const f of list) {
+        const id = byFile.get(f.name), known = id && mine.find(z => z.id === id);
+        if (known && files.get(id).mtime === f.mtime) { keep.push(known); continue; }
+        try {
+          const buf = await (await fetch(api(f.name), { cache:'no-store' })).arrayBuffer();
+          const r = await parseFiles([new File([buf], f.name)], true);
+          if (r.err) { bad.push(f.name); continue; }
+          const z = r.quiz;
+          z.id = id || 'f' + Math.random().toString(36).slice(2, 10); z.title = f.name.replace(/\.[^.]+$/, '');
+          // זמן ברירת המחדל של השאלון: הזמן שמופיע ברוב השאלות
+          const cnt = {}; z.qs.forEach(q => { if (q.time) cnt[q.time] = (cnt[q.time] || 0) + 1; });
+          const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+          if (top && cnt[top] * 2 >= z.qs.length) { z.time = +top; z.qs.forEach(q => { if (q.time === z.time) q.time = null; }); }
+          keep.push(z); files.set(z.id, { file:f.name, mtime:f.mtime, sig:sigOf(z) });
+        } catch (_) { bad.push(f.name); }
+      }
+      const ids = new Set(keep.map(z => z.id));
+      for (const id of [...files.keys()]) if (!ids.has(id)) files.delete(id);
+      mine = keep;
+      if (bad.length) toast('לא הצלחתי לקרוא מהתיקייה: ' + bad.slice(0, 2).join(', '), 'bad');
+    }
+    async function writeFolder() {
+      const want = z => safeName(z.title) + (z.qs.some(q => q.img) ? '.zip' : '.xlsx');
+      const taken = new Set(), plan = new Map();
+      // קודם שאלונים ששומרים על שם הקובץ שלהם, כדי ששאלון אחד לא ידרוס קובץ של אחר
+      for (const z of mine) { const cur = files.get(z.id); if (cur && cur.file.toLowerCase() === want(z).toLowerCase()) { taken.add(cur.file.toLowerCase()); plan.set(z, cur.file); } }
+      for (const z of mine) {
+        if (plan.has(z)) continue;
+        const w = want(z), ext = w.slice(w.lastIndexOf('.')), b = w.slice(0, -ext.length);
+        let n = w, k = 2; while (taken.has(n.toLowerCase())) n = b + ' (' + k++ + ')' + ext;
+        taken.add(n.toLowerCase()); plan.set(z, n);
+      }
+      for (const [z, name] of plan) {
+        const cur = files.get(z.id), sig = sigOf(z);
+        if (cur && cur.file === name && cur.sig === sig) continue;
+        const f = await quizFile(z, true);
+        const r = await fetch(api(name), { method:'PUT', body:f.blob });
+        if (!r.ok) throw new Error('put');
+        const j = await r.json();
+        if (cur && cur.file !== name && !taken.has(cur.file.toLowerCase())) await fetch(api(cur.file), { method:'DELETE' });
+        files.set(z.id, { file:name, mtime:j.mtime, sig });
+      }
+      const alive = new Set(mine.map(z => z.id));
+      for (const [id, cur] of [...files]) if (!alive.has(id)) {
+        if (!taken.has(cur.file.toLowerCase())) { const r = await fetch(api(cur.file) + '?trash=1', { method:'DELETE' }); if (!r.ok) throw new Error('del'); }
+        files.delete(id);
+      }
+    }
+    /* פתיחת הטריוויה: בתיקייה קוראים מחדש, כדי שקבצים שנוספו ביד יופיעו */
+    function load() {
+      if (!FOLDER) return ready;
+      if (saveTimer) flush();
+      return saving.then(folderSync).catch(() => toast('לא הצלחתי לקרוא את תיקיית השאלונים', 'bad'));
+    }
     const all = () => [SAMPLE].concat(mine);
     let G = null;   // מצב המשחק הנוכחי
     const HEAD = ['שאלה', 'תשובה 1', 'תשובה 2', 'תשובה 3', 'תשובה 4', 'תשובה 5', 'תשובה 6', 'נכונה', 'זמן', 'תמונה'];
@@ -673,13 +852,12 @@ function startHost() {
       if (!qs.length) return { err:'לא נמצאו שאלות בקובץ.' + (warn.length ? ' ' + warn[0] : '') };
       return { quiz:{ id:'q' + Date.now(), title:title || 'שאלון חדש', time:DEFAULT_TIME, qs }, warn };
     }
-    async function importFiles(files) {
-      files = [...files];
-      try { await lib(LIB_XLSX); } catch (_) { toast('אין חיבור לאינטרנט לטעינת קובץ אקסל', 'bad'); return; }
+    async function parseFiles(files, keepJpg) {
+      try { await lib(LIB_XLSX); } catch (_) { return { err:'אין חיבור לאינטרנט לטעינת קובץ אקסל' }; }
       const imgs = {}; let sheet = null, sheetName = '';
       for (const f of files) {
         if (/\.zip$/i.test(f.name)) {
-          try { await lib(LIB_ZIP); } catch (_) { toast('אין חיבור לאינטרנט לפתיחת הקובץ המכווץ', 'bad'); return; }
+          try { await lib(LIB_ZIP); } catch (_) { return { err:'אין חיבור לאינטרנט לפתיחת הקובץ המכווץ' }; }
           const z = await JSZip.loadAsync(f);
           for (const name of Object.keys(z.files)) {
             const e = z.files[name]; if (e.dir || /(^|\/)(__MACOSX|\.)/.test(name)) continue;
@@ -690,16 +868,24 @@ function startHost() {
         } else if (isSheet(f.name)) { sheet = new Uint8Array(await f.arrayBuffer()); sheetName = f.name; }
         else if (isImg(f.name)) imgs[baseName(f.name)] = f;
       }
-      if (!sheet) { toast('לא נמצא קובץ אקסל. בחרו את קובץ השאלות יחד עם התמונות', 'bad'); return; }
+      if (!sheet) return { err:'לא נמצא קובץ אקסל. בחרו את קובץ השאלות יחד עם התמונות' };
       const title = baseName(sheetName).replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
       const r = sheetToQuiz(sheet, sheetName.split(/[\\/]/).pop().replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ') || title);
-      if (r.err) { toast(r.err, 'bad'); return; }
+      if (r.err) return r;
       const missing = [];
       for (const q of r.quiz.qs) {
         if (!q.imgName) continue;
         const b = imgs[baseName(q.imgName)];
-        if (b) q.img = await shrinkImage(b); else missing.push(q.imgName);
+        // מהתיקייה: תמונה שכבר הוקטנה נשמרת כמו שהיא, בלי לאבד איכות בכל טעינה
+        if (b) q.img = keepJpg && /\.jpe?g$/i.test(q.imgName) && b.size < 700000 ? await blobToUrl(new Blob([b], { type:'image/jpeg' })) : await shrinkImage(b);
+        else missing.push(q.imgName);
       }
+      return { quiz:r.quiz, warn:r.warn, missing };
+    }
+    async function importFiles(list) {
+      const r = await parseFiles([...list]);
+      if (r.err) { toast(r.err, 'bad'); return; }
+      const missing = r.missing;
       mine.push(r.quiz);
       const okSave = save();
       pick();
@@ -710,10 +896,10 @@ function startHost() {
       toast(msgs.length ? msgs.join(' · ') : 'נטענו ' + r.quiz.qs.length + ' שאלות', msgs.length ? 'bad' : '');
       edit(r.quiz);
     }
-    function quizSheet(z, withImgNames) {
+    function quizSheet(z, withImgNames, fill) {
       const aoa = [HEAD].concat(z.qs.map((q, i) => {
         const r = [q.q]; for (let k = 0; k < 6; k++) r.push(q.opts[k] || '');
-        r.push(q.ok + 1, q.time || '', withImgNames && q.img ? (q.imgName || ('תמונה' + (i + 1) + '.jpg')) : '');
+        r.push(q.ok + 1, q.time || (fill ? z.time : ''), withImgNames && q.img ? (q.imgName || ('תמונה' + (i + 1) + '.jpg')) : '');
         return r;
       }));
       const ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -722,19 +908,24 @@ function startHost() {
       wb.Workbook = { Views:[{ RTL:true }] };
       return XLSX.write(wb, { type:'array', bookType:'xlsx' });
     }
-    async function exportQuiz(z) {
-      try { await lib(LIB_XLSX); } catch (_) { toast('אין חיבור לאינטרנט לשמירת הקובץ', 'bad'); return; }
-      const name = (z.title || 'שאלון').replace(/[\\/:*?"<>|]/g, '');
+    /* קובץ השאלון: אקסל, או קובץ מכווץ עם אקסל ותמונות. fill: הזמן נכתב בכל שורה (לתיקיית השאלונים) */
+    async function quizFile(z, fill) {
+      await lib(LIB_XLSX);
+      const name = safeName(z.title);
       const withImg = z.qs.some(q => q.img);
       z.qs.forEach((q, i) => { if (q.img && !/\.jpe?g$/i.test(q.imgName || '')) q.imgName = (q.imgName ? q.imgName.replace(/\.[^.]+$/, '') : 'תמונה' + (i + 1)) + '.jpg'; });
       const used = {}; z.qs.forEach(q => { if (!q.img) return; let n = q.imgName, k = 2; while (used[n.toLowerCase()]) n = q.imgName.replace(/\.jpg$/i, '') + '-' + k++ + '.jpg'; q.imgName = n; used[n.toLowerCase()] = 1; });
-      const xl = quizSheet(z, true);
-      if (!withImg) { Core.download(new Blob([xl], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name + '.xlsx'); toast('הקובץ נשמר בתיקיית ההורדות'); return; }
-      try { await lib(LIB_ZIP); } catch (_) { toast('אין חיבור לאינטרנט לשמירת הקובץ', 'bad'); return; }
+      const xl = quizSheet(z, true, fill);
+      if (!withImg) return { blob:new Blob([xl], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name:name + '.xlsx' };
+      await lib(LIB_ZIP);
       const zip = new JSZip(); zip.file(name + '.xlsx', xl);
       z.qs.forEach(q => { if (q.img) zip.file(q.imgName, q.img.split(',')[1], { base64:true }); });
-      Core.download(await zip.generateAsync({ type:'blob' }), name + '.zip');
-      toast('הקובץ המכווץ (שאלות ותמונות) נשמר בתיקיית ההורדות');
+      return { blob:await zip.generateAsync({ type:'blob' }), name:name + '.zip', zip:true };
+    }
+    async function exportQuiz(z) {
+      let f; try { f = await quizFile(z); } catch (_) { toast('אין חיבור לאינטרנט לשמירת הקובץ', 'bad'); return; }
+      Core.download(f.blob, f.name);
+      toast(f.zip ? 'הקובץ המכווץ (שאלות ותמונות) נשמר בתיקיית ההורדות' : 'הקובץ נשמר בתיקיית ההורדות');
     }
     async function template() {
       try { await lib(LIB_XLSX); } catch (_) { toast('אין חיבור לאינטרנט', 'bad'); return; }
@@ -755,6 +946,7 @@ function startHost() {
         '<div class="qlist">' + list.map((z, i) => '<div class="qcard"><h3>' + esc(z.title) + '</h3><div class="meta">' + z.qs.length + ' שאלות · ' + z.time + ' שניות לשאלה' + (z.qs.some(q => q.img) ? ' · עם תמונות' : '') + '</div>' +
           '<div class="bb"><button class="btn small" data-act="play" data-i="' + i + '">התחלה</button><button class="btn sec small" data-act="edit" data-i="' + i + '">עריכה</button></div></div>').join('') + '</div>' +
         '<div class="ctl r"><button class="btn sec" data-act="back">ללובי</button></div>' +
+        (FOLDER && NET.info && NET.info.folder ? '<div class="fold">השאלונים נשמרים בתיקייה <bdi>' + esc(NET.info.folder) + '</bdi></div>' : '') +
         '<div class="ctl"><button class="btn" data-act="up">העלאת קובץ</button><button class="btn sec" data-act="new">שאלון חדש</button><button class="btn sec" data-act="tpl">הורדת תבנית</button></div>',
         { play: el => start(all()[+el.dataset.i]), edit: el => edit(all()[+el.dataset.i]), new: () => { const z = { id:'q' + Date.now(), title:'שאלון חדש', time:DEFAULT_TIME, qs:[{ q:'', opts:['', '', '', ''], ok:0, time:null }] }; mine.push(z); save(); edit(z); },
           up: () => $('fileIn').click(), tpl: () => template(), back: () => Core.home() });
@@ -890,7 +1082,7 @@ function startHost() {
     }
     /* השהיה: עוצרת את השעון ופותחת את העורך. אם השאלה הנוכחית שונתה, היא מתחילה מחדש */
     function pause() {
-      if (!G) return;
+      if (!G || G.held) return;
       if (G.phase === 'q') {
         G.paused = true; G.pauseAt = performance.now();
         const snap = JSON.stringify(G.quiz.qs[G.i]);
@@ -899,15 +1091,31 @@ function startHost() {
           if (!G) return;
           if (G.i >= G.quiz.qs.length) G.i = G.quiz.qs.length - 1;
           if (JSON.stringify(G.quiz.qs[G.i]) !== snap) { G.i--; nextQ(); toast('השאלה עודכנה ומתחילה מחדש'); return; }
-          G.t0 += performance.now() - G.pauseAt; G.paused = false;
-          const x = G.quiz.qs[G.i]; drawQ();
-          Core.view({ kind:'choice', id:G.vid, q:x.q, opts:x.opts, dur:Math.max(1, Math.round(G.dur - (performance.now() - G.t0) / 1000)), num:G.i + 1, of:G.quiz.qs.length, hint:x.ok });
-          Object.keys(G.ans).forEach(pid => Core.viewFor(pid, waitAnswered));
-          G.last = -1; tick();
+          continueQ();
         });
       } else if (G.phase === 'board' || G.phase === 'reveal') {
                 edit(G.quiz, () => { if (!G) return; G.i = Math.min(G.i, G.quiz.qs.length - 1); board(true); });
       }
+    }
+    /* ממשיכים את אותה שאלה מהמקום שבו נעצרה, עם הזמן שנשאר */
+    function continueQ() {
+      G.t0 += performance.now() - G.pauseAt; G.paused = false;
+      const x = G.quiz.qs[G.i]; drawQ();
+      Core.view({ kind:'choice', id:G.vid, q:x.q, opts:x.opts, dur:Math.max(1, Math.round(G.dur - (performance.now() - G.t0) / 1000)), num:G.i + 1, of:G.quiz.qs.length, hint:x.ok });
+      Object.keys(G.ans).forEach(pid => Core.viewFor(pid, waitAnswered));
+      G.last = -1; tick();
+    }
+    /* עצירה במעבר לרשת הכיתה. בלחיצה על "המשך" השאלה ממשיכה עם הזמן שנשאר */
+    function hold() {
+      if (!G || G.phase !== 'q' || G.paused) return;
+      G.paused = true; G.held = true; G.pauseAt = performance.now();
+      Core.view({ kind:'wait', title:'הפסקה קצרה', text:'המורה עוצר לרגע. מיד ממשיכים.' });
+    }
+    function resume() { if (G && G.held) { G.held = false; continueQ(); } }
+    function onRekey(op, pid) {
+      if (!G) return;
+      if (G.ans[op]) { G.ans[pid] = G.ans[op]; delete G.ans[op]; }
+      G.prevTop = G.prevTop.map(x => x === op ? pid : x);
     }
     const waitAnswered = { kind:'wait', title:'התשובה נשלחה!', text:'מחכים לשאר הכיתה...' };
     function onAct(pid, d) {
@@ -991,14 +1199,16 @@ function startHost() {
       return '<h2>חמשת הראשונים</h2>' + (top.length ? top.map((p, i) => '<div class="row' + (i === 0 && p.score > 0 ? ' first' : '') + '"><span class="rk">' + p.rank + '</span><span class="nm">' + esc(p.name) + '</span><span class="sc">' + fmt(p.score) + '</span></div>').join('') : '<div class="center" style="top:200px">מחכים לתלמידים...</div>');
     }
     return { id:'trivia', icon:'?', name:'טריוויה', desc:'שאלות עם ניקוד לפי מהירות',
-             open: () => ready.then(pick), onAct, next, reveal: () => { if (G && G.phase === 'q') reveal(); }, pause, stop, onNewPlayer, sideBoard };
+             open: () => load().then(pick), onAct, next, reveal: () => { if (G && G.phase === 'q') reveal(); }, pause, stop, onNewPlayer, sideBoard, hold, resume, onRekey };
   })();
 
   /* רשימת הפעילויות. פעילות חדשה נכנסת כאן. */
   const ACTIVITIES = [TRIVIA];
 
   window.__S = S; window.__Core = Core;
-  fit(); connect(); lobby();
+  fit();
+  (SERVED_LOCAL ? fetch('/api/info', { cache:'no-store' }).then(r => r.json()).then(i => { NET.info = i; NET.lan = !i.online; }).catch(() => { NET.lan = true; }) : Promise.resolve())
+    .then(() => { connect(); lobby(); });
 }
 
 /* ============================================================
@@ -1010,7 +1220,7 @@ function startPhone() {
   const newPid = () => 'u' + Math.random().toString(36).slice(2, 11);
   let pid = store.get('sn-pid'); if (!pid) { pid = newPid(); store.set('sn-pid', pid); }
   if (params.has('auto')) pid = 'a' + Math.random().toString(36).slice(2, 9);
-  let P = null, joined = false, kicked = false, curKey = '', wake = null;
+  let P = null, joined = false, kicked = false, curKey = '', wake = null, lostT = 0;
   const gender = 'm';   // כל המשפטים בלשון זכר (החלטת המורה)
   $('code').value = params.get('c') || ''; $('name').value = store.get('sn-name') || '';
   if (params.get('c')) { $('code').style.display = 'none'; }
@@ -1032,6 +1242,23 @@ function startPhone() {
   function makePhone(code, h) {
     const base = 'game:' + CH + code;
     if (LOCAL) { const bc = new BroadcastChannel('snaaap-' + code); bc.onmessage = ev => { const m = ev.data; if (m && (m.to === pid || m.to === '*')) h.onMsg(m.d); }; setTimeout(() => h.onOpen(), 40); return { send:o => bc.postMessage({ to:'host', from:pid, d:o }), close(){ bc.close(); } }; }
+    if (SERVED_LOCAL) {
+      // רשת הכיתה: מתחברים ישירות למחשב של המורה
+      let ws = null, opened = false, closed = false;
+      const timer = setTimeout(() => { if (!opened) { closed = true; try { ws && ws.close(); } catch (_) {} h.onError('אין חיבור למחשב של המורה. בדקו שאתם מחוברים לרשת של הכיתה.'); } }, 10000);
+      const open = () => {
+        ws = new WebSocket('ws://' + location.host + '/ws?role=phone&code=' + code + '&pid=' + encodeURIComponent(pid));
+        ws.onmessage = ev => {
+          let m; try { m = JSON.parse(ev.data); } catch (_) { return; }
+          if (m.nohost) { if (!opened) { closed = true; clearTimeout(timer); h.onError('לא מצאתי פעילות עם הקוד הזה. בדקו את הקוד שעל המסך.'); } return; }
+          if (m.ok) { if (!opened) { opened = true; clearTimeout(timer); h.onOpen(); } else h.onState('connected'); return; }
+          h.onMsg(m);
+        };
+        ws.onclose = () => { if (closed) return; if (opened) h.onState('disconnected'); setTimeout(open, 1500); };
+      };
+      open();
+      return { send:o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }, close(){ closed = true; clearTimeout(timer); try { ws && ws.close(); } catch (_) {} } };
+    }
     if (typeof AblyPubSub === 'undefined') { h.onError('אין חיבור (הספרייה לא נטענה). רעננו את הדף.'); return null; }
     const rt = AblyPubSub.createClient({ key:ABLY_KEY, clientId:pid, echoMessages:false, disconnectedRetryTimeout:3000 });
     const main = rt.channels.get(base), mine = rt.channels.get(base + ':p:' + pid), all = rt.channels.get(base + ':all'), pres = rt.channels.get(base + ':presence'); let opened = false;
@@ -1059,7 +1286,14 @@ function startPhone() {
     store.set('sn-name', name); $('err').textContent = 'מתחבר...'; $('go').disabled = true; keepAwake();
     P = makePhone(code, {
       onOpen: () => { joined = true; $('led').classList.add('on'); sendJoin(); $('join').classList.add('hidden'); $('app').classList.remove('hidden'); render({ kind:'wait', title:'נכנסת! ברוך הבא', text:'הסתכלו על המסך' }); },
-      onMsg, onState: s => { if (!joined) return; $('led').classList.toggle('on', s === 'connected'); if (s === 'connected') sendJoin(); },
+      onMsg, onState: s => {
+        if (!joined) return;
+        $('led').classList.toggle('on', s === 'connected');
+        clearTimeout(lostT);
+        if (s === 'connected') { sendJoin(); return; }
+        // החיבור לא חוזר: אומרים לתלמיד מה לעשות
+        lostT = setTimeout(() => { if (kicked) return; curKey = ''; render(SERVED_LOCAL ? { kind:'wait', title:'מתחבר מחדש...', text:'בדקו שהטלפון מחובר לרשת של הכיתה.' } : { kind:'wait', title:'החיבור נפל', text:'אם המורה עבר לרשת של הכיתה: התחברו לרשת, סרקו את הקוד החדש שעל המסך והיכנסו עם אותו שם. הנקודות שלכם שמורות.' }); }, 8000);
+      },
       onError: m => { if (joined) return; $('err').textContent = m; $('go').disabled = false; }
     });
   };
