@@ -57,6 +57,8 @@ body.room .floor{position:absolute;left:0;right:0;top:950px;bottom:0;background:
 .wtx{font-size:32px;text-align:right;line-height:1.5}.wtx b{font-weight:800;direction:ltr;unicode-bidi:isolate}
 .joincard.lan .code b{font-size:60px}
 .lanbox{position:absolute;inset:0;background:var(--g);z-index:12}
+.netwarn{position:absolute;top:128px;left:50%;transform:translateX(-50%);z-index:30;background:var(--bad);color:#fff;border-radius:24px;padding:16px 20px 16px 34px;display:flex;align-items:center;gap:28px;font-size:34px;font-weight:700;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.netwarn .btn{background:#fff;color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.18)}
 .netbtn{position:absolute;right:60px;top:946px;width:600px;height:64px;font-size:30px}
 .lanbox .lbtext{position:absolute;right:720px;left:60px;top:190px;display:flex;flex-direction:column;align-items:flex-start;gap:26px}
 .lanbox h2{font-size:72px;line-height:1.15;font-weight:800}
@@ -446,25 +448,34 @@ function startHost() {
       onReady: () => { clearTimeout(NET.dropT); NET.dropT = 0; },
       onError: e => {
         if (e === 'taken') { T && T.close(); connect(); if (!S.act) lobby(); return; }
-        if (SERVED_LOCAL) { goLan(); return; }
+        if (SERVED_LOCAL) { netLost(); return; }
         toast('אין חיבור לטלפונים. בדקו את האינטרנט ורעננו.', 'bad');
       },
       onMsg,
       onLeave: (pid, via) => { const p = S.players[pid]; if (p && (p.via || 'ably') === (via || 'ably')) { p.online = false; refreshPlayers(); } },
       onAblyState: st => {
         if (!SERVED_LOCAL || NET.lan) return;
-        if (st === 'connected') { clearTimeout(NET.dropT); NET.dropT = 0; }
-        else if (/disconnected|suspended|failed/.test(st) && !NET.dropT) NET.dropT = setTimeout(goLan, 6000);
+        if (st === 'connected') { clearTimeout(NET.dropT); NET.dropT = 0; netBack(); }
+        else if (/disconnected|suspended|failed/.test(st) && !NET.dropT) NET.dropT = setTimeout(netLost, 6000);
       }
     });
-    // ההתחברות הראשונה לאינטרנט צריכה להצליח תוך זמן קצר, אחרת עוברים לרשת הכיתה
-    if (SERVED_LOCAL && !NET.lan) { clearTimeout(NET.dropT); NET.dropT = setTimeout(goLan, 12000); }
+    // ההתחברות הראשונה לאינטרנט צריכה להצליח תוך זמן קצר, אחרת מודיעים למורה
+    if (SERVED_LOCAL && !NET.lan) { clearTimeout(NET.dropT); NET.dropT = setTimeout(netLost, 12000); }
     drawSideJoin();
   }
-  /* מעבר לרשת הכיתה: המשחק נעצר, ועל המסך מופיע איך מתחברים מחדש */
+  /* האינטרנט נפל: לא עוברים לבד (החלטת המורה). מופיעה הודעה עם כפתור "מעבר לרשת סנאפ" */
+  function netLost() {
+    if (NET.lan || !SERVED_LOCAL || $('netWarn')) return;
+    const d = document.createElement('div'); d.id = 'netWarn'; d.className = 'netwarn';
+    d.innerHTML = '<span>האינטרנט נפל. כדי להמשיך בלי אינטרנט, עברו לרשת סנאפ.</span><button class="btn small">מעבר לרשת סנאפ</button>';
+    d.querySelector('button').onclick = () => goLan(true);
+    $('w2').appendChild(d);
+  }
+  function netBack() { const d = $('netWarn'); if (d) d.remove(); }
+  /* מעבר לרשת סנאפ: המשחק נעצר, ועל המסך מופיע איך מתחברים מחדש */
   function goLan(manual) {
     if (NET.lan || !SERVED_LOCAL) return;
-    NET.off = 0; NET.manual = manual === true;
+    NET.off = 0; NET.manual = manual === true; netBack();
     NET.lan = true; clearTimeout(NET.dropT); NET.dropT = 0;
     if (T && T.dropAbly) T.dropAbly();
     Core.list().forEach(p => { if (!p.sim && p.via !== 'ws') p.online = false; });
@@ -484,7 +495,7 @@ function startHost() {
     if (!i || !i.online) { toast('אין אינטרנט כרגע, אי אפשר לחזור לרשת המקומית', 'bad'); return; }
     NET.lan = false; NET.off = 0;
     if (T && T.startAbly) T.startAbly();
-    clearTimeout(NET.dropT); NET.dropT = setTimeout(goLan, 12000);
+    clearTimeout(NET.dropT); NET.dropT = setTimeout(netLost, 12000);
     S.joinUrl = PUBLIC_URL + '?c=' + S.code;
     drawSideJoin();
     const box = $('lanBox'); if (box) { box.remove(); if (S.act && S.act.resume) S.act.resume(); }
@@ -508,7 +519,7 @@ function startHost() {
   if (SERVED_LOCAL) setInterval(async () => {
     try {
       const i = await (await fetch('/api/info', { cache:'no-store' })).json(); NET.info = i;
-      if (!NET.lan) { NET.off = i.online ? 0 : NET.off + 1; if (NET.off >= 2) goLan(); }
+      if (!NET.lan) { NET.off = i.online ? 0 : NET.off + 1; if (NET.off >= 2) netLost(); }
     } catch (_) {}
   }, 5000);
   function cleanName(n) { return String(n || '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'תלמיד'; }
