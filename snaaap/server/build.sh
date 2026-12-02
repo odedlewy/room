@@ -1,5 +1,5 @@
 #!/bin/sh
-# בונה את סנאפ.exe לווינדוס. דורש Go ו-npm.
+# בונה את snaaap.exe לווינדוס. דורש Go ו-npm.
 # הסמל של הקובץ נמצא ב-rsrc_windows_amd64.syso (נוצר בעזרת go-winres מתוך snaaap.ico).
 # אוסף לתוך web/ את הדף, הסמלים, הספריות והגופן, ומטמיע אותם בקובץ ההפעלה.
 set -e
@@ -21,5 +21,5 @@ for w in 400 500 700 800 900; do
   done
 done
 rm -rf "$T"
-GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o "dist/סנאפ.exe" .
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o "dist/snaaap.exe" .
 ls -la dist
