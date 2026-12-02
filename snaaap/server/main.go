@@ -403,7 +403,8 @@ func replaceFile(src, dst string) error {
 
 func buildPage() []byte {
 	b, err := os.ReadFile(filepath.Join(baseDir, "index.html"))
-	if err != nil || !bytes.Contains(b, []byte("SNAAAP")) && !bytes.Contains(b, []byte("game:")) {
+	// דף ישן, בלי תמיכה ברשת הכיתה, לא ישמש: אז משתמשים בדף שבתוך התוכנה
+	if err != nil || !bytes.Contains(b, []byte("SNAAAP_LOCAL")) {
 		b, _ = webFS.ReadFile("web/index.html")
 		log.Println("משתמש בדף המובנה")
 	} else {
