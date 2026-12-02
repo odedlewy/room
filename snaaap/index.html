@@ -81,7 +81,7 @@ body.room .floor{position:absolute;left:0;right:0;top:950px;bottom:0;background:
 .timer .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:66px;font-weight:900}
 .cnt{position:absolute;right:36px;top:50%;margin-top:-85px;width:170px;height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;font-weight:500;color:var(--mut)}
 .cnt b{font-size:76px;line-height:1;color:var(--ink);font-weight:900}
-.qimg{position:absolute;left:60px;top:410px;width:760px;height:400px;border-radius:28px;background:var(--card);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.qimg{position:absolute;left:60px;top:410px;width:760px;height:400px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .qimg img{max-width:100%;max-height:100%;object-fit:contain}
 .grid{position:absolute;left:60px;right:60px;top:420px;height:390px;display:grid;gap:26px}
 .grid.withimg{left:850px;top:410px;height:400px}
@@ -113,6 +113,8 @@ body.room .floor{position:absolute;left:0;right:0;top:950px;bottom:0;background:
 .edrow{display:flex;gap:30px;margin-top:18px}
 .edimg{width:380px;height:380px;border-radius:22px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;flex:none;position:relative;text-align:center;color:var(--mut);font-size:28px}
 .edimg img{max-width:100%;max-height:270px;object-fit:contain}
+.edimg.drag{outline:6px dashed var(--h);outline-offset:-6px;background:var(--g2)}
+.edimg .dh{font-size:22px}
 .edans{flex:1;display:flex;flex-direction:column;gap:12px}
 .ea{display:flex;gap:14px;align-items:center}
 .ea .sw{width:64px;height:64px;border-radius:16px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
@@ -274,6 +276,9 @@ if (IS_HOST) startHost(); else startPhone();
    ============================================================ */
 function startHost() {
   document.body.className = 'host';
+  /* תמונה שנגררה ושוחררה מחוץ לריבוע לא תפתח במקום המשחק */
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('drop', e => e.preventDefault());
   $('hostView').classList.remove('hidden'); $('phoneView').remove();
   const ls = { get(k){ try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); return true; } catch (_) { return false; } } };
 
@@ -622,6 +627,23 @@ function startHost() {
       } finally { URL.revokeObjectURL(url); }
     }
     const baseName = n => String(n || '').split(/[\\/]/).pop().trim().toLowerCase();
+    /* מוציא תמונה ממה שנגרר: קובץ, או כתובת של תמונה מדף אחר (חלק מהאתרים חוסמים זאת) */
+    async function droppedImage(dt) {
+      const f = [...(dt.files || [])].find(f => /^image\//.test(f.type) || isImg(f.name));
+      if (f) return { blob:f, name:f.name.replace(/\.[^.]+$/, '') + '.jpg' };
+      let url = '';
+      const html = dt.getData('text/html');
+      if (html) { const m = html.match(/<img[^>]+src=["']([^"']+)["']/i); if (m) url = m[1].replace(/&amp;/g, '&'); }
+      if (!url) url = (dt.getData('text/uri-list') || dt.getData('text/plain') || '').split('\n').find(l => l && l[0] !== '#') || '';
+      url = url.trim();
+      if (!/^(https?:|data:image\/)/i.test(url)) return null;
+      try {
+        const r = await fetch(url); if (!r.ok) return null;
+        const b = await r.blob(); if (!/^image\//.test(b.type)) return null;
+        let n = 'תמונה'; try { n = decodeURIComponent(new URL(url).pathname.split('/').pop()).replace(/\.[^.]+$/, '') || n; } catch (_) {}
+        return { blob:b, name:n.slice(0, 60) + '.jpg' };
+      } catch (_) { return null; }
+    }
     const isImg = n => /\.(jpe?g|png|webp|gif|bmp)$/i.test(n);
     const isSheet = n => /\.(xlsx|xls|ods|csv)$/i.test(n);
     function sheetToQuiz(buf, title) {
@@ -781,7 +803,7 @@ function startHost() {
           '<div class="edmain">' +
             '<div class="edtop">שם השאלון <input class="t" id="eT" maxlength="40" value="' + esc(z.title) + '"> זמן לשאלה <input class="n" id="eTm" type="number" min="5" max="300" value="' + z.time + '"> שניות</div>' +
             '<textarea class="edq" id="eQ" maxlength="160" placeholder="כתבו כאן את השאלה">' + esc(q.q) + '</textarea>' +
-            '<div class="edrow"><div class="edimg">' + (q.img ? '<img src="' + q.img + '" alt=""><div style="display:flex;gap:10px"><button class="lbtn" id="eImg">החלפה</button><button class="lbtn" id="eImgX">הסרה</button></div>' : 'אין תמונה<button class="lbtn" id="eImg">הוספת תמונה</button>') + '</div>' +
+            '<div class="edrow"><div class="edimg">' + (q.img ? '<img src="' + q.img + '" alt=""><div style="display:flex;gap:10px"><button class="lbtn" id="eImg">החלפה</button><button class="lbtn" id="eImgX">הסרה</button></div>' : 'אין תמונה<button class="lbtn" id="eImg">הוספת תמונה</button><span class="dh">או גררו לכאן תמונה</span>') + '</div>' +
               '<div class="edans">' + q.opts.map((o, i) => '<div class="ea"><span class="sw c' + i + '">' + SYM[i] + '</span><input data-o="' + i + '" maxlength="60" value="' + esc(o) + '" placeholder="תשובה ' + (i + 1) + '"><button class="ok' + (i === q.ok ? ' on' : '') + '" data-ok="' + i + '">' + (i === q.ok ? '✓ נכונה' : 'נכונה?') + '</button>' + (q.opts.length > 2 ? '<button class="x" data-x="' + i + '">✕</button>' : '<span style="width:64px"></span>') + '</div>').join('') +
                 '<div class="edmeta">' + (q.opts.length < 6 ? '<button class="lbtn" id="eAddA">+ תשובה</button>' : '') +
                 ' זמן לשאלה הזו <input id="eQt" type="number" min="5" max="300" placeholder="' + z.time + '" value="' + (q.time || '') + '"> שניות' +
@@ -804,6 +826,17 @@ function startHost() {
         if ($('eDelQ')) $('eDelQ').onclick = () => arm($('eDelQ'), () => { z.qs.splice(sel, 1); persist(); draw(); });
         $('eImg').onclick = () => { const inp = $('imgIn'); inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (!f) return; try { q.img = await shrinkImage(f); q.imgName = f.name.replace(/\.[^.]+$/, '') + '.jpg'; persist(); draw(); } catch (_) { toast('לא הצלחתי לפתוח את התמונה', 'bad'); } }; inp.click(); };
         if ($('eImgX')) $('eImgX').onclick = () => { delete q.img; delete q.imgName; persist(); draw(); };
+        /* גרירת תמונה אל הריבוע: קובץ מהמחשב או תמונה מדף אינטרנט. מחליפה תמונה קיימת */
+        const eb = box.querySelector('.edimg');
+        eb.ondragover = e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; eb.classList.add('drag'); };
+        eb.ondragleave = e => { if (!eb.contains(e.relatedTarget)) eb.classList.remove('drag'); };
+        eb.ondrop = async e => {
+          e.preventDefault(); e.stopPropagation(); eb.classList.remove('drag');
+          const res = await droppedImage(e.dataTransfer);
+          if (!res) { toast('האתר הזה לא מאפשר לגרור את התמונה. שמרו אותה במחשב וגררו מהתיקייה', 'bad'); return; }
+          try { q.img = await shrinkImage(res.blob); q.imgName = res.name; persist(); draw(); toast('התמונה נוספה'); }
+          catch (_) { toast('לא הצלחתי לפתוח את התמונה', 'bad'); }
+        };
         const on = box.querySelector('.it.on'); if (on) on.scrollIntoView({ block:'nearest' });
       }
       draw();
