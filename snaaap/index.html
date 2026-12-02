@@ -1325,7 +1325,7 @@ function startHost() {
     /* ---------- שלב 1: המורה כותב שאלה ---------- */
     function ask() {
       if (B) { clearTimeout(B.rt); B.simT.forEach(clearTimeout); }
-      B = { phase:'ask', q:'', base:[], groups:[], sel:[], mine:{}, ballots:[], voted:{}, seq:0, vid:'', simT:[], rt:0, closeArm:0, drawn:new Set() };
+      B = { phase:'ask', q:'', base:[], groups:[], sel:[], mine:{}, ballots:[], voted:{}, seq:0, vid:'', simT:[], rt:0, closeArm:0, drawn:new Set(), delArm:'', delT:0 };
       Core.view(waitV('עוד רגע מתחילים', 'המורה כותב שאלה. הסתכלו על המסך.'));
       Core.screen(Core.header('סיעור מוחות', 'כתיבת השאלה') +
         '<div class="bsask"><h2>על מה חושבים היום?</h2><p>כתבו שאלה. היא תופיע על המסך ובטלפונים, והתלמידים ישלחו רעיונות.</p>' +
@@ -1363,7 +1363,7 @@ function startHost() {
     function items() {
       const inG = new Set(); B.groups.forEach(g => g.parts.forEach(id => inG.add(id)));
       const byId = id => B.base.find(b => b.id === id);
-      const out = B.base.filter(b => !inG.has(b.id)).map(b => ({ id:b.id, t:b.t, n:b.n, tint:b.tint, by:[b.by], parts:1 }));
+      const out = B.base.filter(b => !inG.has(b.id) && !b.del).map(b => ({ id:b.id, t:b.t, n:b.n, tint:b.tint, by:[b.by], parts:1 }));
       B.groups.forEach(g => { const ps = g.parts.map(byId).filter(Boolean); out.push({ id:g.id, t:g.t, n:Math.min(...ps.map(p => p.n)), tint:g.tint, by:[...new Set(ps.map(p => p.by))], parts:ps.length, group:true }); });
       return out.sort((a, b) => a.n - b.n);
     }
@@ -1389,18 +1389,18 @@ function startHost() {
       const st = ph === 'vote' ? '<div class="n"><b id="bsVc">' + Object.keys(B.voted).length + '</b>מתוך <span id="bsVo">' + Core.online().length + '</span> הצביעו</div>'
         : '<div class="n"><b>' + n + '</b>' + (n === 1 ? 'רעיון' : 'רעיונות') + '</div>';
       const cards = n ? '<div class="bswall' + (ph === 'merge' ? ' pick' : '') + '" id="bsWall" style="grid-template-columns:repeat(' + L.c + ',minmax(0,1fr));grid-template-rows:repeat(' + L.r + ',minmax(0,1fr))">' +
-        its.map(it => '<div class="idea t' + it.tint + (it.group ? ' mg' : '') + (B.sel.includes(it.id) ? ' sel' : '') + '" data-id="' + it.id + '"' + (it.group ? ' data-x="מאוחד מ-' + it.parts + '"' : '') + ' style="font-size:' + fontFor(it.t, L.w, L.h) + 'px' + (update && !B.drawn.has(it.id) ? '' : ';animation:none') + '">' + esc(it.t) + '</div>').join('') + '</div>'
+        its.map(it => '<div class="idea t' + it.tint + (it.group ? ' mg' : '') + (B.sel.includes(it.id) ? ' sel' : '') + (B.delArm === it.id ? ' arm' : '') + '" data-id="' + it.id + '"' + (it.group ? ' data-x="מאוחד מ-' + it.parts + '"' : '') + ' style="font-size:' + fontFor(B.delArm === it.id ? 'לחיצה כפולה נוספת תמחק את הרעיון' : it.t, L.w, L.h) + 'px' + (update && !B.drawn.has(it.id) ? '' : ';animation:none') + '">' + (B.delArm === it.id ? 'לחיצה כפולה נוספת תמחק את הרעיון' : esc(it.t)) + '</div>').join('') + '</div>'
         : '<div class="bswait">מחכים לרעיון הראשון...</div>';
       B.drawn = new Set(its.map(i => i.id));
       let ctl = '', hint = '';
-      if (ph === 'ideas') ctl = '<button class="btn" data-act="stopI">עצירת הרעיונות</button>';
+      if (ph === 'ideas') { ctl = '<button class="btn" data-act="stopI">עצירת הרעיונות</button>'; if (n) hint = 'לחיצה כפולה על רעיון מסמנת אותו למחיקה.'; }
       else if (ph === 'merge') {
         const sg = B.sel.length === 1 && B.groups.find(g => g.id === B.sel[0]);
         ctl = '<button class="btn" data-act="release">שחרור ההצבעה</button>' +
           (B.sel.length >= 2 ? '<button class="btn acc small" data-act="merge" style="align-self:center">איחוד ' + B.sel.length + ' הנבחרים</button>' : '') +
           (sg ? '<button class="btn sec small" data-act="split" style="align-self:center">ביטול האיחוד</button>' : '') +
           (B.sel.length ? '<button class="btn sec small" data-act="clear" style="align-self:center">ניקוי הבחירה</button>' : '');
-        hint = 'לחצו על רעיונות זהים כדי לבחור אותם, ואז "איחוד". נשאר הנוסח של הרעיון הראשון שנבחר.';
+        hint = 'לחצו על רעיונות זהים כדי לבחור אותם, ואז "איחוד". נשאר הנוסח של הרעיון הראשון שנבחר. לחיצה כפולה על רעיון מסמנת אותו למחיקה.';
       } else if (ph === 'vote') ctl = '<button class="btn" data-act="close">סגירת ההצבעה</button>';
       Core.screen(Core.header('סיעור מוחות', sub) +
         '<div class="bsq" style="font-size:' + qf + 'px">' + esc(B.q) + st + '</div>' + cards +
@@ -1408,12 +1408,26 @@ function startHost() {
         { stopI: () => stopIdeas(), release: () => release(), merge: () => merge(), split: () => split(), clear: () => { B.sel = []; drawWall(); },
           close: el => Core.arm(el, () => closeVote(), 'לחצו שוב לסגירה') });
       if (ph === 'merge') $('bsWall') && $('bsWall').addEventListener('click', e => {
-        const c = e.target.closest('.idea'); if (!c) return;
+        const c = e.target.closest('.idea'); if (!c || e.detail > 1) return;
         const id = c.dataset.id, i = B.sel.indexOf(id);
         if (i >= 0) B.sel.splice(i, 1); else B.sel.push(id);
         Core.tone(520, .05, 'triangle', .08); drawWall();
       });
+      if ((ph === 'ideas' || ph === 'merge') && $('bsWall')) $('bsWall').addEventListener('dblclick', e => { const c = e.target.closest('.idea'); if (c) askDelete(c.dataset.id); });
       Core.side();
+    }
+
+    /* מחיקת רעיון לא ראוי: לחיצה כפולה מסמנת, לחיצה כפולה נוספת תוך 3 שניות מוחקת */
+    function askDelete(id) {
+      if (B.delArm === id) {
+        clearTimeout(B.delT); B.delArm = '';
+        const g = B.groups.find(x => x.id === id);
+        if (g) { g.parts.forEach(pid => { const b = B.base.find(x => x.id === pid); if (b) b.del = 1; }); B.groups = B.groups.filter(x => x !== g); }
+        else { const b = B.base.find(x => x.id === id); if (b) b.del = 1; }
+        B.sel = B.sel.filter(x => x !== id); Core.toast('הרעיון נמחק'); drawWall(); return;
+      }
+      clearTimeout(B.delT); B.delArm = id; B.sel = B.sel.filter(x => x !== id); drawWall();
+      B.delT = setTimeout(() => { if (B && B.delArm === id) { B.delArm = ''; if (B.phase === 'ideas' || B.phase === 'merge') drawWall(); } }, 3000);
     }
 
     /* ---------- שלב 3: איחוד ---------- */
@@ -1546,7 +1560,7 @@ function startHost() {
       B.final.forEach((s, i) => res.push([i + 1, s.it.t, s.pts, s.it.parts, s.rawAll, s.elig]));
       res.push([], ['הנקודות בטבלה: ממוצע הנקודות לכל מצביע שיכול היה לתת לרעיון, כפול מספר המצביעים, מעוגל.']);
       const ideasS = [['מספר', 'הרעיון כפי שנשלח', 'אוחד לתוך']];
-      B.base.forEach(b => { const g = B.groups.find(x => x.parts.includes(b.id)); ideasS.push([b.n, b.t, g ? g.t : '']); });
+      B.base.filter(b => !b.del).forEach(b => { const g = B.groups.find(x => x.parts.includes(b.id)); ideasS.push([b.n, b.t, g ? g.t : '']); });
       const wb = XLSX.utils.book_new();
       const w1 = XLSX.utils.aoa_to_sheet(res); w1['!cols'] = [{ wch:8 }, { wch:50 }, { wch:10 }, { wch:18 }, { wch:18 }, { wch:24 }];
       const w2 = XLSX.utils.aoa_to_sheet(ideasS); w2['!cols'] = [{ wch:8 }, { wch:50 }, { wch:50 }];
