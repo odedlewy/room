@@ -57,6 +57,7 @@ body.room .floor{position:absolute;left:0;right:0;top:950px;bottom:0;background:
 .wtx{font-size:32px;text-align:right;line-height:1.5}.wtx b{font-weight:800;direction:ltr;unicode-bidi:isolate}
 .joincard.lan .code b{font-size:60px}
 .lanbox{position:absolute;inset:0;background:var(--g);z-index:12}
+.netbtn{position:absolute;right:60px;top:946px;width:600px;height:64px;font-size:30px}
 .lanbox .lbtext{position:absolute;right:720px;left:60px;top:190px;display:flex;flex-direction:column;align-items:flex-start;gap:26px}
 .lanbox h2{font-size:72px;line-height:1.15;font-weight:800}
 .lanbox p{font-size:40px;max-width:1000px}.lanbox .lbcount{color:var(--mut)}.lanbox .lbcount b{color:var(--ink)}
@@ -215,6 +216,7 @@ body.phone footer{font-size:12px;opacity:.45;text-align:center;padding:6px}
         <div><b>L</b> חזרה ללובי</div>
         <div><b>F</b> מסך מלא</div>
         <div><b>T</b> הוספת 3 תלמידים מדומים (לבדיקה)</div>
+        <div><b>M</b> מעבר בין רשת סנאפ לרשת המקומית (כשסנאפ מופעל מהתוכנה)</div>
         <div><b>0 / 1 / 2 / 3</b> בחדר: שלושת הקירות או קיר אחד</div>
         <div><b>R R</b> התחלה מחדש (קוד חדש)</div>
         <div><b>H</b> הצגה והסתרה של המקשים</div>
@@ -419,6 +421,7 @@ function startHost() {
     if (!NET.lan) openAbly();
     const dropAbly = () => { if (ably) { try { ably.rt.close(); } catch (_) {} ably = null; } };
     return {
+      startAbly() { if (!ably) openAbly(); },
       sendTo(pid, o, via) {
         via = via || (S.players[pid] && S.players[pid].via) || 'ably';
         if (via === 'ws') { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ to:pid, d:o })); }
@@ -459,24 +462,43 @@ function startHost() {
     drawSideJoin();
   }
   /* מעבר לרשת הכיתה: המשחק נעצר, ועל המסך מופיע איך מתחברים מחדש */
-  function goLan() {
+  function goLan(manual) {
     if (NET.lan || !SERVED_LOCAL) return;
+    NET.off = 0; NET.manual = manual === true;
     NET.lan = true; clearTimeout(NET.dropT); NET.dropT = 0;
     if (T && T.dropAbly) T.dropAbly();
     Core.list().forEach(p => { if (!p.sim && p.via !== 'ws') p.online = false; });
     S.joinUrl = lanAddr().url;
     drawSideJoin();
-    if (!S.act) { lobby(); toast('אין אינטרנט. עוברים לרשת הכיתה'); return; }
+    if (!S.act) { lobby(); if (!NET.manual) toast('אין אינטרנט. עוברים לרשת סנאפ'); return; }
     if (S.act.hold) S.act.hold();
     showLanBox();
+  }
+  /* כפתור הרשת: "מעבר לרשת סנאפ" / "חזרה לרשת מקומית". בכל הפעלה מתחילים ברשת שהמחשב מחובר אליה */
+  const netLabel = () => NET.lan ? 'חזרה לרשת מקומית' : 'מעבר לרשת סנאפ';
+  function netButton() { return SERVED_LOCAL ? '<button class="btn sec small netbtn" data-act="net">' + netLabel() + '</button>' : ''; }
+  function toggleNet() { if (NET.lan) goLocal(); else goLan(true); }
+  async function goLocal() {
+    if (!NET.lan) return;
+    let i = null; try { i = await (await fetch('/api/info', { cache:'no-store' })).json(); NET.info = i; } catch (_) {}
+    if (!i || !i.online) { toast('אין אינטרנט כרגע, אי אפשר לחזור לרשת המקומית', 'bad'); return; }
+    NET.lan = false; NET.off = 0;
+    if (T && T.startAbly) T.startAbly();
+    clearTimeout(NET.dropT); NET.dropT = setTimeout(goLan, 12000);
+    S.joinUrl = PUBLIC_URL + '?c=' + S.code;
+    drawSideJoin();
+    const box = $('lanBox'); if (box) { box.remove(); if (S.act && S.act.resume) S.act.resume(); }
+    if (!S.act) { lobby(); return; }
+    toast('חזרנו לרשת המקומית. מי שכבר משחק ממשיך כרגיל');
   }
   function showLanBox() {
     const old = $('lanBox'); if (old) old.remove();
     const d = document.createElement('div'); d.id = 'lanBox'; d.className = 'lanbox';
-    d.innerHTML = '<div class="lbtext"><h2>האינטרנט נפל.<br>ממשיכים ברשת הכיתה</h2><p>כל תלמיד מתחבר לרשת, סורק ונכנס שוב עם אותו שם. הנקודות שמורות.</p>' +
-      '<p class="lbcount">חזרו: <b id="lbCount">0</b> מתוך <b id="lbAll">0</b></p><button class="btn" id="lbGo">המשך</button></div>' + joinCard('qrLan');
+    d.innerHTML = '<div class="lbtext"><h2>' + (NET.manual ? 'עוברים לרשת סנאפ' : 'האינטרנט נפל.<br>ממשיכים ברשת סנאפ') + '</h2><p>כל תלמיד מתחבר לרשת, סורק ונכנס שוב עם אותו שם. הנקודות שמורות.</p>' +
+      '<p class="lbcount">חזרו: <b id="lbCount">0</b> מתוך <b id="lbAll">0</b></p><button class="btn" id="lbGo">המשך</button></div>' + joinCard('qrLan') + netButton();
     $('main').appendChild(d); drawJoin('qrLan'); lanCount();
     $('lbGo').onclick = () => { d.remove(); if (S.act && S.act.resume) S.act.resume(); };
+    const nb = d.querySelector('.netbtn'); if (nb) nb.onclick = e => { e.stopPropagation(); toggleNet(); };
   }
   function lanCount() {
     if (!$('lbCount')) return;
@@ -553,10 +575,10 @@ function startHost() {
     const acts = ACTIVITIES.map((a, i) => '<div class="act" data-act="open" data-i="' + i + '"><div class="ic">' + a.icon + '</div><div class="nm">' + esc(a.name) + '</div><div class="ds">' + esc(a.desc) + '</div></div>').join('') +
       '<div class="act soon"><div class="nm" style="font-size:40px">עוד פעילויות</div><div class="ds">בקרוב</div></div>';
     Core.screen('<div class="hdr"><span>סנאפ <span class="sub">· כיתה בזמן אמת</span></span><span class="sub">בחרו פעילות</span></div>' +
-      joinCard('qrMain') +
+      joinCard('qrMain') + netButton() +
       '<div class="acts">' + acts + '</div>' +
       '<div class="plbox"><h3>מחוברים: <b id="pcount">0</b></h3><div class="plist" id="plist"></div><div class="hint">לחיצה כפולה על שם מסירה אותו מהפעילות</div></div>',
-      { open: el => { const a = ACTIVITIES[+el.dataset.i]; S.act = a; a.open(Core); Core.side(); } });
+      { open: el => { const a = ACTIVITIES[+el.dataset.i]; S.act = a; a.open(Core); Core.side(); }, net: () => toggleNet() });
     drawJoin('qrMain');
     renderPlayers(); Core.side();
   }
@@ -611,7 +633,7 @@ function startHost() {
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('dragstart', e => e.preventDefault());
   let rArm = 0;
-  const KEYMAP = { 'מ':'n', 'ג':'d', 'כ':'f', 'ר':'r', 'י':'h', 'א':'t', 'ך':'l', 'פ':'p' };
+  const KEYMAP = { 'מ':'n', 'ג':'d', 'כ':'f', 'ר':'r', 'י':'h', 'א':'t', 'ך':'l', 'פ':'p', 'צ':'m' };
   document.addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea')) return;
     let k = (e.key || '').toLowerCase(); k = KEYMAP[k] || k;
@@ -624,6 +646,7 @@ function startHost() {
     else if (k === 'r') { if (rArm) location.reload(); else { rArm = 1; toast('לחצו שוב על R כדי להתחיל מחדש'); setTimeout(() => rArm = 0, 3000); } }
     else if (k === 'h') { const h = $('help'); h.style.display = h.style.display === 'block' ? 'none' : 'block'; }
     else if (k === 't') addSims();
+    else if (k === 'm' && SERVED_LOCAL) toggleNet();
     else if ('0123'.includes(k) && k.length === 1) { S.solo = +k; fit(); }
   });
 
