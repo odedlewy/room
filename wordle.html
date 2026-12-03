@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="author" content="© 2026 עודד לוי · כל הזכויות שמורות">
+<title>וורדל קבוצתי</title>
+<!-- וורדל קבוצתי · דף הטלפון · © 2026 עודד לוי · כל הזכויות שמורות -->
+<script src="https://cdn.jsdelivr.net/npm/@ably/pubsub-device@3.2.0/dist/cdn/ably.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--tc:#3a86ff;--ink:#23304a;--hit:#2fb36a;--near:#ead98f;--miss:#9aa5b8}
+html,body{height:100%;background:linear-gradient(180deg,#86d0ff,#c4eaff 45%,#fff4cf);color:var(--ink);
+  font-family:"Heebo","Arial Hebrew","Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{display:flex;flex-direction:column;min-height:100%}
+header{background:#fff;margin:10px;border-radius:30px;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:700;box-shadow:0 4px 0 var(--tc)}
+header b{color:var(--tc);font-size:20px}
+.led{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ef476f;margin-inline-start:6px}.led.on{background:#2fb36a}
+main{flex:1;display:flex;flex-direction:column;padding:6px 14px 10px;gap:10px;text-align:center}
+#join{justify-content:center;gap:16px;padding:22px}
+h1{font-size:30px;font-weight:900;color:var(--tc)}
+p{font-size:20px;line-height:1.4;font-weight:600}
+input{width:100%;font-size:24px;padding:14px;border-radius:16px;border:3px solid #c9d8ec;text-align:center;font-family:inherit;font-weight:700;color:var(--ink)}
+button{font-weight:900;font-size:22px;font-family:inherit;padding:16px;border-radius:30px;border:none;background:var(--tc);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+button:disabled{opacity:.5}
+.hidden{display:none!important}
+.err{color:#d6284f;min-height:26px;font-size:18px;font-weight:700}
+.status{background:#fff;border-radius:22px;padding:8px 12px;box-shadow:0 4px 0 rgba(30,60,110,.1)}
+.status .s1{font-size:20px;font-weight:900;color:var(--tc)}
+.bar{height:10px;border-radius:5px;background:#e3ebf5;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--tc);border-radius:5px;transition:width .25s linear}
+.board{display:flex;flex-direction:column;gap:4px;align-items:center}
+.row{display:flex;gap:4px;direction:rtl;align-items:center}
+.t{width:38px;height:38px;border-radius:9px;background:#fff;border:2px solid #c9d8ec;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.t.hit{background:var(--hit);border-color:var(--hit);color:#fff}.t.near{background:var(--near);border-color:#c3ad55;color:#4a4220}.t.miss{background:var(--miss);border-color:var(--miss);color:#fff}
+.row .by{font-size:13px;font-weight:700;color:#5b6b88;width:70px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:6px}
+.entry{display:flex;gap:6px;justify-content:center;direction:rtl}
+.entry div{width:52px;height:56px;border-radius:12px;background:#fff;border:3px dashed var(--tc);font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.entry div.f{border-style:solid}
+.kb{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;direction:rtl}
+.kb button{padding:0;height:46px;font-size:24px;border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--tc)}
+.kb button.hit{background:var(--hit);color:#fff;box-shadow:0 3px 0 #1f7f4c}.kb button.near{background:var(--near);color:#4a4220;box-shadow:0 3px 0 #b39d45}.kb button.miss{background:#d5dbe5;color:#a2abbb;box-shadow:0 3px 0 #b3bccb}
+.kb .del{grid-column:span 2;background:#ef476f;color:#fff;font-size:18px;box-shadow:0 3px 0 #b8324f}
+.sendb{background:#ff8c42;box-shadow:0 5px 0 #d0631d;font-size:24px}
+.msg{background:#fff;border-radius:20px;padding:12px;font-size:19px;font-weight:700;min-height:48px;box-shadow:0 4px 0 rgba(30,60,110,.1)}
+.msg.good{box-shadow:0 4px 0 #2fb36a}.msg.bad{color:#d6284f}
+.big{font-size:44px}
+.flash{animation:fl .8s}
+@keyframes fl{0%{background:#fff3b0}100%{background:transparent}}
+footer{font-size:12px;opacity:.5;text-align:center;padding:4px}
+</style>
+</head>
+<body>
+<header><span>🧩 <b id="tname">וורדל קבוצתי</b></span><span id="me"></span><span class="led" id="led"></span></header>
+<main id="join">
+  <h1 id="jt">הצטרפות למשחק</h1>
+  <p>כתבו את השם הפרטי שלכם או כינוי</p>
+  <input id="name" maxlength="14" placeholder="השם שלי" autocomplete="off">
+  <input id="code" inputmode="numeric" maxlength="4" placeholder="קוד מהקיר (4 ספרות)" class="hidden">
+  <button id="go">כניסה</button>
+  <div class="err" id="err"></div>
+  <p style="font-size:15px;opacity:.6">השם משמש רק בזמן המשחק ולא נשמר בשום מקום אחריו.</p>
+</main>
+<main id="app" class="hidden">
+  <div class="status"><div class="s1" id="s1">מחכים שהמורה יתחיל</div><div class="bar"><i id="bar" style="width:0"></i></div></div>
+  <div class="board" id="board"></div>
+  <div id="play">
+    <div class="entry" id="entry"></div>
+    <div style="height:8px"></div>
+    <div class="kb" id="kb"></div>
+    <div style="height:8px"></div>
+    <button class="sendb" id="send" style="width:100%">שליחת ההצעה שלי</button>
+  </div>
+  <div class="msg" id="msg">שלחו מילה שתעזור לקבוצה לגלות כמה שיותר</div>
+</main>
+<footer>© 2026 עודד לוי · כל הזכויות שמורות</footer>
+<script>
+/* וורדל קבוצתי · דף הטלפון · © 2026 עודד לוי · כל הזכויות שמורות */
+'use strict';
+const ABLY_KEY='vL085Q.1JUw5w:HUpVZFcB748qPlSMjFPHAavjrmX5cfvCqKChNEgwbsw';
+const params=new URLSearchParams(location.search);const LOCAL=params.has('local');
+const TEAMS={L:{name:'הכחולים',acc:'#3a86ff'},R:{name:'האדומים',acc:'#ef476f'}};
+const team=params.get('t')==='R'?'R':'L';
+const LETTERS='אבגדהוזחטיכלמנסעפצקרשת';
+const FINAL={'כ':'ך','מ':'ם','נ':'ן','פ':'ף','צ':'ץ'};
+const disp=(ch,i)=>i===4&&FINAL[ch]?FINAL[ch]:ch;
+const showWord=w=>[...w].map((c,i)=>disp(c,i)).join('');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k){try{return sessionStorage.getItem(k);}catch(_){return null;}},set(k,v){try{sessionStorage.setItem(k,v);}catch(_){}}};
+let pid=store.get('wd-pid');if(!pid){pid='u'+Math.random().toString(36).slice(2,11);store.set('wd-pid',pid);}
+if(params.has('auto'))pid='a'+Math.random().toString(36).slice(2,9);
+let T=null,joined=false,wake=null,cur='',st=null,endsAt=0,total=30000,lastRound=-1,lastGame=-1,sentWord='';
+document.documentElement.style.setProperty('--tc',TEAMS[team].acc);
+$('tname').textContent=TEAMS[team].name;$('jt').textContent='הצטרפות ל'+TEAMS[team].name;
+$('name').value=store.get('wd-name')||'';
+if(!params.get('c'))$('code').classList.remove('hidden');else $('code').value=params.get('c');
+
+function makePhone(code,h){const base='game:w'+code;
+  if(LOCAL){const bc=new BroadcastChannel('ww-'+code);bc.onmessage=ev=>{const m=ev.data;if(m&&(m.to===pid||m.to==='*'))h.onMsg(m.d);};setTimeout(()=>h.onOpen(),40);return{send:o=>bc.postMessage({to:'host',from:pid,d:o})};}
+  if(typeof AblyPubSub==='undefined'){h.onError('אין חיבור (הספרייה לא נטענה). רעננו את הדף.');return null;}
+  const rt=AblyPubSub.createClient({key:ABLY_KEY,clientId:pid,echoMessages:false,disconnectedRetryTimeout:3000});
+  const main=rt.channels.get(base),mine=rt.channels.get(base+':p:'+pid),all=rt.channels.get(base+':all'),pres=rt.channels.get(base+':presence');let opened=false;
+  const timer=setTimeout(()=>{if(!opened)h.onError('אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.');},15000);
+  rt.connection.on(s=>h.onState&&h.onState(s.current));
+  rt.connection.once('connected',async()=>{try{const mem=await pres.presence.get();if(!mem.some(m=>m.data&&m.data.host)){clearTimeout(timer);h.onError('לא מצאתי משחק עם הקוד הזה. סרקו שוב את הקוד שעל הקיר.');return;}
+    await mine.subscribe('m',m=>h.onMsg(m.data));await all.subscribe('b',m=>h.onMsg(m.data));await pres.presence.enter({});opened=true;clearTimeout(timer);h.onOpen();}catch(e){h.onError('שגיאת חיבור');}});
+  return{send:o=>main.publish('up',o).catch(()=>{})};}
+async function keepAwake(){try{if('wakeLock' in navigator){wake=await navigator.wakeLock.request('screen');}}catch(_){}}
+const joinMsg=()=>({t:'join',name:store.get('wd-name'),team});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&joined){keepAwake();T&&T.send(joinMsg());}});
+
+$('go').onclick=()=>{const code=$('code').value.trim(),name=$('name').value.replace(/[<>&"]/g,'').trim();
+  if(!/^\d{4}$/.test(code)){$('err').textContent='הקלידו את הקוד בן 4 הספרות שעל הקיר';return;}
+  if(!name){$('err').textContent='כתבו שם או כינוי';return;}
+  store.set('wd-name',name);$('err').textContent='מתחבר...';$('go').disabled=true;keepAwake();
+  T=makePhone(code,{onOpen:()=>{joined=true;$('led').classList.add('on');T.send(joinMsg());$('join').classList.add('hidden');$('app').classList.remove('hidden');render();},
+    onMsg,onState:s=>{if(!joined)return;$('led').classList.toggle('on',s==='connected');if(s==='connected')T.send(joinMsg());},
+    onError:m=>{if(joined)return;$('err').textContent=m;$('go').disabled=false;}});};
+
+// מקלדת
+const kb=$('kb');const keys={};
+[...LETTERS].forEach(ch=>{const b=document.createElement('button');b.textContent=ch;b.onclick=()=>{if(cur.length<5){cur+=ch;drawEntry();}};kb.appendChild(b);keys[ch]=b;});
+const del=document.createElement('button');del.className='del';del.textContent='⌫ מחיקה';del.onclick=()=>{cur=cur.slice(0,-1);drawEntry();};kb.appendChild(del);
+function drawEntry(){$('entry').innerHTML=[0,1,2,3,4].map(i=>'<div class="'+(cur[i]?'f':'')+'">'+(cur[i]?disp(cur[i],i):'')+'</div>').join('');}
+drawEntry();
+$('send').onclick=()=>{if(cur.length<5){setMsg('צריך חמש אותיות','bad');return;}T.send({t:'word',w:cur});setMsg('שולח...','');};
+function setMsg(t,cls){const m=$('msg');m.innerHTML=t;m.className='msg '+(cls||'');}
+function notify(){document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash');try{navigator.vibrate&&navigator.vibrate(120);}catch(_){}}
+
+function onMsg(m){if(!m||typeof m!=='object')return;
+  if(m.t==='hi'){$('me').textContent=m.name;}
+  else if(m.t==='rejoin'){T.send(joinMsg());}
+  else if(m.t==='ack'){if(m.ok){sentWord=m.w;cur='';drawEntry();setMsg('ההצעה שלך נשלחה: <b class="big">'+esc(showWord(m.w))+'</b><br>אפשר לשלוח מילה אחרת עד סוף הסבב','good');}else setMsg(esc(m.reason),'bad');}
+  else if(m.t==='res'){notify();
+    if(m.chosen)setMsg('🎉 ההצעה שלך נבחרה!<br>היא סיננה '+m.pct+'% מהאפשרויות','good');
+    else setMsg('ההצעה שלך הייתה מסננת בערך '+m.myPct+'%<br>נבחרה ההצעה של '+esc(m.by)+' ('+esc(showWord(m.w))+'), שמסננת בערך '+m.byPct+'%','');}
+  else if(m.t==='state'){st=m;const me=m.teams&&m.teams[team];if(!me)return;
+    endsAt=Date.now()+me.left;total=me.total||30000;
+    if(m.game!==lastGame){lastGame=m.game;sentWord='';}
+    if(me.round!==lastRound&&!me.busy){lastRound=me.round;sentWord='';}
+    render();}}
+
+function render(){
+  const me=st&&st.teams?st.teams[team]:null;
+  const play=$('play');
+  if(!st||st.phase==='lobby'||!me){$('s1').textContent='מחכים שהמורה יתחיל';play.classList.add('hidden');$('board').innerHTML='';setMsg('הסתכלו על הקירות. בכל סבב שולחים מילה, והקיר בוחר את ההצעה שמגלה הכי הרבה','');return;}
+  // לוח הקבוצה
+  $('board').innerHTML=me.rows.map(r=>'<div class="row">'+[...r.w].map((c,i)=>'<div class="t '+r.res[i]+'">'+disp(c,i)+'</div>').join('')+'<span class="by">'+esc(r.by)+'</span></div>').join('');
+  const rank={miss:1,near:2,hit:3},ks={};me.rows.forEach(r=>[...r.w].forEach((c,i)=>{if(!ks[c]||rank[r.res[i]]>rank[ks[c]])ks[c]=r.res[i];}));
+  Object.entries(keys).forEach(([c,b])=>{b.className=ks[c]||'';});
+  if(st.phase==='end'){play.classList.add('hidden');const a=st.awards||{fastest:[],elegant:[]};const w=st.word?showWord(st.word):'';
+    let t='המילה הייתה <b class="big">'+esc(w)+'</b>';
+    if(a.fastest.includes(team))t+='<br>🏃 הכי מהירים!';if(a.elegant.includes(team))t+='<br>💎 הפתרון האלגנטי!';
+    $('s1').textContent='המשחק נגמר';setMsg(t,'good');return;}
+  if(me.done){play.classList.add('hidden');$('s1').textContent=me.solved?'פתרתם! 🎉':'נגמרו הניסיונות';setMsg(me.solved?'כל הכבוד! מחכים לקבוצה השנייה':'מחכים לסיום המשחק','');return;}
+  play.classList.toggle('hidden',!!me.busy);
+  if(me.busy){$('s1').textContent='הקיר בוחר את ההצעה הטובה ביותר...';}
+}
+setInterval(()=>{const me=st&&st.teams?st.teams[team]:null;if(!me||st.phase!=='play'||me.done)return;
+  const left=Math.max(0,endsAt-Date.now());$('bar').style.width=(me.busy?0:left/total*100)+'%';
+  if(!me.busy)$('s1').textContent='סבב '+me.round+' · נשארו '+Math.ceil(left/1000)+' שניות';},250);
+
+if(params.has('auto')){$('name').value=params.get('auto');$('go').click();
+  const W=['שולחן','תמונה','מכונה','חברים','גלידה','ספינה','משפחה','תרבות','מסיבה','כרטיס'];
+  setInterval(()=>{const me=st&&st.teams?st.teams[team]:null;if(!me||st.phase!=='play'||me.busy||me.done||sentWord)return;if(Math.random()<.4){cur=W[Math.floor(Math.random()*W.length)].replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c]));$('send').click();}},1200);}
+</script>
+</body>
+</html>
