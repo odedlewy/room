@@ -32,17 +32,40 @@ button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .err{color:#d6284f;font-size:20px;font-weight:700}
 .found{font-size:30px;font-weight:900;color:#2fb36a}
 footer{font-size:12px;opacity:.5;text-align:center;padding:4px}
+body.navy{background:radial-gradient(ellipse at 50% 25%,#1a2a45 0,#101b2e 55%,#0a1222 100%);color:#efe6d2}
+body.navy header{background:#101b2e;border:2px solid #d4b372;box-shadow:none;color:#efe6d2}
+body.navy header b{color:#d4b372}
+body.navy .card{background:rgba(255,255,255,.06);border:1.5px solid rgba(212,179,114,.55);box-shadow:none}
+body.navy h1{color:#d4b372}
+body.navy .safe{color:#9fb0c9}
+body.navy button{background:#d4b372;color:#101b2e;box-shadow:0 5px 0 #8d7340}
+.emb{width:150px;height:150px;border-radius:50%;margin:0 auto;box-shadow:0 0 40px rgba(212,179,114,.35)}
+.otitle{font-size:30px;font-weight:900;color:#d4b372;letter-spacing:1px}
+.order p{font-size:20px}
+.order p b{color:#d4b372}
 </style>
 </head>
-<body>
-<header><span>שלב ג׳ · <b id="tname">חם או קר</b></span><span id="led">📍</span></header>
+<body class="navy">
+<header><span>השער השלישי · <b id="tname">חם או קר</b></span><span id="led">📍</span></header>
 
-<main id="intro">
-  <div class="door">🚪</div>
-  <h1>יוצאים לחצר!</h1>
+<main id="order" class="order">
+  <img class="emb" src="order-emblem.webp" alt="">
+  <div class="otitle">מסדר שומרי המחשבה</div>
   <div class="card">
-    <p>במקום אחד בחצר מוסתר משהו. הקבוצה שמוצאת אותו ראשונה מנצחת!</p>
-    <p style="margin-top:10px">קודם צאו מהבניין אל החצר. בחוץ, הטלפון יגיד לכם כמה אתם רחוקים ואם אתם מתחממים או מתקררים.</p>
+    <p>שני שערים כבר מאחוריכם. השפה שלכם חדה, וההיגיון שלכם עובד בלי עזרה.</p>
+    <p style="margin-top:10px">עכשיו מגיע המבחן האמיתי: <b>העולם שבחוץ.</b></p>
+    <p style="margin-top:10px">השער השלישי מוסתר בחצר. אין מפה, אין חץ, ואין סוכן בינה שיוביל אתכם. יש רק מרחק, ותחושה של חם או קר.</p>
+    <p style="margin-top:10px"><b>מי שמוצא ראשון, עובר את השער.</b></p>
+  </div>
+  <button id="ready">אנחנו מוכנים</button>
+</main>
+
+<main id="intro" class="hidden">
+  <div class="door">🚪</div>
+  <h1>יוצאים לחצר</h1>
+  <div class="card">
+    <p>קודם כול צאו מהבניין אל החצר.</p>
+    <p style="margin-top:10px">בחוץ, הטלפון יגיד לכם כמה אתם רחוקים מהמטרה, ואם אתם מתחממים או מתקררים.</p>
   </div>
   <p class="safe">הולכים בזהירות ומסתכלים קדימה, לא רק על הטלפון.</p>
   <button id="go">אנחנו בחוץ, מתחילים</button>
@@ -84,7 +107,8 @@ function decodeSpot(s){
   return {lat,lon};
 }
 const target=decodeSpot(params.get('p'));
-if(!target){$('intro').classList.add('hidden');$('bad').classList.remove('hidden');}
+if(!target){$('order').classList.add('hidden');$('bad').classList.remove('hidden');}
+$('ready').onclick=()=>{$('order').classList.add('hidden');$('intro').classList.remove('hidden');window.scrollTo(0,0);};
 
 function meters(a,b){const R=6371000,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lon-a.lon)*r;
   const h=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
@@ -139,7 +163,7 @@ function onErr(e){
 $('go').onclick=()=>{
   if(!('geolocation' in navigator)){$('err0').textContent='הטלפון הזה לא תומך במיקום. נסו טלפון אחר.';return;}
   keepAwake();
-  $('intro').classList.add('hidden');$('play').classList.remove('hidden');
+  $('intro').classList.add('hidden');$('play').classList.remove('hidden');document.body.classList.remove('navy');
   watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
 };
 </script>

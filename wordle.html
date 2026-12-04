@@ -154,7 +154,7 @@ function onMsg(m){if(!m||typeof m!=='object')return;
     endsAt=Date.now()+me.left;total=me.total||30000;
     if(m.game!==lastGame){lastGame=m.game;sentWord='';}
     if(me.round!==lastRound&&!me.busy){lastRound=me.round;sentWord='';}
-    const ns=me.stage===2?2:1;if(ns!==stage){stage=ns;cur='';drawEntry();if(ns===2)setMsg('שלב ב׳: שלחו קוד של ארבע ספרות שונות','');}
+    const ns=me.stage===2?2:1;if(ns!==stage){stage=ns;cur='';drawEntry();if(ns===2)setMsg('השער השני: שלחו קוד של ארבע ספרות שונות','');}
     render();}}
 
 function render(){
@@ -174,7 +174,7 @@ function render(){
     let t='סוף המשחק!';
     if(a.fastest.includes(team))t+='<br>🏃 הכי מהירים!';if(a.elegant.includes(team))t+='<br>💎 הפתרון האלגנטי!';
     $('s1').textContent='המשחק נגמר';setMsg(t,'good');return;}
-  if(me.stage==='intro'){play.classList.add('hidden');$('board').innerHTML='';$('s1').textContent='הצלחתם לעבור לשלב ב׳! 🎉';
+  if(me.stage==='intro'){play.classList.add('hidden');$('board').innerHTML='';$('s1').textContent='עברתם את השער הראשון! 🎉';
     setMsg('עכשיו מפצחים את הקוד של הכספת: ארבע ספרות שונות.<br>'+(me.hard?'אחרי כל ניסיון תראו רק כמה ספרות במקום <span class="chip hit">ירוק</span> וכמה בקוד במקום אחר <span class="chip near">חאקי</span>.':'<span class="chip hit">ירוק</span> במקום · <span class="chip near">חאקי</span> בקוד, במקום אחר · <span class="chip miss">אפור</span> לא בקוד')+'<br><br><button id="gob">מתחילים!</button>','good');
     const gb=$('gob');if(gb)gb.onclick=()=>{T.send({t:'go'});gb.disabled=true;};return;}
   if(me.done){play.classList.add('hidden');$('s1').textContent='פתחתם את הכספת! 🎉';setMsg(me.real&&me.code?'הקוד לכספת שלכם: <b class="big"><bdi>'+esc(me.code)+'</bdi></b><br>לכו לפתוח אותה!':'הסתכלו על הקיר שלכם: משהו נפל מהכספת...','good');return;}
