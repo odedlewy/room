@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="author" content="© 2026 עודד לוי · כל הזכויות שמורות">
+<title>דגימת נקודה</title>
+<!-- דגימת נקודה לשלב ג׳ בוורדל (דף למורה) · © 2026 עודד לוי · כל הזכויות שמורות -->
+<script src="https://cdn.jsdelivr.net/npm/@ably/pubsub-device@3.2.0/dist/cdn/ably.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--tc:#ff8c42;--ink:#23304a}
+html,body{min-height:100%;background:linear-gradient(180deg,#86d0ff,#c4eaff 45%,#fff4cf);color:var(--ink);
+  font-family:"Heebo","Arial Hebrew","Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:#fff;margin:10px;border-radius:30px;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:700;box-shadow:0 4px 0 var(--tc)}
+header b{color:var(--tc);font-size:20px}
+.led{display:inline-block;width:12px;height:12px;border-radius:50%;background:#c9d1de;margin-inline-start:6px}.led.on{background:#2fb36a}.led.off{background:#ef476f}
+main{display:flex;flex-direction:column;padding:6px 16px 16px;gap:14px;text-align:center}
+p{font-size:19px;line-height:1.45;font-weight:600}
+.card{background:#fff;border-radius:24px;padding:16px;box-shadow:0 5px 0 rgba(30,60,110,.12)}
+.card h2{font-size:22px;font-weight:900;color:var(--tc);margin-bottom:6px}
+button{font-weight:900;font-size:22px;font-family:inherit;padding:16px;border-radius:30px;border:none;background:var(--tc);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+button:disabled{opacity:.5}
+button.sec{background:#fff;color:var(--ink);box-shadow:0 4px 0 #c9d8ec;font-size:19px;padding:12px}
+button.send{background:#2fb36a}
+.row{display:flex;gap:10px}.row button{flex:1}
+.bar{height:14px;border-radius:7px;background:#e3ebf5;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--tc);transition:width .4s linear}
+.num{font-size:25px;font-weight:900;direction:ltr;letter-spacing:.5px;margin:6px 0;user-select:all;-webkit-user-select:all}
+.note{font-size:17px;font-weight:700;color:#4a5b7c}
+.good{color:#2fb36a}.bad{color:#d6284f}
+.hidden{display:none!important}
+a{color:var(--tc);font-weight:900}
+footer{font-size:12px;opacity:.5;text-align:center;padding:4px}
+</style>
+</head>
+<body>
+<header><span>שלב ג׳ · <b>דגימת נקודה</b></span><span id="conn" class="hidden">מחשב החדר <i class="led" id="led"></i></span></header>
+<main>
+  <div class="card">
+    <p>עמדו בדיוק במקום שבו תסתירו את החפץ, במקום פתוח ולא צמוד לקיר, ולחצו על דגימה. הטלפון ימדוד את המיקום כחצי דקה ויחשב ממוצע.</p>
+  </div>
+  <button id="sample">📍 דגימה</button>
+  <div class="card hidden" id="prog">
+    <div class="note" id="progTxt">מודדים…</div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+  <div class="card hidden" id="res">
+    <h2>הנקודה השמורה</h2>
+    <div class="num" id="num"></div>
+    <div class="note" id="acc"></div>
+    <div class="note" id="when"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="sec" id="copy">העתקת המספרים</button>
+      <button class="sec" id="test">בדיקת הניווט</button>
+    </div>
+    <p class="note" style="margin-top:10px"><a id="map" target="_blank" rel="noopener">הצגה במפה</a></p>
+  </div>
+  <button class="send hidden" id="send">שליחה למחשב החדר</button>
+  <div class="note" id="msg"></div>
+  <div class="card note" id="how">
+    הנקודה נשמרת בטלפון הזה, אז אפשר לדגום לפני השיעור.<br>
+    כדי להעביר אותה למשחק: במסך המורה בקירות לוחצים על "קוד לדגימה בטלפון", סורקים, ולוחצים כאן על "שליחה למחשב החדר". אפשר גם להקליד את המספרים במסך המורה.
+  </div>
+</main>
+<footer>© 2026 עודד לוי</footer>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const LOCAL=params.has('local');
+const ABLY_KEY='vL085Q.1JUw5w:HUpVZFcB748qPlSMjFPHAavjrmX5cfvCqKChNEgwbsw';
+const CODE=/^\d{4}$/.test(params.get('c')||'')?params.get('c'):null;
+const HAMKAR=location.href.replace(/nekuda\.html.*$/,'hamkar.html');
+const store={get(k){try{return localStorage.getItem(k);}catch(_){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(_){}}};
+const SPOT_KEY='wordleSpot_v1';
+
+// ---- קידוד הנקודה לקוד הסריקה (זהה לקירות ולדף הניווט) ----
+const A36='0123456789abcdefghijklmnopqrstuvwxyz',KEY=[3,17,8,29,11];
+function encodeSpot(lat,lon){
+  const a=Math.round((lat+90)*1e5).toString(36).padStart(5,'0'),b=Math.round((lon+180)*1e5).toString(36).padStart(5,'0');
+  const body=a+b;let sum=0;for(const ch of body)sum+=A36.indexOf(ch);
+  return [...(body+A36[sum%36])].map((ch,i)=>A36[(A36.indexOf(ch)+KEY[i%5]+i*7)%36]).join('');
+}
+
+let spot=null;try{spot=JSON.parse(store.get(SPOT_KEY)||'null');}catch(_){}
+function show(){
+  if(!spot){$('res').classList.add('hidden');$('send').classList.add('hidden');return;}
+  $('res').classList.remove('hidden');
+  $('num').textContent=spot.lat.toFixed(6)+', '+spot.lon.toFixed(6);
+  $('acc').textContent='דיוק משוער: כ-'+Math.max(1,Math.round(spot.acc))+' מטרים'+(spot.acc>15?' (כדאי לדגום שוב במקום פתוח יותר)':'');
+  $('acc').className='note '+(spot.acc>15?'bad':'good');
+  $('when').textContent=spot.at?'נדגם ב-'+new Date(spot.at).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}):'';
+  $('map').href='https://www.google.com/maps?q='+spot.lat.toFixed(6)+','+spot.lon.toFixed(6);
+  if(CODE)$('send').classList.remove('hidden');
+}
+show();
+
+// ---- דגימה: כחצי דקה של מדידות, ממוצע משוקלל לפי הדיוק ----
+const DUR=30000;
+$('sample').onclick=()=>{
+  if(!('geolocation' in navigator)){$('msg').textContent='הטלפון הזה לא תומך במיקום.';return;}
+  const reads=[],t0=Date.now();
+  $('sample').disabled=true;$('prog').classList.remove('hidden');$('msg').textContent='';
+  const w=navigator.geolocation.watchPosition(p=>{reads.push({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy||99});
+      $('progTxt').textContent='מודדים… '+reads.length+' מדידות, דיוק אחרון כ-'+Math.round(reads[reads.length-1].acc)+' מטרים';},
+    e=>{if(e.code===1){finish(true);$('msg').innerHTML='<span class="bad">אין גישה למיקום. אשרו גישה למיקום לדפדפן וטענו מחדש.</span>';}},
+    {enableHighAccuracy:true,maximumAge:0,timeout:DUR});
+  const tick=setInterval(()=>{$('bar').style.width=Math.min(100,(Date.now()-t0)/DUR*100)+'%';if(Date.now()-t0>=DUR)finish();},300);
+  function finish(abort){
+    clearInterval(tick);navigator.geolocation.clearWatch(w);$('sample').disabled=false;$('prog').classList.add('hidden');$('bar').style.width='0';
+    if(abort)return;
+    if(!reads.length){$('msg').innerHTML='<span class="bad">לא התקבל מיקום. נסו שוב במקום פתוח.</span>';return;}
+    const best=Math.min(...reads.map(r=>r.acc)),use=reads.filter(r=>r.acc<=Math.max(best*2,8));
+    let W=0,la=0,lo=0;use.forEach(r=>{const k=1/(r.acc*r.acc);W+=k;la+=r.lat*k;lo+=r.lon*k;});
+    spot={lat:la/W,lon:lo/W,acc:best,n:use.length,at:Date.now()};
+    store.set(SPOT_KEY,JSON.stringify(spot));show();
+    $('msg').innerHTML='<span class="good">✓ הנקודה נשמרה בטלפון ('+use.length+' מדידות)</span>';
+    if(CODE&&T)sendSpot();
+  }
+};
+$('copy').onclick=async()=>{const s=$('num').textContent;try{await navigator.clipboard.writeText(s);$('msg').innerHTML='<span class="good">הועתק</span>';}catch(_){$('msg').textContent='סמנו את המספרים והעתיקו ידנית';}};
+$('test').onclick=()=>{if(spot)window.open(HAMKAR+'?p='+encodeSpot(spot.lat,spot.lon)+'&t=S','_blank');};
+
+// ---- חיבור למחשב החדר (רק כשנכנסים מהקוד שבמסך המורה) ----
+let T=null;
+function connect(){
+  const base='game:g'+CODE;$('conn').classList.remove('hidden');
+  if(LOCAL){const bc=new BroadcastChannel('wg-'+CODE);bc.onmessage=ev=>{if(ev.data&&ev.data.t==='ok')gotOk(ev.data);};$('led').className='led on';
+    return {send:o=>bc.postMessage(o)};}
+  if(typeof AblyPubSub==='undefined'){$('msg').textContent='ספריית התקשורת לא נטענה. רעננו את הדף.';return null;}
+  const rt=AblyPubSub.createClient({key:ABLY_KEY,clientId:'gps-'+Math.random().toString(36).slice(2,8),echoMessages:false,disconnectedRetryTimeout:3000});
+  const ch=rt.channels.get(base);
+  rt.connection.on(s=>{$('led').className='led '+(s.current==='connected'?'on':'off');});
+  ch.subscribe('ok',m=>gotOk(m.data));
+  return {send:o=>ch.publish('spot',o).catch(()=>{$('msg').innerHTML='<span class="bad">השליחה נכשלה. נסו שוב.</span>';})};
+}
+function sendSpot(){if(!T||!spot)return;T.send({t:'spot',lat:spot.lat,lon:spot.lon,acc:spot.acc});$('msg').textContent='שולחים…';}
+function gotOk(d){$('msg').innerHTML='<span class="good">✓ מחשב החדר קיבל את הנקודה. עכשיו לוחצים שם על "שמירה".</span>';}
+if(CODE){T=connect();$('send').onclick=sendSpot;}
+</script>
+</body>
+</html>
