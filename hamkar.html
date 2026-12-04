@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="author" content="© 2026 עודד לוי · כל הזכויות שמורות">
+<title>חם או קר</title>
+<!-- חם או קר · ניווט לנקודה בחצר (שלב ג׳ בוורדל) · © 2026 עודד לוי · כל הזכויות שמורות -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--tc:#ff8c42;--ink:#23304a;--bg1:#86d0ff;--bg2:#fff4cf}
+html,body{height:100%;color:var(--ink);font-family:"Heebo","Arial Hebrew","Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{display:flex;flex-direction:column;min-height:100%;background:linear-gradient(180deg,var(--bg1),var(--bg2));transition:background 1.2s}
+header{background:#fff;margin:10px;border-radius:30px;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:700;box-shadow:0 4px 0 var(--tc)}
+header b{color:var(--tc);font-size:20px}
+main{flex:1;display:flex;flex-direction:column;padding:10px 18px 14px;gap:14px;text-align:center;justify-content:center}
+h1{font-size:34px;font-weight:900;color:var(--tc)}
+p{font-size:21px;line-height:1.45;font-weight:600}
+.card{background:#fff;border-radius:26px;padding:18px;box-shadow:0 5px 0 rgba(30,60,110,.12)}
+.door{font-size:90px;line-height:1}
+button{font-weight:900;font-size:24px;font-family:inherit;padding:18px;border-radius:32px;border:none;background:var(--tc);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.hidden{display:none!important}
+.safe{font-size:18px;font-weight:700;color:#4a5b7c}
+.temp{font-size:64px;font-weight:900;line-height:1.1;text-shadow:0 4px 0 rgba(255,255,255,.6)}
+.trend{font-size:34px;font-weight:900;min-height:48px}
+.trend.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.dist{font-size:26px;font-weight:700}
+.dist b{font-size:64px;font-weight:900;display:block;line-height:1.1;direction:ltr}
+.sig{font-size:18px;font-weight:700;color:#4a5b7c;min-height:26px}
+.err{color:#d6284f;font-size:20px;font-weight:700}
+.found{font-size:30px;font-weight:900;color:#2fb36a}
+footer{font-size:12px;opacity:.5;text-align:center;padding:4px}
+</style>
+</head>
+<body>
+<header><span>שלב ג׳ · <b id="tname">חם או קר</b></span><span id="led">📍</span></header>
+
+<main id="intro">
+  <div class="door">🚪</div>
+  <h1>יוצאים לחצר!</h1>
+  <div class="card">
+    <p>במקום אחד בחצר מוסתר משהו. הקבוצה שמוצאת אותו ראשונה מנצחת!</p>
+    <p style="margin-top:10px">קודם צאו מהבניין אל החצר. בחוץ, הטלפון יגיד לכם כמה אתם רחוקים ואם אתם מתחממים או מתקררים.</p>
+  </div>
+  <p class="safe">הולכים בזהירות ומסתכלים קדימה, לא רק על הטלפון.</p>
+  <button id="go">אנחנו בחוץ, מתחילים</button>
+  <div class="err" id="err0"></div>
+</main>
+
+<main id="play" class="hidden">
+  <div class="temp" id="temp">מחפשים אות…</div>
+  <div class="trend" id="trend"></div>
+  <div class="card dist" id="distBox">המרחק מהמטרה<b id="dist">…</b></div>
+  <div class="sig" id="sig">עומדים רגע במקום פתוח עד שהטלפון מוצא את המיקום</div>
+  <div class="err" id="err"></div>
+</main>
+
+<main id="bad" class="hidden">
+  <h1>הקוד לא תקין</h1>
+  <p>סרקו שוב את הקוד שעל הדף.</p>
+</main>
+<footer>© 2026 עודד לוי</footer>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const TEAMS={L:{name:'הכחולים',acc:'#3a86ff'},R:{name:'האדומים',acc:'#ef476f'},S:{name:'חם או קר',acc:'#ff8c42'}};
+const team=TEAMS[params.get('t')]?params.get('t'):'S';
+document.documentElement.style.setProperty('--tc',TEAMS[team].acc);
+$('tname').textContent=TEAMS[team].name;
+
+// ---- פענוח הנקודה מהקוד (אותו קידוד כמו בקירות ובדף הדגימה) ----
+const A36='0123456789abcdefghijklmnopqrstuvwxyz',KEY=[3,17,8,29,11];
+function decodeSpot(s){
+  if(!s||!/^[0-9a-z]{11}$/.test(s))return null;
+  const raw=[...s].map((ch,i)=>A36[((A36.indexOf(ch)-KEY[i%5]-i*7)%36+36*9)%36]).join('');
+  const body=raw.slice(0,10);let sum=0;for(const ch of body)sum+=A36.indexOf(ch);
+  if(A36[sum%36]!==raw[10])return null;
+  const lat=parseInt(body.slice(0,5),36)/1e5-90,lon=parseInt(body.slice(5),36)/1e5-180;
+  if(!(lat>=-90&&lat<=90&&lon>=-180&&lon<=180))return null;
+  return {lat,lon};
+}
+const target=decodeSpot(params.get('p'));
+if(!target){$('intro').classList.add('hidden');$('bad').classList.remove('hidden');}
+
+function meters(a,b){const R=6371000,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lon-a.lon)*r;
+  const h=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+
+// ---- רמות חום לפי המרחק ----
+const LEVELS=[
+  [8,'🎯 הגעתם!','#ffd166','#ff6b6b'],
+  [15,'🔥🔥🔥 רותח!','#ff9f68','#ff4d4d'],
+  [30,'🔥🔥 חם מאוד','#ffb37a','#ff7a5c'],
+  [60,'🔥 חם','#ffd3a1','#ffad7a'],
+  [120,'🙂 פושר','#c4eaff','#fff4cf'],
+  [250,'❄️ קר','#86d0ff','#d6efff'],
+  [1e9,'❄️❄️ קפוא','#5aa9ff','#bfe3ff']
+];
+let wake=null,watch=null,ema=null,ref=null,trendT=null,lastLevel=-1,gotFix=false;
+async function keepAwake(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen');}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&watch!==null)keepAwake();});
+
+function setTrend(txt){const t=$('trend');t.textContent=txt;t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');
+  clearTimeout(trendT);trendT=setTimeout(()=>{t.textContent='';},9000);}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p);}catch(_){}}
+
+function onPos(pos){
+  const acc=pos.coords.accuracy||999,me={lat:pos.coords.latitude,lon:pos.coords.longitude};
+  const d=meters(me,target);
+  $('err').textContent='';
+  if(acc>40){$('sig').textContent='האות חלש ('+Math.round(acc)+' מטרים). עמדו רגע במקום פתוח, רחוק מקירות.';if(gotFix)return;}
+  else $('sig').textContent='דיוק המיקום: כ-'+Math.round(acc)+' מטרים';
+  gotFix=true;
+  // החלקה של קפיצות המיקום
+  ema=ema===null?d:ema+0.45*(d-ema);
+  const shown=ema>=100?Math.round(ema/10)*10:Math.round(ema);
+  $('dist').textContent=shown+' מטרים';
+  const li=LEVELS.findIndex(l=>ema<l[0]),L=LEVELS[li];
+  $('temp').textContent=L[1];
+  document.documentElement.style.setProperty('--bg1',L[2]);document.documentElement.style.setProperty('--bg2',L[3]);
+  if(li===0){if(lastLevel!==0){buzz([200,100,200,100,400]);setTrend('');$('trend').innerHTML='<span class="found">חפשו מסביבכם 👀</span>';clearTimeout(trendT);}}
+  else{
+    if(lastLevel===0)$('trend').textContent='';
+    const step=Math.max(4,Math.min(10,acc/3));
+    if(ref===null)ref=ema;
+    else if(ema<ref-step){setTrend('מתחממים! 🔥');buzz(80);ref=ema;}
+    else if(ema>ref+step){setTrend('מתקררים… ❄️');buzz([60,60,60]);ref=ema;}
+  }
+  lastLevel=li;
+}
+function onErr(e){
+  if(e.code===1)$('err').innerHTML='הטלפון לא נותן גישה למיקום.<br>אשרו גישה למיקום לדפדפן (בהגדרות הטלפון, תחת פרטיות ושירותי מיקום) וטענו את הדף מחדש.';
+  else if(e.code===3)$('sig').textContent='עדיין מחפשים את המיקום… עמדו במקום פתוח.';
+  else $('err').textContent='לא מצליחים למצוא את המיקום. בדקו ששירותי המיקום בטלפון פועלים.';
+}
+$('go').onclick=()=>{
+  if(!('geolocation' in navigator)){$('err0').textContent='הטלפון הזה לא תומך במיקום. נסו טלפון אחר.';return;}
+  keepAwake();
+  $('intro').classList.add('hidden');$('play').classList.remove('hidden');
+  watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+};
+</script>
+</body>
+</html>
