@@ -179,7 +179,7 @@ function render(){
     const gb=$('gob');if(gb)gb.onclick=()=>{T.send({t:'go'});gb.disabled=true;};return;}
   if(me.done){play.classList.add('hidden');$('s1').textContent='פתחתם את הכספת! 🎉';setMsg(me.real&&me.code?'הקוד לכספת שלכם: <b class="big"><bdi>'+esc(me.code)+'</bdi></b><br>לכו לפתוח אותה!':'הסתכלו על הקיר שלכם: משהו נפל מהכספת...','good');return;}
   play.classList.toggle('hidden',!!me.busy);
-  if(me.busy){$('s1').textContent='הקיר בוחר את ההצעה הטובה ביותר...';}
+  if(me.busy){$('s1').textContent=me.stuck?'נגמרו הניסיונות':'הקיר בוחר את ההצעה הטובה ביותר...';if(me.stuck)setMsg('הקבוצה מחליטה על הקיר מה לקנות מהתקציב'+(me.budget!=null?' (נשארו '+Number(me.budget).toLocaleString('en-US')+' יחידות מחשבה)':'')+'.','');}
 }
 setInterval(()=>{const me=st&&st.teams?st.teams[team]:null;if(!me||st.phase!=='play'||me.done)return;
   const left=Math.max(0,endsAt-Date.now());$('bar').style.width=(me.busy?0:left/total*100)+'%';
