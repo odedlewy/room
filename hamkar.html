@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="author" content="© 2026 עודד לוי · כל הזכויות שמורות">
-<title>חם או קר</title>
+<title>השער השלישי</title>
+<script src="https://cdn.jsdelivr.net/npm/@ably/pubsub-device@3.2.0/dist/cdn/ably.min.js"></script>
 <!-- חם או קר · ניווט לנקודה בחצר (שלב ג׳ בוורדל) · © 2026 עודד לוי · כל הזכויות שמורות -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -43,6 +44,22 @@ body.navy button{background:#d4b372;color:#101b2e;box-shadow:0 5px 0 #8d7340}
 .otitle{font-size:30px;font-weight:900;color:#d4b372;letter-spacing:1px}
 .order p{font-size:20px}
 .order p b{color:#d4b372}
+.choices{display:flex;flex-direction:column;gap:12px}
+.ch,body.navy .ch{display:flex;align-items:center;gap:14px;text-align:right;background:rgba(255,255,255,.06);border:2px solid rgba(212,179,114,.55);border-radius:22px;padding:14px 16px;color:#efe6d2;box-shadow:none;font-size:20px}
+.ch i{font-style:normal;font-size:40px;flex:none}
+.ch div{flex:1}.ch div b{display:block;font-size:22px;color:#d4b372}.ch div span{display:block;font-size:16px;font-weight:600;color:#c9d3e3;line-height:1.35}
+.ch em{font-style:normal;flex:none;font-size:22px;font-weight:900;background:#d4b372;color:#101b2e;border-radius:14px;padding:4px 10px;direction:ltr}
+.ch.armed,body.navy .ch.armed{border-color:#fff;background:rgba(212,179,114,.25)}
+.ch.armed em{background:#fff}
+.ch:disabled{opacity:.45}
+.budget{font-size:18px;font-weight:700;color:#9fb0c9;min-height:24px}
+.budget b{color:#d4b372;font-size:22px}
+.mini{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mini button{font-size:17px;padding:10px 14px;border-radius:20px}
+body:not(.navy) .mini button{background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.mapbox p{font-size:18px}
+.mail{direction:ltr;display:inline-block;font-size:.85em;font-weight:900;color:#d4b372;user-select:all;-webkit-user-select:all;word-break:break-all}
+.codein{width:100%;font-size:26px;padding:12px;border-radius:16px;border:2px solid #d4b372;text-align:center;font-family:inherit;font-weight:900;background:#fbf6e9;color:#101b2e}
 </style>
 </head>
 <body class="navy">
@@ -54,10 +71,52 @@ body.navy button{background:#d4b372;color:#101b2e;box-shadow:0 5px 0 #8d7340}
   <div class="card">
     <p>שני שערים כבר מאחוריכם. השפה שלכם חדה, וההיגיון שלכם עובד בלי עזרה.</p>
     <p style="margin-top:10px">עכשיו מגיע המבחן האמיתי: <b>העולם שבחוץ.</b></p>
-    <p style="margin-top:10px">השער השלישי מוסתר בחצר. אין מפה, אין חץ, ואין סוכן בינה שיוביל אתכם. יש רק מרחק, ותחושה של חם או קר.</p>
+    <p style="margin-top:10px">השער השלישי מוסתר בחצר. מי שאנחנו מחפשים יודע למצוא את הדרך בעצמו, בלי סוכני הבינה ובלי מסך שמוביל אותו.</p>
+    <p style="margin-top:10px">ובכל זאת, יש לנו כלים. כל כלי עולה מהתקציב שלכם, ומה שנשאר בתקציב נחשב לזכותכם.</p>
     <p style="margin-top:10px"><b>מי שמוצא ראשון, עובר את השער.</b></p>
   </div>
   <button id="ready">אנחנו מוכנים</button>
+</main>
+
+<main id="pick" class="hidden">
+  <h1>איך תחפשו?</h1>
+  <div class="budget" id="bud"></div>
+  <div class="choices">
+    <button class="ch" id="cFree"><i>🧭</i><div><b>לבד, בלי כלים</b><span>סורקים את החצר בעיניים ובראש. לא עולה כלום.</span></div><em>חינם</em></button>
+    <button class="ch" id="cMap"><i>🗺️</i><div><b>המפה העתיקה</b><span>מפה ישנה של החצר, בלי שמות. צריך לפענח אותה כדי לדעת היכן לחפש.</span></div><em id="pMap">…</em></button>
+    <button class="ch" id="cHot"><i>🔥</i><div><b>חם או קר</b><span>הטלפון אומר כמה אתם רחוקים ואם אתם מתחממים. כלי של העולם החדש, ולכן יקר.</span></div><em id="pHot">…</em></button>
+  </div>
+  <div class="err" id="perr"></div>
+  <p class="safe">אפשר להתחיל לבד ולקנות כלי גם באמצע החיפוש.</p>
+</main>
+
+<main id="needcode" class="hidden">
+  <h1>קוד המשחק</h1>
+  <div class="card"><p>כדי לקנות מהתקציב, הקלידו את קוד המשחק בן ארבע הספרות שמופיע בקיר האמצעי.</p></div>
+  <input class="codein" id="codein" inputmode="numeric" maxlength="4" placeholder="1234">
+  <button id="codego">חיבור</button>
+  <div class="err" id="cerr"></div>
+  <button class="ch" id="cSkip" style="justify-content:center"><div style="text-align:center"><b>ממשיכים בלי קניות</b><span>מחפשים לבד</span></div></button>
+</main>
+
+<main id="mapv" class="hidden">
+  <h1>🗺️ המפה העתיקה</h1>
+  <div class="card mapbox">
+    <p>שלחו את המפה בדואל למדפסת של בית הספר ואספו אותה מהמדפסת.</p>
+    <p id="mailLine" style="margin-top:8px"></p>
+  </div>
+  <button id="share">שליחת המפה</button>
+  <a id="dl" class="mini" style="color:#d4b372;font-weight:900;font-size:18px" download>או הורדה של הקובץ</a>
+  <button id="mapDone">יש לנו את המפה, יוצאים</button>
+</main>
+
+<main id="search" class="hidden">
+  <div class="door">🔎</div>
+  <h1>מחפשים בחצר</h1>
+  <div class="card"><p id="searchTxt">אין כלים, יש רק אתם. הסתכלו סביב, חשבו, וחפשו.</p></div>
+  <p class="safe">הולכים בזהירות. מי שמוצא ראשון, עובר את השער.</p>
+  <div class="mini" id="tools"></div>
+  <div class="budget" id="bud2"></div>
 </main>
 
 <main id="intro" class="hidden">
@@ -65,7 +124,7 @@ body.navy button{background:#d4b372;color:#101b2e;box-shadow:0 5px 0 #8d7340}
   <h1>יוצאים לחצר</h1>
   <div class="card">
     <p>קודם כול צאו מהבניין אל החצר.</p>
-    <p style="margin-top:10px">בחוץ, הטלפון יגיד לכם כמה אתם רחוקים מהמטרה, ואם אתם מתחממים או מתקררים.</p>
+    <p style="margin-top:10px" id="introTxt">בחוץ, הטלפון יגיד לכם כמה אתם רחוקים מהמטרה, ואם אתם מתחממים או מתקררים.</p>
   </div>
   <p class="safe">הולכים בזהירות ומסתכלים קדימה, לא רק על הטלפון.</p>
   <button id="go">אנחנו בחוץ, מתחילים</button>
@@ -78,6 +137,7 @@ body.navy button{background:#d4b372;color:#101b2e;box-shadow:0 5px 0 #8d7340}
   <div class="card dist" id="distBox">המרחק מהמטרה<b id="dist">…</b></div>
   <div class="sig" id="sig">עומדים רגע במקום פתוח עד שהטלפון מוצא את המיקום</div>
   <div class="err" id="err"></div>
+  <div class="mini" id="tools2"></div>
 </main>
 
 <main id="bad" class="hidden">
@@ -108,7 +168,112 @@ function decodeSpot(s){
 }
 const target=decodeSpot(params.get('p'));
 if(!target){$('order').classList.add('hidden');$('bad').classList.remove('hidden');}
-$('ready').onclick=()=>{$('order').classList.add('hidden');$('intro').classList.remove('hidden');window.scrollTo(0,0);};
+
+// ---- מסכים ----
+const SCREENS=['order','pick','needcode','mapv','search','intro','play','bad'];
+function showScr(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);}
+const fmtN=n=>Number(n).toLocaleString('en-US');
+const MAP_URL=location.href.replace(/hamkar\.html.*$/,'mapat-hamisdar-x7q4.pdf');
+const store={get(k){try{return sessionStorage.getItem(k);}catch(_){return null;}},set(k,v){try{sessionStorage.setItem(k,v);}catch(_){}}};
+const LOCAL=params.has('local');
+const ABLY_KEY='vL085Q.1JUw5w:HUpVZFcB748qPlSMjFPHAavjrmX5cfvCqKChNEgwbsw';
+let pid=store.get('hk-pid');if(!pid){pid='h'+Math.random().toString(36).slice(2,10);store.set('hk-pid',pid);}
+// מצב: בקבוצתי קונים מהתקציב שעל הקירות. ביחידים (או בלי קבוצה) הכלים בחינם
+const TEAMMODE=team==='L'||team==='R';
+let code=/^\d{4}$/.test(params.get('c')||'')?params.get('c'):(store.get('hk-code')||null);
+let info={budget:null,prices:{map:null,hot:null},bought:{map:false,hot:false},print:''};
+let conn=null,offline=!TEAMMODE,pending=null;
+const owned=JSON.parse(store.get('hk-owned')||'{}');
+function own(it){owned[it]=true;store.set('hk-owned',JSON.stringify(owned));}
+const has=it=>!!(owned[it]||info.bought[it]);
+
+function makeLink(c,h){const base='game:w'+c;
+  if(LOCAL){const bc=new BroadcastChannel('ww-'+c);bc.onmessage=ev=>{const m=ev.data;if(m&&(m.to===pid))h.onMsg(m.d);};setTimeout(()=>h.onOpen(),40);return{send:o=>bc.postMessage({to:'host',from:pid,d:o})};}
+  if(typeof AblyPubSub==='undefined'){h.onError('אין חיבור לאינטרנט');return null;}
+  const rt=AblyPubSub.createClient({key:ABLY_KEY,clientId:pid,echoMessages:false,disconnectedRetryTimeout:3000});
+  const main=rt.channels.get(base),mine=rt.channels.get(base+':p:'+pid),pres=rt.channels.get(base+':presence');let opened=false;
+  const timer=setTimeout(()=>{if(!opened)h.onError('אין חיבור לשרת');},12000);
+  rt.connection.once('connected',async()=>{try{const mem=await pres.presence.get();if(!mem.some(m=>m.data&&m.data.host)){clearTimeout(timer);h.onError('nogame');return;}
+    await mine.subscribe('m',m=>h.onMsg(m.data));opened=true;clearTimeout(timer);h.onOpen();}catch(e){h.onError('שגיאת חיבור');}});
+  return{send:o=>main.publish('up',o).catch(()=>{})};}
+
+function connect(c,onDone){
+  const L=makeLink(c,{onOpen:()=>{conn=L;L.send({t:'s3hello',team});onDone&&onDone(true);},
+    onMsg:onRoom,onError:m=>{conn=null;onDone&&onDone(false,m);}});
+}
+function onRoom(d){
+  if(!d||!d.t||!d.t.startsWith('s3'))return;
+  info={budget:d.budget,prices:d.prices,bought:d.bought||info.bought,print:d.print||''};
+  if(d.t==='s3ok'){own(d.item);const p=pending;pending=null;if(p)afterBuy(d.item);}
+  else if(d.t==='s3no'){pending=null;msg(d.reason||'הקנייה לא הצליחה');}
+  drawPrices();
+}
+function msg(t){['perr','err'].forEach(id=>{const e=$(id);if(e)e.textContent=t;});}
+function priceTxt(it){if(offline)return 'חינם';const p=info.prices[it];return p==null?'…':fmtN(p);}
+function drawPrices(){
+  const L=k=>armAt[k]&&Date.now()-armAt[k]<4000,A='לאישור, לחצו שוב';
+  $('pMap').textContent=L('cMap')?A:has('map')?'נקנתה':priceTxt('map');$('pHot').textContent=L('cHot')?A:has('hot')?'נקנה':priceTxt('hot');
+  const b=offline?'':info.budget==null?'מתחברים לקירות…':'💰 בתקציב הקבוצה: <b>'+fmtN(info.budget)+'</b> יחידות מחשבה';
+  $('bud').innerHTML=b;$('bud2').innerHTML=b;drawTools();
+}
+// כפתור קנייה עם אישור בלחיצה שנייה
+// מצב האישור נשמר לפי פריט, כך שרענון הכפתורים לא מבטל אותו
+const armAt={};
+function armed(btn,label,go,skip,key){key=key||btn.id;const em=btn.querySelector('em');
+  const live=()=>armAt[key]&&Date.now()-armAt[key]<4000;
+  const paint=()=>{const on=live();btn.classList.toggle('armed',!!on);if(on){if(em)em.textContent='לאישור, לחצו שוב';else btn.textContent='לאישור, לחצו שוב';}};
+  paint();
+  btn.onclick=()=>{if(skip&&skip()){go();return;}if(live()){armAt[key]=0;btn.classList.remove('armed');go();return;}
+    armAt[key]=Date.now();paint();
+    setTimeout(()=>{if(armAt[key]&&Date.now()-armAt[key]>=4000){armAt[key]=0;btn.classList.remove('armed');if(em)drawPrices();else{btn.textContent=label;drawTools();}}},4100);};}
+function buy(it){
+  if(has(it)){afterBuy(it);return;}
+  if(offline){own(it);afterBuy(it);return;}
+  if(!conn){msg('אין חיבור לקירות. נסו שוב.');return;}
+  if(info.budget!=null&&info.prices[it]!=null&&info.budget<info.prices[it]){msg('אין מספיק בתקציב');return;}
+  pending=it;msg('קונים…');conn.send({t:'s3buy',team,item:it});
+}
+function afterBuy(it){msg('');
+  if(it==='map'){showMap();}
+  else{ $('introTxt').textContent='בחוץ, הטלפון יגיד לכם כמה אתם רחוקים מהמטרה, ואם אתם מתחממים או מתקררים.';
+    if(watch!==null){showScr('play');document.body.classList.remove('navy');} else showScr('intro'); }
+}
+function showMap(){
+  const m=info.print;
+  $('mailLine').innerHTML=m?'כתובת המדפסת: <span class="mail">'+m.replace(/[<>&"]/g,'')+'</span>':'כתובת המדפסת: שאלו את המורה.';
+  $('dl').href=MAP_URL;showScr('mapv');
+}
+$('share').onclick=async()=>{
+  try{ if(navigator.canShare){const r=await fetch(MAP_URL);const f=new File([await r.blob()],'המפה העתיקה.pdf',{type:'application/pdf'});
+      if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'המפה העתיקה',text:info.print?'להדפסה: '+info.print:'להדפסה'});return;}}
+  }catch(e){ if(e&&e.name==='AbortError')return; }
+  window.open(MAP_URL,'_blank');
+};
+$('mapDone').onclick=()=>{ if(has('hot')&&watch!==null){showScr('play');document.body.classList.remove('navy');return;} goSearch(); };
+function goSearch(){ $('searchTxt').textContent=has('map')?'יש לכם את המפה העתיקה. פענחו אותה, וחפשו בחצר.':'אין כלים, יש רק אתם. הסתכלו סביב, חשבו, וחפשו.'; showScr('search'); drawTools(); }
+function drawTools(){
+  [['tools',false],['tools2',true]].forEach(([id,inPlay])=>{const box=$(id);if(!box)return;box.innerHTML='';
+    if(has('map')){const b=document.createElement('button');b.textContent='🗺️ המפה שוב';b.onclick=showMap;box.appendChild(b);}
+    else{const b=document.createElement('button');const l='🗺️ קניית מפה ('+priceTxt('map')+')';b.textContent=l;armed(b,l,()=>buy('map'),()=>offline,id+'-map');box.appendChild(b);}
+    if(!inPlay&&!has('hot')){const b=document.createElement('button');const l='🔥 קניית חם או קר ('+priceTxt('hot')+')';b.textContent=l;armed(b,l,()=>buy('hot'),()=>offline,id+'-hot');box.appendChild(b);}
+    if(!inPlay&&has('hot')){const b=document.createElement('button');b.textContent='🔥 חם או קר';b.onclick=()=>afterBuy('hot');box.appendChild(b);}
+  });
+}
+$('cFree').onclick=()=>goSearch();
+armed($('cMap'),'',()=>buy('map'),()=>offline||has('map'));
+armed($('cHot'),'',()=>buy('hot'),()=>offline||has('hot'));
+$('codego').onclick=()=>{const c=$('codein').value.trim();if(!/^\d{4}$/.test(c)){$('cerr').textContent='ארבע ספרות';return;}
+  $('cerr').textContent='מתחברים…';connect(c,(ok,m)=>{if(ok){code=c;store.set('hk-code',c);showScr('pick');drawPrices();}
+    else $('cerr').textContent=m==='nogame'?'לא מצאתי משחק עם הקוד הזה':'אין חיבור. בדקו את האינטרנט.';});};
+$('cSkip').onclick=()=>goSearch();
+$('ready').onclick=()=>{
+  if(!TEAMMODE){showScr('pick');drawPrices();return;}
+  if(!code){showScr('needcode');return;}
+  showScr('pick');drawPrices();
+  connect(code,(ok,m)=>{ if(!ok){ if(m==='nogame'){store.set('hk-code','');code=null;showScr('needcode');$('cerr').textContent='קוד המשחק התחלף. הקלידו את הקוד שעל הקיר האמצעי.';}
+    else msg('אין חיבור לקירות. בדקו את האינטרנט.'); } });
+};
+drawPrices();
 
 function meters(a,b){const R=6371000,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lon-a.lon)*r;
   const h=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
