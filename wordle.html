@@ -101,7 +101,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const store={get(k){try{return sessionStorage.getItem(k);}catch(_){return null;}},set(k,v){try{sessionStorage.setItem(k,v);}catch(_){}}};
 let pid=store.get('wd-pid');if(!pid){pid='u'+Math.random().toString(36).slice(2,11);store.set('wd-pid',pid);}
 if(params.has('auto'))pid='a'+Math.random().toString(36).slice(2,9);
-let yardGo=false,yardT=null;
+let yardGo=false;
 let T=null,joined=false,wake=null,cur='',st=null,endsAt=0,total=30000,lastRound=-1,lastGame=-1,sentWord='';
 document.documentElement.style.setProperty('--tc',TEAMS[team].acc);
 $('tname').textContent=TEAMS[team].name;$('jt').textContent='הצטרפות ל'+TEAMS[team].name;
@@ -180,9 +180,9 @@ function render(){
     setMsg('עכשיו מפצחים את הקוד של הכספת: ארבע ספרות שונות.<br>'+(me.hard?'אחרי כל ניסיון תראו רק כמה ספרות במקום <span class="chip hit">ירוק</span> וכמה בקוד במקום אחר <span class="chip near">חאקי</span>.':'<span class="chip hit">ירוק</span> במקום · <span class="chip near">חאקי</span> בקוד, במקום אחר · <span class="chip miss">אפור</span> לא בקוד')+'<br><br><button id="gob">מתחילים!</button>','good');
     const gb=$('gob');if(gb)gb.onclick=()=>{T.send({t:'go'});gb.disabled=true;};return;}
   if(me.done){play.classList.add('hidden');$('s1').textContent='פתחתם את הכספת! 🎉';
-    if(me.yard&&/^https:\/\/odedlewy\.github\.io\/room\/hamkar\.html\?/.test(me.yard)&&!yardGo){setMsg('הסתכלו על הקיר שלכם: משהו נפל מהכספת...<br>קראו את הדף ביחד. בעוד רגע יופיעו כאן הכלים לשער השלישי.<br><button id="yardb" class="yardb">לבחירת הכלים</button>','good');
-      const go=()=>{if(yardGo)return;yardGo=true;store.set('wd-yard',String(st.game));location.href=me.yard+'&pick';};
-      $('yardb').onclick=go;if(store.get('wd-yard')!==String(st.game))yardT=yardT||setTimeout(go,8000);return;}
+    if(me.yard&&/^https:\/\/odedlewy\.github\.io\/room\/hamkar\.html\?/.test(me.yard)&&!yardGo){const yb=$('yardb');if(yb&&yb.dataset.u===me.yard)return;   // לא לבנות מחדש בכל עדכון, כדי שהלחיצה לא תתפספס
+      setMsg('הסתכלו על הקיר שלכם: משהו נפל מהכספת...<br>קראו את הדף ביחד, ורק אחר כך לחצו.<br><button id="yardb" class="yardb">קראנו, לבחירת הכלים</button>','good');
+      $('yardb').dataset.u=me.yard;$('yardb').onclick=()=>{if(yardGo)return;yardGo=true;location.href=me.yard+'&pick';};return;}
     setMsg(me.real&&me.code?'הקוד לכספת שלכם: <b class="big"><bdi>'+esc(me.code)+'</bdi></b><br>לכו לפתוח אותה!':'הסתכלו על הקיר שלכם: משהו נפל מהכספת...','good');return;}
   play.classList.toggle('hidden',!!me.busy);
   if(me.busy){$('s1').textContent=me.stuck?'נגמרו הניסיונות':'הקיר בוחר את ההצעה הטובה ביותר...';if(me.stuck)setMsg('הקבוצה מחליטה על הקיר מה לקנות מהתקציב'+(me.budget!=null?' (נשארו '+Number(me.budget).toLocaleString('en-US')+' יחידות מחשבה)':'')+'.','');}
