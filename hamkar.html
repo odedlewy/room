@@ -102,7 +102,7 @@ body:not(.navy) .mini button{background:#fff;color:var(--ink);box-shadow:0 3px 0
 <main id="mapv" class="hidden">
   <h1>🗺️ המפה העתיקה</h1>
   <div class="card mapbox">
-    <p>שלחו את המפה בדואל למדפסת של בית הספר ואספו אותה מהמדפסת.</p>
+    <p id="mailIntro">שלחו את המפה בדואל למדפסת של בית הספר ואספו אותה מהמדפסת.</p>
     <p id="mailLine" style="margin-top:8px"></p>
   </div>
   <button id="share">שליחת המפה</button>
@@ -206,7 +206,7 @@ function onRoom(d){
   info={budget:d.budget,prices:d.prices,bought:d.bought||info.bought,print:d.print||''};
   if(d.t==='s3ok'){own(d.item);const p=pending;pending=null;if(p)afterBuy(d.item);}
   else if(d.t==='s3no'){pending=null;msg(d.reason||'הקנייה לא הצליחה');}
-  drawPrices();
+  drawPrices(); drawMail();
 }
 function msg(t){['perr','err'].forEach(id=>{const e=$(id);if(e)e.textContent=t;});}
 function priceTxt(it){if(offline)return 'חינם';const p=info.prices[it];return p==null?'…':fmtN(p);}
@@ -238,12 +238,21 @@ function afterBuy(it){msg('');
   else{ $('introTxt').textContent='בחוץ, הטלפון יגיד לכם כמה אתם רחוקים מהמטרה, ואם אתם מתחממים או מתקררים.';
     if(watch!==null){showScr('play');document.body.classList.remove('navy');} else showScr('intro'); }
 }
-function showMap(){
+// כתובת המדפסת מגיעה מהקירות רק כשהמורה הדליק שליחה למדפסת. אחרת אין שליחה בכלל
+function drawMail(){
   const m=info.print;
-  $('mailLine').innerHTML=m?'כתובת המדפסת: <span class="mail">'+m.replace(/[<>&"]/g,'')+'</span>':'כתובת המדפסת: שאלו את המורה.';
+  $('mailIntro').textContent=m?'שלחו את המפה בדואל למדפסת של בית הספר ואספו אותה מהמדפסת.':'בקשו מהמורה את המפה המודפסת.';
+  $('mailLine').innerHTML=m?'כתובת המדפסת: <span class="mail">'+m.replace(/[<>&"]/g,'')+'</span>':'';
+  $('share').classList.toggle('hidden',!m);
+  $('dl').textContent=m?'או הורדה של הקובץ':'הורדה של הקובץ';
+}
+function showMap(){
+  drawMail();
   $('dl').href=MAP_URL;showScr('mapv');
+  if(conn) conn.send({t:'s3hello',team});   // אולי המורה הדליק שליחה למדפסת בינתיים
 }
 $('share').onclick=async()=>{
+  if(!info.print){drawMail();return;}
   try{ if(navigator.canShare){const r=await fetch(MAP_URL);const f=new File([await r.blob()],'המפה העתיקה.pdf',{type:'application/pdf'});
       if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'המפה העתיקה',text:info.print?'להדפסה: '+info.print:'להדפסה'});return;}}
   }catch(e){ if(e&&e.name==='AbortError')return; }
