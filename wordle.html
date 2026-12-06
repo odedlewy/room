@@ -51,6 +51,7 @@ button:disabled{opacity:.5}
 .chip{display:inline-block;padding:0 10px;border-radius:8px;font-weight:900}.chip.hit{background:var(--hit);color:#fff}.chip.near{background:var(--near);color:#4a4220}.chip.miss{background:var(--miss);color:#fff}
 .kb .del{grid-column:span 2;background:#ef476f;color:#fff;font-size:18px;box-shadow:0 3px 0 #b8324f}
 .sendb{background:#ff8c42;box-shadow:0 5px 0 #d0631d;font-size:24px}
+.yardb{display:block;width:100%;margin-top:12px}
 .msg{background:#fff;border-radius:20px;padding:12px;font-size:19px;font-weight:700;min-height:48px;box-shadow:0 4px 0 rgba(30,60,110,.1)}
 .msg.good{box-shadow:0 4px 0 #2fb36a}.msg.bad{color:#d6284f}
 .big{font-size:44px}
@@ -100,6 +101,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const store={get(k){try{return sessionStorage.getItem(k);}catch(_){return null;}},set(k,v){try{sessionStorage.setItem(k,v);}catch(_){}}};
 let pid=store.get('wd-pid');if(!pid){pid='u'+Math.random().toString(36).slice(2,11);store.set('wd-pid',pid);}
 if(params.has('auto'))pid='a'+Math.random().toString(36).slice(2,9);
+let yardGo=false,yardT=null;
 let T=null,joined=false,wake=null,cur='',st=null,endsAt=0,total=30000,lastRound=-1,lastGame=-1,sentWord='';
 document.documentElement.style.setProperty('--tc',TEAMS[team].acc);
 $('tname').textContent=TEAMS[team].name;$('jt').textContent='הצטרפות ל'+TEAMS[team].name;
@@ -177,7 +179,11 @@ function render(){
   if(me.stage==='intro'){play.classList.add('hidden');$('board').innerHTML='';$('s1').textContent='עברתם את השער הראשון! 🎉';
     setMsg('עכשיו מפצחים את הקוד של הכספת: ארבע ספרות שונות.<br>'+(me.hard?'אחרי כל ניסיון תראו רק כמה ספרות במקום <span class="chip hit">ירוק</span> וכמה בקוד במקום אחר <span class="chip near">חאקי</span>.':'<span class="chip hit">ירוק</span> במקום · <span class="chip near">חאקי</span> בקוד, במקום אחר · <span class="chip miss">אפור</span> לא בקוד')+'<br><br><button id="gob">מתחילים!</button>','good');
     const gb=$('gob');if(gb)gb.onclick=()=>{T.send({t:'go'});gb.disabled=true;};return;}
-  if(me.done){play.classList.add('hidden');$('s1').textContent='פתחתם את הכספת! 🎉';setMsg(me.real&&me.code?'הקוד לכספת שלכם: <b class="big"><bdi>'+esc(me.code)+'</bdi></b><br>לכו לפתוח אותה!':'הסתכלו על הקיר שלכם: משהו נפל מהכספת...','good');return;}
+  if(me.done){play.classList.add('hidden');$('s1').textContent='פתחתם את הכספת! 🎉';
+    if(me.yard&&/^https:\/\/odedlewy\.github\.io\/room\/hamkar\.html\?/.test(me.yard)&&!yardGo){setMsg('הסתכלו על הקיר שלכם: משהו נפל מהכספת...<br>קראו את הדף ביחד. בעוד רגע יופיעו כאן הכלים לשער השלישי.<br><button id="yardb" class="yardb">לבחירת הכלים</button>','good');
+      const go=()=>{if(yardGo)return;yardGo=true;store.set('wd-yard',String(st.game));location.href=me.yard+'&pick';};
+      $('yardb').onclick=go;if(store.get('wd-yard')!==String(st.game))yardT=yardT||setTimeout(go,8000);return;}
+    setMsg(me.real&&me.code?'הקוד לכספת שלכם: <b class="big"><bdi>'+esc(me.code)+'</bdi></b><br>לכו לפתוח אותה!':'הסתכלו על הקיר שלכם: משהו נפל מהכספת...','good');return;}
   play.classList.toggle('hidden',!!me.busy);
   if(me.busy){$('s1').textContent=me.stuck?'נגמרו הניסיונות':'הקיר בוחר את ההצעה הטובה ביותר...';if(me.stuck)setMsg('הקבוצה מחליטה על הקיר מה לקנות מהתקציב'+(me.budget!=null?' (נשארו '+Number(me.budget).toLocaleString('en-US')+' יחידות מחשבה)':'')+'.','');}
 }
