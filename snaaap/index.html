@@ -830,7 +830,7 @@ function startHost() {
     S.act = null;
     Core.teacher(null);
     Core.view({ kind:'wait', title:'נכנסת!', text:'עוד רגע מתחילים. הסתכלו על המסך.' });
-    const acts = ACTIVITIES.map((a, i) => '<div class="act' + (a.cls ? ' ' + a.cls : '') + '" data-act="open" data-i="' + i + '"><div class="ic">' + a.icon + '</div><div class="nm">' + esc(a.name) + '</div><div class="ds">' + esc(a.desc) + '</div></div>').join('') +
+    const acts = ACTIVITIES.map((a, i) => '<div class="act' + (a.cls ? ' ' + a.cls : '') + '" data-act="open" data-i="' + i + '"><div class="ic">' + a.icon + '</div><div class="nm">' + esc(a.name) + '</div>' + (a.desc ? '<div class="ds">' + esc(a.desc) + '</div>' : '') + '</div>').join('') +
       '<div class="act soon"><div class="nm" style="font-size:40px">עוד פעילויות</div><div class="ds">בקרוב</div></div>';
     Core.screen('<div class="hdr"><span>סנאפ <span class="sub">· כיתה בזמן אמת</span></span><span class="sub">בחרו פעילות</span></div>' +
       joinCard('qrMain') + netButton() +
@@ -2507,7 +2507,7 @@ function startHost() {
       if (B.phase === 'end' && B.hasScore) return '<h2>מדד ההיכרות של הכיתה</h2><div class="bsside" style="font-size:200px">' + B.classPct + '%</div>';
       return '<h2>הזוגות</h2><div class="gbside">' + B.pairs.map(p => '<div>' + esc(nameOf(p[0])) + ' &amp; ' + esc(nameOf(p[1])) + '</div>').join('') + '</div>';
     }
-    return { id:'gibush', icon:'∞', name:'גיבוש', desc:'היכרות בזוגות ושאלות על בן הזוג', cls:'gbact',
+    return { id:'gibush', icon:'∞', name:'גיבוש', desc:'', cls:'gbact',
              open, stop, onAct, next, onPlayers, onRekey, hold, resume, sideBoard };
   })();
 
