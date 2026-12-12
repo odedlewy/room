@@ -347,6 +347,7 @@ body.gb{--g:#e4f3ef;--g2:#d3ebe4;--card:#f4faf8;--h:#2a9d8f;--hd:#1d6f65;--ink:#
 .gbctl{position:absolute;top:772px;left:80px;right:80px;display:flex;gap:26px;align-items:center}
 .gbhint{flex:1;font-size:28px;color:var(--mut);line-height:1.35}
 .gbwait{position:absolute;top:320px;left:80px;right:80px;text-align:center;font-size:64px;font-weight:800}
+.gbwait.side,.gbctl.side{right:720px}
 .gbwait small{display:block;font-size:36px;color:var(--mut);font-weight:500;margin-top:20px}
 .gbq{position:absolute;left:80px;right:80px;top:140px;height:220px;background:var(--card);border-radius:32px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.2;padding:0 260px}
 .gbq .n{position:absolute;right:36px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mut);font-weight:500;text-align:center;width:180px;line-height:1.1}
@@ -579,6 +580,7 @@ function startHost() {
     teacher(v) { S.tview = v || null; Object.values(S.teachers).forEach(tp => { if (tp.auth) sendTeacher(tp); }); },
     toast, tone, SND, confetti, store:ls, arm:null,
     home: () => lobby(),
+    joinCard: qid => joinCard(qid), drawJoin: qid => drawJoin(qid),
     /* קיר שמאל בחדר: חמשת הראשונים, או מי מחובר */
     side() {
       if (S.act && S.act.sideBoard) { $('sideBoard').innerHTML = S.act.sideBoard(); return; }
@@ -2320,12 +2322,13 @@ function startHost() {
       const n = B.sel.length, few = B.pairs.length === 0;
       const swapLbl = n === 2 ? 'החלפה בין שני הזוגות' : n === 1 ? 'חלוקה מחדש של הכיתה' : 'החלפה';
       Core.screen(BG + Core.header('גיבוש', 'חלוקה לזוגות') +
-        (few ? '<div class="gbwait">מחכים לתלמידים<small>צריך לפחות שני תלמידים כדי ליצור זוג</small></div>' : pairCards(true)) +
-        '<div class="gbctl"><button class="btn" data-act="ok"' + (few ? ' disabled' : '') + '>מאשר</button>' +
+        (few ? Core.joinCard('qrGb') + '<div class="gbwait side">מחכים לתלמידים<small>צריך לפחות שני תלמידים כדי ליצור זוג</small></div>' : pairCards(true)) +
+        '<div class="gbctl' + (few ? ' side' : '') + '"><button class="btn" data-act="ok"' + (few ? ' disabled' : '') + '>מאשר</button>' +
         '<button class="btn sec small" data-act="swap"' + (n ? '' : ' disabled') + '>' + swapLbl + '</button>' +
         '<button class="btn sec small" data-act="lobby">ללובי</button>' +
         '<div class="gbhint">זוג שכבר היה יחד? לחצו עליו. זוג אחד: הכיתה מתחלקת מחדש. שני זוגות: הם מחליפים בני זוג ביניהם.</div></div>',
         { ok: () => confirmPairs(), swap: () => swap(), lobby: () => Core.home() });
+      if (few) Core.drawJoin('qrGb');
       const g = $('gbPairs');
       if (g) g.addEventListener('click', e => {
         const c = e.target.closest('.gbpair[data-i]'); if (!c) return;
