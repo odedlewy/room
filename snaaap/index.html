@@ -329,6 +329,49 @@ body.lm{--g:#dfe3e6;--g2:#d0d6da;--card:#eef1f3;--h:#2b3a44;--hd:#18232a;--ink:#
 body.phone button.lmend{background:var(--a);color:var(--ak);box-shadow:0 5px 0 var(--ad)}
 body.lm.flash{animation:flm .9s}
 @keyframes flm{0%{background:#bfe9cf}100%{background:var(--g)}}
+/* ======================= גיבוש (טורקיז ותפוז, רקע ציורי ילדים) =======================
+   הצבעים מתחלפים רק כשהפעילות רצה: body.gb דורס את משתני האפרסק */
+body.gb{--g:#e4f3ef;--g2:#d3ebe4;--card:#f4faf8;--h:#2a9d8f;--hd:#1d6f65;--ink:#1f2d2b;--mut:#5e7470;--soft:#cfe6e0;--softd:#9fc7bd;--a:#f4a261;--ad:#c97a3a;--bad:#d2453b}
+.act.gbact{background:#2a9d8f;box-shadow:0 10px 0 #1d6f65}
+.acts .act .nm{font-size:38px}.acts .act .ds{font-size:24px}.acts .act.soon{flex:0 0 150px}.acts .act.soon .nm{font-size:30px!important}
+.gbbg{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+.gbpairs{position:absolute;top:150px;left:80px;right:80px;display:grid;gap:18px}
+.gbpair{background:var(--card);border-radius:28px;display:flex;align-items:center;justify-content:center;gap:.4em;font-weight:800;padding:0 22px;min-width:0;box-shadow:0 6px 0 var(--softd);animation:pop .4s}
+.gbpair span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gbpair i{font-style:normal;color:var(--a);font-weight:900;flex:none}
+.gbpairs.pick .gbpair[data-i]{cursor:pointer}
+.gbpairs.still .gbpair{animation:none}
+.gbpair.sel{box-shadow:0 0 0 8px var(--a);background:#fff1e4}
+.gbpair.sit{flex-direction:column;gap:2px;background:rgba(255,255,255,.35);border:4px dashed var(--softd);box-shadow:none;color:var(--mut)}
+.gbpair.sit small{font-size:.5em;font-weight:600}
+.gbctl{position:absolute;top:772px;left:80px;right:80px;display:flex;gap:26px;align-items:center}
+.gbhint{flex:1;font-size:28px;color:var(--mut);line-height:1.35}
+.gbwait{position:absolute;top:320px;left:80px;right:80px;text-align:center;font-size:64px;font-weight:800}
+.gbwait small{display:block;font-size:36px;color:var(--mut);font-weight:500;margin-top:20px}
+.gbq{position:absolute;left:80px;right:80px;top:140px;height:220px;background:var(--card);border-radius:32px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.2;padding:0 260px}
+.gbq .n{position:absolute;right:36px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mut);font-weight:500;text-align:center;width:180px;line-height:1.1}
+.gbq .n b{display:block;font-size:76px;color:var(--ink);font-weight:900}
+.gbopts{position:absolute;left:80px;right:80px;top:384px;height:300px;display:grid;gap:20px}
+.gbsub{position:absolute;top:700px;left:80px;right:80px;text-align:center;font-size:30px;color:var(--mut);font-weight:600}
+.gballdone{position:absolute;inset:110px 0 0 0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .3s;z-index:8}
+.gballdone span{background:var(--h);color:#fff;font-size:110px;font-weight:900;border-radius:40px;padding:30px 80px;box-shadow:0 14px 0 var(--hd);transform:scale(.7);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.gballdone.on{opacity:1}.gballdone.on span{transform:scale(1)}
+.gbend{position:absolute;top:160px;left:80px;right:80px;text-align:center}
+.gbend .lb{font-size:64px;font-weight:800}
+.gbend .pct{font-size:250px;font-weight:900;color:var(--h);line-height:1.05;direction:ltr}
+.gbend .sm{font-size:34px;color:var(--mut)}
+.gbside{display:flex;flex-direction:column;gap:14px;font-size:44px;font-weight:700;text-align:center}
+/* טלפון */
+body.phone.gb main.top{justify-content:flex-start}
+.lead{font-size:19px;font-weight:700;color:var(--h);background:var(--card);border-radius:12px;padding:8px 10px}
+.tps{display:flex;flex-direction:column;gap:8px}
+.tp{background:var(--card);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;text-align:right}
+.tp div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:18px;font-weight:600}
+.tp b{font-size:14px;border-radius:20px;padding:2px 10px;background:var(--g);flex:none}.tp b:empty{display:none}
+.tp b.ok{background:var(--ok);color:#fff}.tp b.half{background:#f4a261;color:#fff}.tp b.wait{color:var(--mut)}.tp b.off{background:#ddd;color:#777}
+.tnote{font-size:17px!important;color:var(--mut)}
+body.gb.flash{animation:flg .9s}
+@keyframes flg{0%{background:#bfe6dc}100%{background:var(--g)}}
 </style>
 </head>
 <body>
@@ -410,6 +453,49 @@ const fmt = n => Number(n || 0).toLocaleString('he-IL');
 /* ============================================================
    שאלון לדוגמה (עובדות בסיסיות: חשבון, גאומטריה, מדע)
    ============================================================ */
+/* פעילות גיבוש: קובץ מאגר השאלות בתיקיית השאלונים (כשסנאפ מופעל מהתוכנה שבמחשב) */
+const GIB_BANK_FILE = 'מאגר שאלות גיבוש.xlsx';
+/* מאגר שאלות ההיכרות המובנה (אותו תוכן כמו בקובץ שבתיקיית השאלונים) */
+const GIB_BANK = [
+  { q:'מה המאכל האהוב עליך?', opts:["פיצה", "המבורגר", "שניצל וצ'יפס", "סושי", "פסטה", "פלאפל או שווארמה"] },
+  { q:'איזו עונה בשנה הכי אהובה עליך?', opts:["קיץ", "חורף", "אביב", "סתיו"] },
+  { q:'מה אתה הכי אוהב לעשות בחופש?', opts:["לפגוש חברים", "לשחק במחשב או בקונסולה", "ספורט", "לישון עד מאוחר", "לטייל", "לצפות בסדרות או לקרוא"] },
+  { q:'איזה סוג מוזיקה אתה הכי אוהב?', opts:["פופ", "היפ הופ וראפ", "מזרחית", "רוק", "מוזיקה אלקטרונית", "אני לא ממש שומע מוזיקה"] },
+  { q:'אם היית יכול לקבל כוח על אחד, מה היית בוחר?', opts:["לעוף", "להיות בלתי נראה", "לקרוא מחשבות", "לעצור את הזמן", "להגיע לכל מקום ברגע"] },
+  { q:'איזה חלק ביום אתה הכי אוהב?', opts:["בוקר", "צהריים", "ערב", "לילה"] },
+  { q:'כלב או חתול?', opts:["כלב", "חתול", "שניהם", "אף אחד מהם"] },
+  { q:'איזה מקצוע בבית הספר הכי מעניין אותך?', opts:["מדעים", "מתמטיקה", "ספרות או היסטוריה", "אנגלית", "חינוך גופני", "אומנות או מוזיקה"] },
+  { q:'איפה היית מעדיף לבלות יום שלם?', opts:["בים", "בטבע", "בקניון", "בבית", "בפארק שעשועים"] },
+  { q:'מה אתה הכי אוהב לשתות?', opts:["מים", "שוקו", "מיץ", "משקה מוגז", "תה או קפה"] },
+  { q:'איזה סוג סרטים אתה הכי אוהב?', opts:["קומדיה", "אקשן", "אימה", "סרטי אנימציה", "מדע בדיוני ופנטזיה", "דרמה"] },
+  { q:'מתוק או מלוח?', opts:["מתוק", "מלוח", "שניהם באותה מידה"] },
+  { q:'אם היית יכול לטוס מחר לכל מקום, לאן היית טס?', opts:["אירופה", "ארצות הברית", "המזרח הרחוק", "ספארי באפריקה", "אוסטרליה", "הייתי נשאר בארץ"] },
+  { q:'מה אתה עושה ראשון כשאתה חוזר מבית הספר?', opts:["אוכל", "נח או ישן", "נכנס לטלפון", "יוצא לחברים", "מכין שיעורי בית"] },
+  { q:'אתה מעדיף לשחק בקבוצה או לבד?', opts:["בקבוצה", "לבד", "תלוי במשחק"] },
+  { q:'איזו חיה הכי מתאימה לאופי שלך?', opts:["אריה", "דולפין", "ינשוף", "קוף", "עצלן", "נמר"] },
+  { q:'איזה קינוח אתה הכי אוהב?', opts:["גלידה", "עוגת שוקולד", "פנקייק או וופל", "פירות", "עוגיות"] },
+  { q:'מה אתה הכי אוהב לעשות עם חברים?', opts:["לשחק כדורגל או כדורסל", "לשחק במשחקי מחשב", "לדבר ולצחוק", "ללכת לים או לבריכה", "לראות סרט"] },
+  { q:'אתה יותר טיפוס של בוקר או של לילה?', opts:["של בוקר", "של לילה", "באמצע"] },
+  { q:'איפה אתה מרגיש הכי טוב?', opts:["בחדר שלי", "בחוץ בטבע", "עם חברים", "במגרש הספורט", "בבית הספר"] },
+  { q:'איזה סוג משחקים אתה הכי אוהב?', opts:["משחקי מחשב", "משחקי קופסה", "משחקי ספורט", "משחקי קלפים", "אני לא אוהב משחקים"] },
+  { q:'באיזה תחום היית רוצה לעבוד כשתהיה גדול?', opts:["מדע או רפואה", "טכנולוגיה ומחשבים", "אומנות או מוזיקה", "ספורט", "עסקים", "עוד לא יודע"] },
+  { q:'איזה צבע אתה הכי אוהב?', opts:["כחול", "אדום", "ירוק", "שחור", "סגול", "צהוב"] },
+  { q:'מה הכי מצחיק אותך?', opts:["סרטונים מצחיקים ברשת", "בדיחות של חברים", "סרטי קומדיה", "מצבים מביכים", "חיקויים"] },
+  { q:'אם היית יכול ללמוד דבר חדש ברגע, מה היית בוחר?', opts:["לנגן בכלי נגינה", "לדבר שפה חדשה", "לתכנת", "לצייר", "לבשל", "לרקוד"] },
+  { q:'מה אתה הכי אוהב לאכול בארוחת בוקר?', opts:["דגני בוקר", "חביתה", "טוסט", "פנקייק", "יוגורט", "אני לא אוכל ארוחת בוקר"] },
+  { q:'מה אתה הכי אוהב לעשות ביום גשום?', opts:["לשבת מתחת לשמיכה", "לקפוץ בשלוליות", "לצפות בסדרה", "לשחק במחשב", "אני לא אוהב גשם"] },
+  { q:'איזה ספורט אתה הכי אוהב?', opts:["כדורגל", "כדורסל", "שחייה", "ריצה", "ריקוד", "אני לא אוהב ספורט"] },
+  { q:'כמה זמן אתה יכול להחזיק מעמד בלי הטלפון?', opts:["כמה דקות", "שעה", "יום שלם", "כמה ימים", "בלי בעיה בכלל"] },
+  { q:'איזה סוג סיפורים אתה הכי אוהב?', opts:["הרפתקאות", "מסתורין ובלשים", "פנטזיה", "קומיקס", "סיפורים מצחיקים", "אני לא ממש קורא"] },
+  { q:'אם היית יכול לפגוש מפורסם אחד, מאיזה תחום הוא היה?', opts:["ספורט", "מוזיקה", "קולנוע וסדרות", "רשתות חברתיות", "מדע", "היסטוריה"] },
+  { q:'מה אתה הכי אוהב בבית הספר?', opts:["החברים", "ההפסקות", "מקצוע מסוים", "הטיולים", "הספורט", "המורים"] },
+  { q:'איזו תכונה הכי חשובה לך אצל חבר?', opts:["נאמנות", "הומור", "כנות", "שהוא יודע להקשיב", "שאוהבים את אותם דברים"] },
+  { q:'מה היית עושה עם יום חופש פתאומי?', opts:["ישן", "נפגש עם חברים", "משחק", "מטייל", "לומד משהו חדש"] },
+  { q:'איזו תוספת אתה הכי אוהב על פיצה?', opts:["בלי תוספות", "זיתים", "פטריות", "תירס", "בצל", "אני לא אוכל פיצה"] },
+  { q:'אם היית חיה, איפה היית רוצה לגור?', opts:["באוקיינוס", "בג'ונגל", "במדבר", "בקוטב", "בשמיים"] },
+  { q:'איך אתה הכי אוהב להירגע?', opts:["מוזיקה", "שינה", "ספורט", "סדרה או סרט", "לדבר עם חבר", "להיות בטבע"] },
+  { q:'מה אתה הכי אוהב לקנות במכולת או בקיוסק?', opts:["חטיף מלוח", "שוקולד", "גלידה", "סוכריות חמוצות", "משקה קר"] }
+];
 const SAMPLE = { id:'sample', title:'שאלון לדוגמה', time:DEFAULT_TIME, builtin:true, qs:[
   { q:'כמה זה 7 כפול 8?', opts:['54', '56', '63', '48'], ok:1 },
   { q:'כמה צלעות יש למשושה?', opts:['4', '5', '6', '8', '10', '12'], ok:2 },
@@ -435,7 +521,7 @@ function startHost() {
   const ls = { get(k){ try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); return true; } catch (_) { return false; } } };
 
   const S = { code:'', joinUrl:'', players:{}, banned:new Set(), view:{ kind:'wait', title:'נכנסת!', text:'עוד רגע מתחילים. הסתכלו על המסך.' }, pview:{},
-              act:null, handlers:{}, room:false, solo:0 };
+              act:null, handlers:{}, room:false, solo:0, teachers:{}, tview:null };
   let T = null;
 
   /* ---------- צלילים ---------- */
@@ -487,6 +573,10 @@ function startHost() {
       return '<div class="hdr"><span>' + esc(title) + (sub ? ' <span class="sub">· ' + esc(sub) + '</span>' : '') + '</span>' +
         '<span class="codechip">' + esc(SHOW_URL) + ' · קוד <b>' + esc(S.code) + '</b></span></div>';
     },
+    /* ברירת המחדל לטלפונים שנכנסים עכשיו, בלי לשלוח לכולם (כשכל טלפון מקבל תצוגה אישית) */
+    setDefault(v) { S.view = v; S.pview = {}; },
+    /* הטלפון של המורה: נכנס בשם "מורה", מאשר בקוד, לא מופיע ברשימת התלמידים ורואה רק את מה שנשלח לו כאן */
+    teacher(v) { S.tview = v || null; Object.values(S.teachers).forEach(tp => { if (tp.auth) sendTeacher(tp); }); },
     toast, tone, SND, confetti, store:ls, arm:null,
     home: () => lobby(),
     /* קיר שמאל בחדר: חמשת הראשונים, או מי מחובר */
@@ -584,7 +674,7 @@ function startHost() {
         toast('אין חיבור לטלפונים. בדקו את האינטרנט ורעננו.', 'bad');
       },
       onMsg,
-      onLeave: (pid, via) => { const p = S.players[pid]; if (p && (p.via || 'ably') === (via || 'ably')) { p.online = false; refreshPlayers(); } },
+      onLeave: (pid, via) => { if (S.teachers[pid]) { S.teachers[pid].online = false; return; } const p = S.players[pid]; if (p && (p.via || 'ably') === (via || 'ably')) { p.online = false; refreshPlayers(); } },
       onAblyState: st => {
         if (!SERVED_LOCAL || NET.lan) return;
         if (st === 'connected') { clearTimeout(NET.dropT); NET.dropT = 0; netBack(); }
@@ -655,7 +745,28 @@ function startHost() {
     } catch (_) {}
   }, 5000);
   function cleanName(n) { return String(n || '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'תלמיד'; }
+  /* ---------- הטלפון של המורה ---------- */
+  const TEACHER_NAME = 'מורה', TEACHER_HASH = 'ce12efa';
+  /* הצפנה קלה של קוד המורה: בדף שמור רק הגיבוב, לא הקוד עצמו */
+  function tHash(s) { let h = 0x811c9dc5; const t = 'snaaap|gibush|' + s; for (let r = 0; r < 7; r++) for (const ch of t) { h ^= ch.codePointAt(0) + r * 31; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); }
+  const TDEF = { kind:'wait', title:'מחובר כמורה', text:'כאן יופיע מצב הזוגות בזמן פעילות גיבוש.' };
+  function sendTeacher(tp) { if (T && tp.online) T.sendTo(tp.pid, { t:'view', v:Object.assign({}, S.tview || TDEF, { quiet:true }), tv:1 }, tp.via); }
+  function addTeacher(pid, via) {
+    const tp = S.teachers[pid] = S.teachers[pid] || { pid, auth:false, tries:0 };
+    tp.online = true; if (via) tp.via = via;
+    if (!T) return;
+    T.sendTo(pid, { t:'tmode' }, tp.via); T.sendTo(pid, { t:'hi', name:TEACHER_NAME }, tp.via);
+    if (tp.auth) sendTeacher(tp); else T.sendTo(pid, { t:'view', v:{ kind:'tcode', id:'tcode' }, tv:1 }, tp.via);
+  }
+  function teacherAct(pid, d) {
+    const tp = S.teachers[pid]; if (!tp || tp.auth || d.id !== 'tcode') return;
+    if (tp.tries >= 5) { T.sendTo(pid, { t:'view', v:{ kind:'tcode', id:'tcode', err:'יותר מדי ניסיונות. הכניסה כמורה נחסמה.', lock:1 }, tv:1 }, tp.via); return; }
+    if (tHash(String(d.code || '').trim()) === TEACHER_HASH) { tp.auth = true; sendTeacher(tp); return; }
+    tp.tries++;
+    T.sendTo(pid, { t:'view', v:{ kind:'tcode', id:'tcode', err:'הקוד שגוי. נסו שוב.', n:tp.tries }, tv:1 }, tp.via);
+  }
   function addPlayer(pid, name, sim, via) {
+    if (!sim && cleanName(name) === TEACHER_NAME) { addTeacher(pid, via); return null; }
     let p = S.players[pid];
     if (!p && !sim) {
       // מי שנותק ונכנס שוב עם אותו שם (למשל אחרי מעבר לרשת הכיתה) מקבל בחזרה את הנקודות שלו
@@ -684,7 +795,8 @@ function startHost() {
       if (S.banned.has(pid)) { T && T.sendTo(pid, { t:'kicked' }, via); return; }
       addPlayer(pid, d.name, false, via);
     } else if (d.t === 'act') {
-      if (S.players[pid] && S.act && S.act.onAct) S.act.onAct(pid, d);
+      if (S.teachers[pid]) teacherAct(pid, d);
+      else if (S.players[pid] && S.act && S.act.onAct) S.act.onAct(pid, d);
     }
   }
   function refreshPlayers() { lanCount(); Core.side(); if (!S.act && $('plist')) renderPlayers(); if (S.act && S.act.onPlayers) S.act.onPlayers(); }
@@ -714,6 +826,7 @@ function startHost() {
   function lobby() {
     if (S.act && S.act.stop) S.act.stop();
     S.act = null;
+    Core.teacher(null);
     Core.view({ kind:'wait', title:'נכנסת!', text:'עוד רגע מתחילים. הסתכלו על המסך.' });
     const acts = ACTIVITIES.map((a, i) => '<div class="act' + (a.cls ? ' ' + a.cls : '') + '" data-act="open" data-i="' + i + '"><div class="ic">' + a.icon + '</div><div class="nm">' + esc(a.name) + '</div><div class="ds">' + esc(a.desc) + '</div></div>').join('') +
       '<div class="act soon"><div class="nm" style="font-size:40px">עוד פעילויות</div><div class="ds">בקרוב</div></div>';
@@ -903,6 +1016,7 @@ function startHost() {
       const byFile = new Map([...files].map(([id, f]) => [f.file, id]));
       const keep = [], bad = [];
       for (const f of list) {
+        if (f.name === GIB_BANK_FILE) continue;   // מאגר השאלות של פעילות גיבוש אינו שאלון טריוויה
         const id = byFile.get(f.name), known = id && mine.find(z => z.id === id);
         if (known && files.get(id).mtime === f.mtime) { keep.push(known); continue; }
         try {
@@ -2016,8 +2130,386 @@ function startHost() {
              open, stop, onAct, next, onNewPlayer, onPlayers, onRekey, hold, resume, sideBoard };
   })();
 
+  /* ============================================================
+     פעילות: גיבוש
+     כל תלמיד נכנס בשמו, המערכת מחלקת לזוגות באקראי (במספר אי־זוגי תלמיד אחד לא משתתף בסבב).
+     המורה מסמן במחשב זוג בעייתי: זוג אחד = חלוקה מחדש של כל הכיתה, שני זוגות = החלפת בני זוג ביניהם.
+     "מאשר": הזוגות יוצאים לשוחח (המסך מציג רק את הזוגות). "מתחילים": 10 שאלות סגורות מהמאגר, באקראי.
+     בכל שאלה כל תלמיד עונה פעמיים: על עצמו, ומה בן הזוג ענה. כשכולם ענו: "כולם ענו", 2 שניות ומעבר.
+     למורה יש כפתור "לשאלה הבאה". מי שלא ניחש: תשובה שגויה. בן זוג שלא ענה על עצמו: השאלה לא נספרת לשותף.
+     בסוף: על המסך רק מדד ההיכרות של הכיתה, ובטלפון כל תלמיד רואה רק את הציון האישי שלו.
+     הטלפון של המורה (שם "מורה" וקוד) מציג את מצב כל הזוגות. המחשב לא זוכר סבבים קודמים.
+     שלבים: pairs → talk → q → end
+     ============================================================ */
+  const GIB = (() => {
+    const TH = 'gb', NQ = 10, WAIT_ALL = 2000;
+    let B = null, BANK = null, BANK_SRC = '';
+    const waitV = (title, text) => ({ kind:'wait', title, text, th:TH });
+    const nameOf = pid => (S.players[pid] || {}).name || '';
+    const pkey = (a, b) => [a, b].sort().join('|');
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const members = () => B.pairs.flat();
+    const pairsTxt = () => B.pairs.length === 1 ? 'זוג אחד' : B.pairs.length + ' זוגות';
+    const partnerOf = pid => { const p = B.pairs.find(x => x.includes(pid)); return p ? (p[0] === pid ? p[1] : p[0]) : null; };
+    const clearT = () => { if (!B) return; B.timers.forEach(clearTimeout); B.timers = []; };
+    const later = (fn, ms) => { const h = setTimeout(fn, ms); B.timers.push(h); return h; };
+
+    /* ---------- רקע: ציורים של ילדים שמחים מחזיקים ידיים ---------- */
+    const BG = (() => {
+      const INK = '#3a2f2b', SKIN = ['#f6d3b3', '#e2ad84', '#c58a62', '#8e5b3c', '#f0c48c', '#d79a72'];
+      const SHIRT = ['#e76f51', '#2a9d8f', '#f4a261', '#8a5cc4', '#3d7fd6', '#e9c46a', '#d6407f', '#48b36a'];
+      const HAIR = ['#3b2a20', '#6b4226', '#1f1a17', '#b5651d', '#8c5a2b', '#2d2420'];
+      let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+      function kid(x, k, left, right) {
+        const sk = SKIN[k % SKIN.length], sh = SHIRT[(k * 3) % SHIRT.length], hr = HAIR[(k * 5) % HAIR.length];
+        const feet = 1066, hip = 1004, sho = 944, hy = 906, R = 31, style = k % 5, skirt = k % 3 === 1;
+        let s = '';
+        // רגליים
+        s += '<path d="M' + (x - 10) + ' ' + hip + ' L' + (x - 15) + ' ' + feet + ' M' + (x + 10) + ' ' + hip + ' L' + (x + 15) + ' ' + feet + '" stroke="' + INK + '" stroke-width="7" stroke-linecap="round" fill="none"/>';
+        // ידיים: לשכן (מחזיקים ידיים) או מנופפות למעלה בקצה השורה
+        const arm = (dir, toNeighbor) => {
+          const sx = x + dir * 22, sy = sho + 10;
+          const hx = toNeighbor ? x + dir * 62 : x + dir * 48, hyy = toNeighbor ? sho + 40 : sho - 46;
+          const cx = toNeighbor ? x + dir * 44 : x + dir * 46, cy = toNeighbor ? sho + 34 : sho - 4;
+          return '<path d="M' + sx + ' ' + sy + ' Q' + cx + ' ' + cy + ' ' + hx + ' ' + hyy + '" stroke="' + INK + '" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="' + hx + '" cy="' + hyy + '" r="7.5" fill="' + sk + '" stroke="' + INK + '" stroke-width="3"/>';
+        };
+        s += arm(-1, left) + arm(1, right);
+        // גוף: חולצה או שמלה
+        s += skirt
+          ? '<path d="M' + (x - 20) + ' ' + sho + ' Q' + x + ' ' + (sho - 8) + ' ' + (x + 20) + ' ' + sho + ' L' + (x + 36) + ' ' + (hip + 8) + ' Q' + x + ' ' + (hip + 18) + ' ' + (x - 36) + ' ' + (hip + 8) + ' Z" fill="' + sh + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>'
+          : '<path d="M' + (x - 22) + ' ' + sho + ' Q' + x + ' ' + (sho - 8) + ' ' + (x + 22) + ' ' + sho + ' L' + (x + 26) + ' ' + hip + ' Q' + x + ' ' + (hip + 6) + ' ' + (x - 26) + ' ' + hip + ' Z" fill="' + sh + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>';
+        // שיער מאחור (קוקו, קוקיות)
+        if (style === 1) s += '<circle cx="' + (x + R - 2) + '" cy="' + (hy - 8) + '" r="13" fill="' + hr + '" stroke="' + INK + '" stroke-width="3"/>';
+        if (style === 3) s += '<circle cx="' + (x - R + 1) + '" cy="' + (hy - 2) + '" r="11" fill="' + hr + '" stroke="' + INK + '" stroke-width="3"/><circle cx="' + (x + R - 1) + '" cy="' + (hy - 2) + '" r="11" fill="' + hr + '" stroke="' + INK + '" stroke-width="3"/>';
+        // ראש
+        s += '<circle cx="' + x + '" cy="' + hy + '" r="' + R + '" fill="' + sk + '" stroke="' + INK + '" stroke-width="4"/>';
+        // שיער מלמעלה
+        if (style === 4) s += [-20, -7, 7, 20].map(d => '<circle cx="' + (x + d) + '" cy="' + (hy - R + 4 + Math.abs(d) / 3) + '" r="11" fill="' + hr + '"/>').join('');
+        else if (style === 2) s += '<circle cx="' + x + '" cy="' + (hy - R - 6) + '" r="12" fill="' + hr + '" stroke="' + INK + '" stroke-width="3"/><path d="M' + (x - R + 2) + ' ' + (hy - 6) + ' Q' + x + ' ' + (hy - R - 18) + ' ' + (x + R - 2) + ' ' + (hy - 6) + ' Q' + x + ' ' + (hy - 20) + ' ' + (x - R + 2) + ' ' + (hy - 6) + ' Z" fill="' + hr + '"/>';
+        else s += '<path d="M' + (x - R + 1) + ' ' + (hy - 4) + ' Q' + (x - 4) + ' ' + (hy - R - 16) + ' ' + (x + R - 1) + ' ' + (hy - 6) + ' Q' + (x + 6) + ' ' + (hy - 22) + ' ' + (x - R + 1) + ' ' + (hy - 4) + ' Z" fill="' + hr + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+        // פנים: עיניים, לחיים, חיוך
+        s += '<circle cx="' + (x - 10) + '" cy="' + (hy + 1) + '" r="3.6" fill="' + INK + '"/><circle cx="' + (x + 10) + '" cy="' + (hy + 1) + '" r="3.6" fill="' + INK + '"/>';
+        s += '<circle cx="' + (x - 17) + '" cy="' + (hy + 11) + '" r="5" fill="#f28b82" opacity=".55"/><circle cx="' + (x + 17) + '" cy="' + (hy + 11) + '" r="5" fill="#f28b82" opacity=".55"/>';
+        s += '<path d="M' + (x - 11) + ' ' + (hy + 10) + ' Q' + x + ' ' + (hy + 22) + ' ' + (x + 11) + ' ' + (hy + 10) + '" stroke="' + INK + '" stroke-width="3.5" stroke-linecap="round" fill="none"/>';
+        return s;
+      }
+      function row(x0, n, k0) { let s = ''; for (let i = 0; i < n; i++) s += kid(x0 + i * 124, k0 + i, i > 0, i < n - 1); return s; }
+      // שמש, עננים וכוכבים קטנים בפינות
+      const star = (x, y, r, c) => { let d = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (x + rr * Math.cos(a)).toFixed(1) + ' ' + (y + rr * Math.sin(a)).toFixed(1); } return '<path d="' + d + 'Z" fill="' + c + '" opacity=".55"/>'; };
+      const cloud = (x, y, s) => '<g opacity=".7" fill="#ffffff"><circle cx="' + x + '" cy="' + y + '" r="' + 26 * s + '"/><circle cx="' + (x + 30 * s) + '" cy="' + (y - 12 * s) + '" r="' + 32 * s + '"/><circle cx="' + (x + 64 * s) + '" cy="' + y + '" r="' + 24 * s + '"/><rect x="' + x + '" y="' + y + '" width="' + 64 * s + '" height="' + 24 * s + '" rx="' + 12 * s + '"/></g>';
+      let deco = '';
+      [[150, 960, 14, '#e9c46a'], [700, 900, 11, '#e76f51'], [1230, 915, 12, '#8a5cc4'], [1790, 950, 13, '#3d7fd6'], [1000, 885, 9, '#e9c46a']].forEach(a => deco += star(...a));
+      const hill = '<path d="M0 1040 Q300 990 640 1030 T1280 1025 T1920 1035 L1920 1080 L0 1080 Z" fill="#bfe3d6"/><path d="M0 1062 Q480 1040 960 1060 T1920 1056 L1920 1080 L0 1080 Z" fill="#a6d8c6"/>';
+      const kids = row(110, 4, 0) + row(720, 4, 4) + row(1440, 4, 8);
+      const top = cloud(90, 70, 1.1) + cloud(1700, 60, .9) + '<circle cx="1860" cy="40" r="0" fill="none"/>';
+      return '<svg class="gbbg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + top + hill + deco + kids + '</svg>';
+    })();
+
+    /* ---------- מאגר השאלות ---------- */
+    function parseBank(buf) {
+      const wb = XLSX.read(buf, { type:'array' }), ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header:1, defval:'', raw:false });
+      const hi = rows.findIndex(r => r.some(c => /שאלה/.test(String(c)))); if (hi < 0) return [];
+      const H = rows[hi].map(c => String(c).trim()), qc = H.findIndex(c => /שאלה/.test(c));
+      const ac = H.map((c, i) => /תשובה/.test(c) ? i : -1).filter(i => i >= 0);
+      return rows.slice(hi + 1).map(r => ({ q:String(r[qc] || '').replace(/\s+/g, ' ').trim(), opts:ac.map(i => String(r[i] || '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 6) }))
+        .filter(x => x.q && x.opts.length >= 2);
+    }
+    async function loadBank() {
+      if (SERVED_LOCAL) {
+        try {
+          const r = await fetch('/api/quizzes/' + encodeURIComponent(GIB_BANK_FILE), { cache:'no-store' });
+          if (r.ok) {
+            await Core.lib(LIB_XLSX);
+            const qs = parseBank(await r.arrayBuffer());
+            if (qs.length) return { qs, src:'file' };
+            Core.toast('מאגר השאלות שבתיקייה ריק או לא תקין. משתמשים במאגר המובנה', 'bad');
+          }
+        } catch (_) {}
+      }
+      return { qs:GIB_BANK, src:'builtin' };
+    }
+
+    /* ---------- חלוקה לזוגות ---------- */
+    function randomPairs(ids, avoid) {
+      let best = null;
+      for (let t = 0; t < 80; t++) {
+        const a = shuffle(ids.slice()), pairs = [], sit = a.length % 2 ? a.pop() : null;
+        for (let i = 0; i < a.length; i += 2) pairs.push([a[i], a[i + 1]]);
+        const bad = pairs.filter(p => avoid && avoid.has(pkey(p[0], p[1]))).length;
+        if (!best || bad < best.bad) best = { pairs, sit, bad };
+        if (!bad) break;
+      }
+      return best;
+    }
+    function makePairs(avoid) {
+      const r = randomPairs(Core.online().map(p => p.pid), avoid);
+      B.pairs = r.pairs; B.sit = r.sit; B.sel = [];
+    }
+    /* בשלב החלוקה: מי שנכנס מצטרף למי שיושב בחוץ, ומי שהוסר משחרר את בן הזוג שלו */
+    function syncPairs() {
+      const alive = pid => !!S.players[pid], freed = [], n0 = B.pairs.length;
+      B.pairs = B.pairs.filter(p => { if (alive(p[0]) && alive(p[1])) return true; p.forEach(x => { if (alive(x)) freed.push(x); }); return false; });
+      if (B.sit && !alive(B.sit)) B.sit = null;
+      const inUse = new Set(members().concat(B.sit ? [B.sit] : []));
+      const add = pid => { if (B.sit) { B.pairs.push([B.sit, pid]); B.sit = null; } else B.sit = pid; inUse.add(pid); };
+      freed.forEach(add);
+      Core.online().forEach(p => { if (!inUse.has(p.pid)) add(p.pid); });
+      if (B.pairs.length !== n0) B.sel = [];
+    }
+    /* זוג אחד מסומן: חלוקה מחדש של כל הכיתה. שני זוגות: מחליפים בני זוג ביניהם */
+    function swap() {
+      if (B.sel.length === 1) {
+        const avoid = new Set([pkey(...B.pairs[B.sel[0]])]);
+        makePairs(avoid); Core.toast('הכיתה חולקה מחדש לזוגות');
+      } else if (B.sel.length === 2) {
+        const [i, j] = B.sel, [a, b] = B.pairs[i], [c, d] = B.pairs[j];
+        B.pairs[i] = [a, c]; B.pairs[j] = [b, d]; B.sel = [];
+        Core.toast('שני הזוגות החליפו בני זוג');
+      }
+      Core.SND.start();
+      drawPairs();
+    }
+
+    /* ---------- הטלפון של המורה ---------- */
+    function pushT() {
+      if (!B) return;
+      const st = pid => {
+        const p = S.players[pid];
+        if (B.phase === 'end') { const r = B.res[pid]; return r ? (r.total ? [r.ok + '/' + r.total, ''] : ['אין ציון', 'off']) : ['', '']; }
+        if (B.phase !== 'q') return [p && !p.online ? 'מנותק' : '', p && !p.online ? 'off' : ''];
+        const s = B.step[pid] || 0;
+        if (p && !p.online && s < 2) return ['מנותק', 'off'];
+        return s === 2 ? ['ענה', 'ok'] : s === 1 ? ['חצי', 'half'] : ['מחכה', 'wait'];
+      };
+      const rows = B.pairs.map(([a, b]) => { const x = st(a), y = st(b); return { a:nameOf(a), b:nameOf(b), as:x[0], ac:x[1], bs:y[0], bc:y[1] }; });
+      const title = { pairs:'חלוקה לזוגות', talk:'הזוגות משוחחים', q:'שאלה ' + (B.i + 1) + ' מתוך ' + B.qs.length, end:'הציונים' }[B.phase] || 'גיבוש';
+      const sub = B.phase === 'q' ? 'ענו ' + doneCount() + ' מתוך ' + activeIds().length : B.phase === 'end' ? 'ניחושים נכונים על בן הזוג' : pairsTxt();
+      Core.teacher({ kind:'tpairs', title, sub, rows, note:B.sit ? 'לא משתתף בסבב: ' + nameOf(B.sit) : '', th:TH });
+    }
+
+    /* ---------- פתיחה ---------- */
+    async function open() {
+      document.body.classList.add('gb');
+      B = { phase:'load', pairs:[], sit:null, sel:[], timers:[], qs:[], i:0, ans:{}, step:{}, res:{} };
+      Core.view(waitV('עוד רגע מתחילים', 'מחלקים לזוגות. הסתכלו על המסך.'));
+      Core.screen(BG + Core.header('גיבוש', 'טוען') + '<div class="gbwait">רגע...</div>');
+      if (!BANK) { const r = await loadBank(); BANK = r.qs; BANK_SRC = r.src; }
+      if (!B || B.phase !== 'load') return;
+      newRound();
+    }
+    function newRound() {
+      clearT();
+      B.phase = 'pairs'; B.ans = {}; B.step = {}; B.res = {}; B.i = 0; B.qs = [];
+      makePairs();
+      Core.view(waitV('מחלקים לזוגות', 'הסתכלו על המסך.'));
+      drawPairs();
+    }
+    function pairCards(sel) {
+      const n = B.pairs.length + (B.sit ? 1 : 0), sig = JSON.stringify([B.pairs, B.sit]), still = sig === B.lastSig;
+      B.lastSig = sig;
+      const cols = n <= 4 ? 2 : n <= 9 ? 3 : n <= 12 ? 4 : 5, rows = Math.max(1, Math.ceil(n / cols));
+      const H = 590, rh = (H - (rows - 1) * 18) / rows, fs = Math.max(26, Math.min(56, Math.floor(rh * .3)));
+      return '<div class="gbpairs' + (sel ? ' pick' : '') + (still ? ' still' : '') + '" id="gbPairs" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr));grid-template-rows:repeat(' + rows + ',minmax(0,1fr));height:' + Math.min(H, rows * 170 + (rows - 1) * 18) + 'px;font-size:' + fs + 'px">' +
+        B.pairs.map((p, i) => '<div class="gbpair' + (B.sel.includes(i) ? ' sel' : '') + '" data-i="' + i + '"><span>' + esc(nameOf(p[0])) + '</span><i>&amp;</i><span>' + esc(nameOf(p[1])) + '</span></div>').join('') +
+        (B.sit ? '<div class="gbpair sit"><small>לא משתתף בסבב</small><span>' + esc(nameOf(B.sit)) + '</span></div>' : '') + '</div>';
+    }
+    function drawPairs() {
+      if (!B || B.phase !== 'pairs') return;
+      syncPairs();
+      const n = B.sel.length, few = B.pairs.length === 0;
+      const swapLbl = n === 2 ? 'החלפה בין שני הזוגות' : n === 1 ? 'חלוקה מחדש של הכיתה' : 'החלפה';
+      Core.screen(BG + Core.header('גיבוש', 'חלוקה לזוגות') +
+        (few ? '<div class="gbwait">מחכים לתלמידים<small>צריך לפחות שני תלמידים כדי ליצור זוג</small></div>' : pairCards(true)) +
+        '<div class="gbctl"><button class="btn" data-act="ok"' + (few ? ' disabled' : '') + '>מאשר</button>' +
+        '<button class="btn sec small" data-act="swap"' + (n ? '' : ' disabled') + '>' + swapLbl + '</button>' +
+        '<button class="btn sec small" data-act="lobby">ללובי</button>' +
+        '<div class="gbhint">זוג שכבר היה יחד? לחצו עליו. זוג אחד: הכיתה מתחלקת מחדש. שני זוגות: הם מחליפים בני זוג ביניהם.</div></div>',
+        { ok: () => confirmPairs(), swap: () => swap(), lobby: () => Core.home() });
+      const g = $('gbPairs');
+      if (g) g.addEventListener('click', e => {
+        const c = e.target.closest('.gbpair[data-i]'); if (!c) return;
+        const i = +c.dataset.i, k = B.sel.indexOf(i);
+        if (k >= 0) B.sel.splice(k, 1); else { B.sel.push(i); if (B.sel.length > 2) B.sel.shift(); }
+        Core.tone(520, .05, 'triangle', .08); drawPairs();
+      });
+      pushT(); Core.side();
+    }
+
+    /* ---------- שיחה ---------- */
+    function confirmPairs() {
+      if (!B || B.phase !== 'pairs' || !B.pairs.length) return;
+      B.phase = 'talk'; B.sel = [];
+      Core.setDefault(waitV('הפעילות כבר התחילה', 'הזוגות כבר חולקו. תוכל להצטרף בסבב הבא. בינתיים הסתכלו על המסך.'));
+      B.pairs.forEach(([a, b]) => {
+        Core.viewFor(a, waitV('בן הזוג שלך: ' + nameOf(b), 'צאו לשוחח ולהכיר. כשהמורה יקרא לכם, חוזרים לכיתה.'));
+        Core.viewFor(b, waitV('בן הזוג שלך: ' + nameOf(a), 'צאו לשוחח ולהכיר. כשהמורה יקרא לכם, חוזרים לכיתה.'));
+      });
+      if (B.sit) Core.viewFor(B.sit, waitV('בסבב הזה אתה לא משתתף', 'מספר התלמידים אי־זוגי, אז מישהו אחד לא משתתף הפעם. תודה על הסבלנות!'));
+      Core.SND.start();
+      drawTalk();
+    }
+    function drawTalk() {
+      Core.screen(BG + Core.header('גיבוש', 'הזוגות משוחחים') + pairCards(false) +
+        '<div class="gbctl"><button class="btn" data-act="go">מתחילים</button></div>',
+        { go: () => startQs() });
+      pushT(); Core.side();
+    }
+
+    /* ---------- שאלות ---------- */
+    function startQs() {
+      if (!B || B.phase !== 'talk') return;
+      B.qs = shuffle(BANK.slice()).slice(0, NQ);
+      B.phase = 'q'; B.i = -1;
+      B.pairs.flat().forEach(pid => { B.ans[pid] = { s:{}, g:{} }; });
+      Core.SND.start();
+      nextQ();
+    }
+    const activeIds = () => members().filter(pid => S.players[pid] && S.players[pid].online);
+    const doneCount = () => activeIds().filter(pid => B.step[pid] === 2).length;
+    function selfView(pid) { const x = B.qs[B.i]; return { kind:'choice', id:B.qid + 's', q:x.q, opts:x.opts, num:B.i + 1, of:B.qs.length, lead:'על עצמך', sentT:'נשלח', sentX:'', th:TH }; }
+    function guessView(pid) { const x = B.qs[B.i]; return { kind:'choice', id:B.qid + 'g', q:x.q, opts:x.opts, num:B.i + 1, of:B.qs.length, lead:'ועכשיו נחשו: מה ' + nameOf(partnerOf(pid)) + ' ענה?', th:TH }; }
+    const doneView = () => waitV('התשובות נשלחו!', 'מחכים לשאר הכיתה...');
+    function nextQ() {
+      if (!B || B.phase !== 'q') return;
+      clearT();
+      B.i++;
+      if (B.i >= B.qs.length) { finish(); return; }
+      B.qid = 'g' + B.i + '-' + Date.now() % 100000; B.step = {}; B.allDone = false;
+      members().forEach(pid => Core.viewFor(pid, selfView(pid)));
+      drawQ();
+      simAnswer();
+    }
+    function onAnswer(pid, d) {
+      if (!B || B.phase !== 'q' || B.allDone) return;
+      const x = B.qs[B.i], v = +d.v, st = B.step[pid] || 0;
+      if (!B.ans[pid] || !(v >= 0 && v < x.opts.length) || Number.isNaN(v)) return;
+      if (d.id === B.qid + 's' && st === 0) {
+        B.ans[pid].s[B.i] = v; B.step[pid] = 1;
+        Core.viewFor(pid, guessView(pid));
+      } else if (d.id === B.qid + 'g' && st === 1) {
+        B.ans[pid].g[B.i] = v; B.step[pid] = 2;
+        Core.viewFor(pid, doneView());
+        Core.SND.blip();
+      } else return;
+      updCount();
+    }
+    function updCount() {
+      if (!B || B.phase !== 'q') return;
+      const n = doneCount(), all = activeIds().length;
+      if ($('gbDone')) $('gbDone').textContent = n;
+      if ($('gbAll')) $('gbAll').textContent = all;
+      pushT();
+      if (all && n === all && !B.allDone && !B.held) {
+        B.allDone = true;
+        const f = $('gbAllDone'); if (f) f.classList.add('on');
+        Core.SND.reveal();
+        later(nextQ, WAIT_ALL);
+      }
+    }
+    function drawQ() {
+      const x = B.qs[B.i], n = x.opts.length, cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols);
+      const qf = x.q.length > 46 ? 50 : x.q.length > 30 ? 58 : 66;
+      Core.screen(BG + Core.header('גיבוש', 'שאלה ' + (B.i + 1) + ' מתוך ' + B.qs.length) +
+        '<div class="gbq" style="font-size:' + qf + 'px">' + esc(x.q) + '<div class="n">ענו<b id="gbDone">' + doneCount() + '</b>מתוך <span id="gbAll">' + activeIds().length + '</span></div></div>' +
+        '<div class="gbopts" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr));grid-template-rows:repeat(' + rows + ',minmax(0,1fr))">' +
+        x.opts.map((o, i) => '<div class="ans c' + i + '" style="font-size:' + (o.length > 18 ? 34 : 42) + 'px"><span class="sym">' + SYM[i] + '</span><span class="tx">' + esc(o) + '</span></div>').join('') + '</div>' +
+        '<div class="gbsub">כל אחד עונה בטלפון פעמיים: על עצמו, ומה בן הזוג ענה</div>' +
+        '<div class="gbctl"><button class="btn sec small" data-act="skip">לשאלה הבאה</button></div>' +
+        '<div class="gballdone" id="gbAllDone"><span>כולם ענו!</span></div>',
+        { skip: el => Core.arm(el, () => nextQ(), 'לחצו שוב') });
+      if (B.allDone) $('gbAllDone').classList.add('on');
+      pushT(); Core.side();
+    }
+
+    /* ---------- ציונים ---------- */
+    function finish() {
+      clearT();
+      B.phase = 'end';
+      const asked = B.qs.length;
+      let ok = 0, total = 0;
+      B.res = {};
+      members().forEach(pid => {
+        const q = partnerOf(pid), me = B.ans[pid] || { g:{} }, him = B.ans[q] || { s:{} };
+        let o = 0, t = 0;
+        for (let i = 0; i < asked; i++) {
+          if (him.s[i] == null) continue;       // בן הזוג לא ענה על עצמו: השאלה לא נספרת
+          t++; if (me.g[i] === him.s[i]) o++;   // לא ניחש = תשובה שגויה
+        }
+        B.res[pid] = { ok:o, total:t }; ok += o; total += t;
+        Core.viewFor(pid, { kind:'score', ok:o, total:t, name:nameOf(q), th:TH });
+      });
+      B.classPct = total ? Math.round(100 * ok / total) : 0;
+      B.hasScore = total > 0;
+      Core.setDefault(waitV('הסבב הסתיים', 'הסתכלו על המסך.'));
+      Core.SND.win();
+      drawEnd(true);
+      if (B.hasScore) Core.confetti();
+    }
+    function drawEnd(anim) {
+      Core.screen(BG + Core.header('גיבוש', 'סוף הסבב') +
+        '<div class="gbend"><div class="lb">מדד ההיכרות של הכיתה</div>' +
+        (B.hasScore ? '<div class="pct"><b id="gbPct">' + (anim ? 0 : B.classPct) + '</b>%</div><div class="sm">' + pairsTxt() + ' · ' + B.qs.length + ' שאלות · כל אחד רואה בטלפון את הציון שלו</div>'
+          : '<div class="sm" style="margin-top:40px">לא היו מספיק תשובות כדי לחשב ציון</div>') + '</div>' +
+        '<div class="gbctl"><button class="btn" data-act="again">סבב חדש</button><button class="btn sec small" data-act="lobby">ללובי</button></div>',
+        { again: () => newRound(), lobby: () => Core.home() });
+      if (anim && B.hasScore) {
+        const el = $('gbPct'), target = B.classPct, t0 = performance.now();
+        (function step(t) { if (!el.isConnected) return; const k = Math.min(1, (t - t0) / 1600), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(target * e); if (k < 1) requestAnimationFrame(step); })(t0);
+      }
+      pushT(); Core.side();
+    }
+
+    /* ---------- תלמידים מדומים (מקש T) ---------- */
+    function simAnswer() {
+      members().forEach(pid => {
+        const p = S.players[pid]; if (!p || !p.sim) return;
+        const x = B.qs[B.i], qid = B.qid;
+        later(() => {
+          if (!B || B.qid !== qid) return;
+          onAnswer(pid, { id:qid + 's', v:Math.floor(Math.random() * x.opts.length) });
+          later(() => {
+            if (!B || B.qid !== qid) return;
+            const ps = (B.ans[partnerOf(pid)] || { s:{} }).s[B.i];
+            onAnswer(pid, { id:qid + 'g', v:ps != null && Math.random() < .65 ? ps : Math.floor(Math.random() * x.opts.length) });
+          }, 1200 + Math.random() * 3000);
+        }, 900 + Math.random() * 4000);
+      });
+    }
+
+    /* ---------- חיבור לליבה ---------- */
+    function stop() { clearT(); B = null; document.body.classList.remove('gb'); }
+    function onAct(pid, d) { if (B && B.phase === 'q') onAnswer(pid, d); }
+    function onPlayers() {
+      if (!B) return;
+      if (B.phase === 'pairs') drawPairs();
+      else if (B.phase === 'q') updCount();
+      else pushT();
+    }
+    function onRekey(op, pid) {
+      if (!B) return;
+      B.pairs.forEach(p => { for (let k = 0; k < 2; k++) if (p[k] === op) p[k] = pid; });
+      if (B.sit === op) B.sit = pid;
+      [B.ans, B.step, B.res].forEach(o => { if (o && o[op] != null) { o[pid] = o[op]; delete o[op]; } });
+    }
+    function hold() { if (B) B.held = true; }
+    function resume() { if (B && B.held) { B.held = false; if (B.phase === 'q') { B.allDone = false; updCount(); } } }
+    function next() {
+      if (!B) return;
+      if (B.phase === 'pairs') confirmPairs();
+      else if (B.phase === 'talk') startQs();
+    }
+    function sideBoard() {
+      if (!B || !B.pairs.length) return '<h2>גיבוש</h2><div class="bsside"><small>מחלקים לזוגות...</small></div>';
+      if (B.phase === 'end' && B.hasScore) return '<h2>מדד ההיכרות של הכיתה</h2><div class="bsside" style="font-size:200px">' + B.classPct + '%</div>';
+      return '<h2>הזוגות</h2><div class="gbside">' + B.pairs.map(p => '<div>' + esc(nameOf(p[0])) + ' &amp; ' + esc(nameOf(p[1])) + '</div>').join('') + '</div>';
+    }
+    return { id:'gibush', icon:'∞', name:'גיבוש', desc:'היכרות בזוגות ושאלות על בן הזוג', cls:'gbact',
+             open, stop, onAct, next, onPlayers, onRekey, hold, resume, sideBoard };
+  })();
+
   /* רשימת הפעילויות. פעילות חדשה נכנסת כאן. */
-  const ACTIVITIES = [TRIVIA, BRAIN, LLM];
+  const ACTIVITIES = [TRIVIA, BRAIN, LLM, GIB];
 
   window.__S = S; window.__Core = Core;
   fit();
@@ -2034,7 +2526,7 @@ function startPhone() {
   const newPid = () => 'u' + Math.random().toString(36).slice(2, 11);
   let pid = store.get('sn-pid'); if (!pid) { pid = newPid(); store.set('sn-pid', pid); }
   if (params.has('auto')) pid = 'a' + Math.random().toString(36).slice(2, 9);
-  let P = null, joined = false, kicked = false, curKey = '', wake = null, lostT = 0;
+  let P = null, joined = false, kicked = false, curKey = '', wake = null, lostT = 0, tmode = false;
   const gender = 'm';   // כל המשפטים בלשון זכר (החלטת המורה)
   $('code').value = params.get('c') || ''; $('name').value = store.get('sn-name') || '';
   if (params.get('c')) { $('code').style.display = 'none'; }
@@ -2114,8 +2606,9 @@ function startPhone() {
   function onMsg(m) {
     if (!m || typeof m !== 'object' || kicked) return;
     if (m.t === 'hi') { $('me').textContent = m.name; }
+    else if (m.t === 'tmode') { tmode = true; }
     else if (m.t === 'kicked') { kicked = true; joined = false; P && P.close && P.close(); render({ kind:'kicked' }); }
-    else if (m.t === 'view' && m.v) { const key = JSON.stringify(m.v); if (key === curKey) return; curKey = key; render(m.v); if (!m.v.quiet) notify(); }
+    else if (m.t === 'view' && m.v) { if (tmode && !m.tv) return; const key = JSON.stringify(m.v); if (key === curKey) return; curKey = key; render(m.v); if (!m.v.quiet) notify(); }
   }
   function notify() { document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash'); try { navigator.vibrate && navigator.vibrate(80); } catch (_) {} }
   const act = (v, extra) => P && P.send(Object.assign({ t:'act', id:v.id }, extra));
@@ -2127,9 +2620,9 @@ function startPhone() {
     wait: v => '<h1>' + esc(v.title || '') + '</h1><p>' + esc(v.text || '') + '</p>',
     choice: (v, a) => {
       const long = v.opts.some(o => o.length > 16) || v.opts.length > 4 && v.opts.some(o => o.length > 8);
-      a.innerHTML = (v.num ? '<div class="stat">שאלה ' + v.num + ' מתוך ' + v.of + '</div>' : '') + '<div class="tbar" id="tbar"></div><div class="pq">' + esc(v.q) + '</div>' +
+      a.innerHTML = (v.num ? '<div class="stat">שאלה ' + v.num + ' מתוך ' + v.of + '</div>' : '') + (v.dur ? '<div class="tbar" id="tbar"></div>' : '') + (v.lead ? '<div class="lead">' + esc(v.lead) + '</div>' : '') + '<div class="pq">' + esc(v.q) + '</div>' +
         '<div class="opts' + (long ? ' one' : '') + '">' + v.opts.map((o, i) => '<button class="c' + i + '" data-i="' + i + '"><span class="sym">' + SYM[i] + '</span><span>' + esc(o) + '</span></button>').join('') + '</div>';
-      a.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { act(v, { v:+b.dataset.i }); a.innerHTML = VIEWS.wait({ title:'התשובה נשלחה!', text:'מחכים לשאר הכיתה...' }); });
+      a.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { act(v, { v:+b.dataset.i }); a.innerHTML = VIEWS.wait({ title:v.sentT || 'התשובה נשלחה!', text:v.sentX != null ? v.sentX : 'מחכים לשאר הכיתה...' }); });
       if (v.dur) { const bar = $('tbar'); bar.style.transition = 'none'; bar.style.width = '100%'; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'width ' + v.dur + 's linear'; bar.style.width = '0%'; })); }
       return null;
     },
@@ -2236,6 +2729,25 @@ function startPhone() {
       if (v.dur) { const bar = $('tbar'); bar.style.transition = 'none'; bar.style.width = '100%'; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'width ' + v.dur + 's linear'; bar.style.width = '0%'; })); }
       return null;
     },
+    /* גיבוש: הציון האישי בסוף (בלי מקום ובלי השוואה לאחרים) */
+    score: v => {
+      if (!v.total) return '<div class="emo">✦</div><h1>תודה שהשתתפת!</h1><p>' + esc(v.name) + ' לא ענה על השאלות, אז הפעם אין ציון.</p><p>הסתכלו על המסך</p>';
+      const r = v.ok / v.total, line = r >= .8 ? 'אתם כבר ממש מכירים!' : r >= .5 ? 'התחלה מצוינת של היכרות!' : 'יש עוד הרבה לגלות, וזה החלק הכיפי!';
+      return '<div class="emo">✦</div><h1>' + esc(line) + '</h1><div class="sum"><div>ניחשת נכון על <b>' + esc(v.name) + '</b></div><div><b>' + v.ok + '</b> מתוך ' + v.total + ' שאלות</div></div><p>הסתכלו על המסך</p>';
+    },
+    /* כניסה כמורה: קוד אישור */
+    tcode: (v, a) => {
+      a.innerHTML = '<h1>כניסה כמורה</h1><p>הקלידו את קוד המורה</p>' + (v.lock ? '' : '<input id="tcIn" inputmode="numeric" type="password" maxlength="8" autocomplete="off"><button id="tcGo">אישור</button>') + '<div class="err">' + esc(v.err || '') + '</div>';
+      if (v.lock) return null;
+      const go = () => { const c = $('tcIn').value.trim(); if (!c) return; P && P.send({ t:'act', id:'tcode', code:c }); $('tcGo').disabled = true; };
+      $('tcIn').onkeydown = e => { if (e.key === 'Enter') go(); };
+      $('tcGo').onclick = go;
+      return null;
+    },
+    /* הטלפון של המורה: מצב כל הזוגות */
+    tpairs: v => '<h1>' + esc(v.title || '') + '</h1>' + (v.sub ? '<div class="stat">' + esc(v.sub) + '</div>' : '') +
+      '<div class="tps">' + (v.rows || []).map(r => '<div class="tp"><div><span>' + esc(r.a) + '</span><b' + (r.ac ? ' class="' + r.ac + '"' : '') + '>' + esc(r.as || '') + '</b></div><div><span>' + esc(r.b) + '</span><b' + (r.bc ? ' class="' + r.bc + '"' : '') + '>' + esc(r.bs || '') + '</b></div></div>').join('') + '</div>' +
+      (v.note ? '<p class="tnote">' + esc(v.note) + '</p>' : ''),
     kicked: (v, a) => {
       a.innerHTML = '<h1>יצאת מהפעילות</h1><p>המורה הסיר את השם. אפשר להיכנס שוב עם השם האמיתי.</p><button id="rejoin">כניסה מחדש</button>';
       $('rejoin').onclick = () => { pid = newPid(); store.set('sn-pid', pid); kicked = false; curKey = ''; $('app').classList.add('hidden'); $('join').classList.remove('hidden'); $('go').disabled = false; $('err').textContent = ''; $('name').value = ''; $('me').textContent = ''; $('led').classList.remove('on'); };
@@ -2246,7 +2758,8 @@ function startPhone() {
     const a = $('app'), f = VIEWS[v.kind] || VIEWS.wait;
     document.body.classList.toggle('bs', v.th === 'bs');
     document.body.classList.toggle('lm', v.th === 'lm');
-    a.classList.toggle('top', v.kind === 'ideas' || v.kind === 'points' || v.kind === 'word');
+    document.body.classList.toggle('gb', v.th === 'gb');
+    a.classList.toggle('top', v.kind === 'ideas' || v.kind === 'points' || v.kind === 'word' || v.kind === 'tpairs');
     if (v.kind !== 'ideas') delete a.dataset.vid;
     const html = f(v, a); if (html != null) a.innerHTML = html;
   }
