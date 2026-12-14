@@ -524,6 +524,8 @@ function startHost() {
   const S = { code:'', joinUrl:'', players:{}, banned:new Set(), view:{ kind:'wait', title:'נכנסת!', text:'עוד רגע מתחילים. הסתכלו על המסך.' }, pview:{},
               act:null, handlers:{}, room:false, solo:0, teachers:{}, tview:null };
   let T = null;
+  /* מה שנשלח לטלפון: בלי התשובה הנכונה (hint משמש רק את התלמידים המדומים שבמחשב) */
+  const forPhone = v => { if (!v || v.hint == null) return v; const c = Object.assign({}, v); delete c.hint; return c; };
 
   /* ---------- צלילים ---------- */
   let AC = null;
@@ -562,9 +564,9 @@ function startHost() {
     list: () => Object.values(S.players),
     online: () => Object.values(S.players).filter(p => p.online),
     /* תצוגה משותפת לכל הטלפונים */
-    view(v) { S.view = v; S.pview = {}; T && T.all({ t:'view', v }); simsReact(v); },
+    view(v) { S.view = v; S.pview = {}; T && T.all({ t:'view', v:forPhone(v) }); simsReact(v); },
     /* תצוגה אישית לטלפון אחד */
-    viewFor(pid, v) { S.pview[pid] = v; const p = S.players[pid]; if (p && !p.sim && T) T.sendTo(pid, { t:'view', v }); },
+    viewFor(pid, v) { S.pview[pid] = v; const p = S.players[pid]; if (p && !p.sim && T) T.sendTo(pid, { t:'view', v:forPhone(v) }); },
     ranked() {
       const a = Core.list().slice().sort((x, y) => y.score - x.score || x.joinedAt - y.joinedAt);
       let r = 0, prev = null; a.forEach((p, i) => { if (p.score !== prev) { r = i + 1; prev = p.score; } p.rank = r; }); return a;
@@ -607,7 +609,7 @@ function startHost() {
      רגיל: דרך שירות ההודעות שבאינטרנט (Ably).
      כשהדף מגיע מתוכנת סנאפ שבמחשב: גם דרך המחשב עצמו (רשת הכיתה). אין אינטרנט, או שהוא נפל באמצע?
      עוברים לרשת הכיתה, התלמידים נכנסים שוב עם אותו שם ומקבלים בחזרה את הנקודות. */
-  const NET = { info:null, lan:false, dropT:0, off:0 };
+  const NET = { info:null, lan:false, dropT:0, off:0, taken:0 };
   function makeHost(code, h) {
     const base = 'game:' + CH + code;
     if (LOCAL) {
@@ -669,9 +671,9 @@ function startHost() {
     S.code = String(1000 + Math.floor(Math.random() * 9000));
     S.joinUrl = LOCAL ? location.href.split('?')[0] + '?local&phone&c=' + S.code : NET.lan ? lanAddr().url : PUBLIC_URL + '?c=' + S.code;
     T = makeHost(S.code, {
-      onReady: () => { clearTimeout(NET.dropT); NET.dropT = 0; },
+      onReady: () => { clearTimeout(NET.dropT); NET.dropT = 0; NET.taken = 0; },
       onError: e => {
-        if (e === 'taken') { T && T.close(); connect(); if (!S.act) lobby(); return; }
+        if (e === 'taken') { T && T.close(); if (++NET.taken > 15) { NET.taken = 0; toast('לא מצאתי קוד פנוי לפעילות. רעננו את הדף או עברו לרשת סנאפ.', 'bad'); return; } connect(); if (!S.act) lobby(); return; }
         if (SERVED_LOCAL) { netLost(); return; }
         toast('אין חיבור לטלפונים. בדקו את האינטרנט ורעננו.', 'bad');
       },
@@ -771,8 +773,9 @@ function startHost() {
     if (!sim && cleanName(name) === TEACHER_NAME) { addTeacher(pid, via); return null; }
     let p = S.players[pid];
     if (!p && !sim) {
-      // מי שנותק ונכנס שוב עם אותו שם (למשל אחרי מעבר לרשת הכיתה) מקבל בחזרה את הנקודות שלו
-      const nm = cleanName(name), old = Core.list().find(q => !q.online && !q.sim && q.name === nm);
+      // מי שנותק ועבר לרשת אחרת (למשל אחרי מעבר לרשת הכיתה) ונכנס עם אותו שם מקבל בחזרה את הנקודות שלו.
+      // באותה רשת לא: שם, כדי שאי אפשר יהיה לקחת נקודות של חבר שהתנתק. טלפון שחוזר לאותו דף מזוהה לפי המזהה שלו.
+      const nm = cleanName(name), old = Core.list().find(q => !q.online && !q.sim && q.name === nm && (q.via || 'ably') !== (via || 'ably'));
       if (old) {
         const op = old.pid; delete S.players[op]; old.pid = pid; S.players[pid] = p = old;
         if (S.pview[op]) { S.pview[pid] = S.pview[op]; delete S.pview[op]; }
@@ -787,7 +790,7 @@ function startHost() {
       if (S.act && S.act.onNewPlayer) S.act.onNewPlayer(p);
     }
     p.online = true; if (via) p.via = via;
-    if (!sim && T) { T.sendTo(pid, { t:'hi', name:p.name }); T.sendTo(pid, { t:'view', v:S.pview[pid] || S.view }); }
+    if (!sim && T) { T.sendTo(pid, { t:'hi', name:p.name }); T.sendTo(pid, { t:'view', v:forPhone(S.pview[pid] || S.view) }); }
     refreshPlayers();
     return p;
   }
@@ -2527,7 +2530,10 @@ function startPhone() {
   document.body.className = 'phone'; $('hostView').remove(); $('phoneView').classList.remove('hidden');
   const store = { get(k){ try { return sessionStorage.getItem(k); } catch (_) { return null; } }, set(k, v){ try { sessionStorage.setItem(k, v); } catch (_) {} } };
   const newPid = () => 'u' + Math.random().toString(36).slice(2, 11);
-  let pid = store.get('sn-pid'); if (!pid) { pid = newPid(); store.set('sn-pid', pid); }
+  /* המזהה נשמר גם אחרי סגירת הלשונית, כדי שתלמיד שחוזר מאותו טלפון יקבל בחזרה את הנקודות שלו.
+     בבדיקה מקומית (כמה לשוניות באותו דפדפן) כל לשונית מקבלת מזהה משלה. */
+  const keep = LOCAL ? store : { get(k){ try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch (_) {} } };
+  let pid = keep.get('sn-pid') || store.get('sn-pid'); if (!pid) pid = newPid(); keep.set('sn-pid', pid); store.set('sn-pid', pid);
   if (params.has('auto')) pid = 'a' + Math.random().toString(36).slice(2, 9);
   let P = null, joined = false, kicked = false, curKey = '', wake = null, lostT = 0, tmode = false;
   const gender = 'm';   // כל המשפטים בלשון זכר (החלטת המורה)
