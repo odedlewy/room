@@ -100,6 +100,11 @@ body.room .floor{position:absolute;left:0;right:0;top:950px;bottom:0;background:
 .qimg img{max-width:100%;max-height:100%;object-fit:contain}
 .grid{position:absolute;left:60px;right:60px;top:420px;height:390px;display:grid;gap:26px}
 .grid.withimg{left:850px;top:410px;height:400px}
+.grid.open{animation:gopen .45s ease-out}
+@keyframes gopen{0%{opacity:0;transform:translateY(30px)}100%{opacity:1;transform:none}}
+.rdbox{position:absolute;left:60px;right:60px;top:420px;height:390px;background:var(--card);border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;font-size:46px;font-weight:700;color:var(--mut)}
+.rdbox.withimg{left:850px;top:410px;height:400px;font-size:40px}
+.rdbar{width:60%;height:20px;border-radius:10px;background:var(--soft);overflow:hidden}.rdbar i{display:block;height:100%;width:0;background:var(--h);border-radius:10px}
 .ans{border-radius:26px;display:flex;align-items:center;gap:26px;padding:0 34px;font-weight:700;color:#fff;position:relative;transition:opacity .4s,transform .4s;min-width:0}
 .ans .sym{font-size:56px;width:62px;text-align:center;flex:none}.ans .tx{flex:1;line-height:1.15;overflow:hidden}
 .ans.no{opacity:.25}.ans.yes{box-shadow:0 0 0 9px var(--ink);transform:scale(1.02)}
@@ -124,7 +129,7 @@ body.room .floor{position:absolute;left:0;right:0;top:950px;bottom:0;background:
 .edlist .it i{font-style:normal;flex:none}
 .edmain{position:absolute;right:490px;left:50px;top:24px;bottom:150px}
 .edtop{display:flex;gap:20px;align-items:center;font-size:30px}
-.edtop input.t{flex:1}.edtop input.n{width:120px;text-align:center}
+.edtop{white-space:nowrap}.edtop input.t{flex:1;min-width:0}.edtop input.n{width:120px;text-align:center}
 .edq{width:100%;height:120px;resize:none;margin-top:18px;line-height:1.3;font-weight:700!important}
 .edrow{display:flex;gap:30px;margin-top:18px}
 .edimg{width:380px;height:380px;border-radius:22px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;flex:none;position:relative;text-align:center;color:var(--mut);font-size:28px}
@@ -140,6 +145,7 @@ body.room .floor{position:absolute;left:0;right:0;top:950px;bottom:0;background:
 .ea .x{width:64px;height:64px;border-radius:16px;border:none;background:var(--soft);font-size:30px;cursor:pointer;flex:none;color:var(--ink)}
 .edmeta{display:flex;gap:20px;align-items:center;font-size:28px;margin-top:6px;flex-wrap:wrap}
 .edmeta input{width:120px;text-align:center;padding:8px}
+.sugg{color:var(--mut);font-size:24px}
 .lbtn{font:600 28px Rubik,Arial,sans-serif;border:none;border-radius:16px;background:var(--soft);color:var(--ink);padding:12px 24px;cursor:pointer}
 .lbtn.arm{background:var(--bad);color:#fff}
 .edwarn{font-size:27px;color:var(--bad);font-weight:600;min-height:34px;margin-top:8px}
@@ -184,6 +190,8 @@ body.phone button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--hd)}
 .opts .sym{font-size:34px;line-height:1}
 .opts button.c0{background:var(--c0)}.opts button.c1{background:var(--c1)}.opts button.c2{background:var(--c2)}.opts button.c3{background:var(--c3)}.opts button.c4{background:var(--c4)}.opts button.c5{background:var(--c5)}
 .tbar{height:8px;background:var(--h);border-radius:4px;width:100%}
+.rbar{height:8px;background:var(--soft);border-radius:4px;width:100%;overflow:hidden}.rbar i{display:block;height:100%;width:0;background:var(--h);border-radius:4px}
+.rnote{font-weight:600;opacity:.75}
 .res{border-radius:24px;padding:26px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;color:#fff}
 .res.ok{background:var(--ok)}.res.bad{background:var(--c1)}.res.none{background:var(--mut)}
 .res .mark{font-size:66px;line-height:1;font-weight:900}.res .pts{font-size:38px;font-weight:900}
@@ -439,6 +447,10 @@ const SERVED_LOCAL = !!window.SNAAAP_LOCAL;
 const LIB_XLSX = SERVED_LOCAL ? '/lib/xlsx.full.min.js' : 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
 const LIB_ZIP = SERVED_LOCAL ? '/lib/jszip.min.js' : 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
 const DEFAULT_TIME = 30;
+/* התאמת הזמן לאורך הטקסט: שלב קריאה לפי מילות השאלה, וזמן מומלץ לתשובות לפי מילות התשובות */
+const wordsIn = t => String(t || '').trim().split(/\s+/).filter(Boolean).length;
+const readTime = q => Math.min(15, Math.max(4, Math.round(wordsIn(q.q) / 3)));
+const suggestTime = q => Math.min(300, Math.max(5, Math.ceil((10 + q.opts.reduce((a, o) => a + wordsIn(o), 0) * 0.5) / 5) * 5));
 const params = new URLSearchParams(location.search);
 const LOCAL = params.has('local');
 const ON_PAGES = /github\.io$/.test(location.hostname);
@@ -1225,7 +1237,7 @@ function startHost() {
     function pick() {
       const list = all();
       Core.screen(Core.header('טריוויה', 'בחרו שאלון') +
-        '<div class="qlist">' + list.map((z, i) => '<div class="qcard"><h3>' + esc(z.title) + '</h3><div class="meta">' + z.qs.length + ' שאלות · ' + z.time + ' שניות לשאלה' + (z.qs.some(q => q.img) ? ' · עם תמונות' : '') + '</div>' +
+        '<div class="qlist">' + list.map((z, i) => '<div class="qcard"><h3>' + esc(z.title) + '</h3><div class="meta">' + z.qs.length + ' שאלות · ' + timeLabel(z) + (z.qs.some(q => q.img) ? ' · עם תמונות' : '') + '</div>' +
           '<div class="bb"><button class="btn small" data-act="play" data-i="' + i + '">התחלה</button><button class="btn sec small" data-act="edit" data-i="' + i + '">עריכה</button></div></div>').join('') + '</div>' +
         '<div class="ctl r"><button class="btn sec" data-act="back">ללובי</button></div>' +
         (FOLDER && NET.info && NET.info.folder ? '<div class="fold">השאלונים נשמרים בתיקייה <bdi>' + esc(NET.info.folder) + '</bdi></div>' : '') +
@@ -1270,21 +1282,21 @@ function startHost() {
         sel = Math.max(0, Math.min(sel, z.qs.length - 1));
         const q = z.qs[sel];
         while (q.opts.length < 2) q.opts.push('');
-        const locked = G && G.quiz === z && sel <= G.i && G.phase !== 'q';
+        const locked = G && G.quiz === z && sel <= G.i && G.phase !== 'q' && G.phase !== 'read';
         box.innerHTML =
           '<div class="edlist">' + z.qs.map((x, i) => '<div class="it' + (i === sel ? ' on' : '') + (problems(x) ? ' bad' : '') + '" data-q="' + i + '"><b>' + (i + 1) + '</b><span>' + esc(x.q || 'שאלה חדשה') + '</span>' + (x.img ? '<i>🖼</i>' : '') + '</div>').join('') +
           '<button class="lbtn" id="eAdd" style="flex:none">+ שאלה חדשה</button></div>' +
           '<div class="edmain">' +
-            '<div class="edtop">שם השאלון <input class="t" id="eT" maxlength="40" value="' + esc(z.title) + '"> זמן לשאלה <input class="n" id="eTm" type="number" min="5" max="300" value="' + z.time + '"> שניות</div>' +
+            '<div class="edtop">שם השאלון <input class="t" id="eT" maxlength="40" value="' + esc(z.title) + '"> זמן לשאלה <input class="n" id="eTm" type="number" min="5" max="300" value="' + z.time + '"> שניות <button class="lbtn" id="eFit">התאמת כל הזמנים</button></div>' +
             '<textarea class="edq" id="eQ" maxlength="160" placeholder="כתבו כאן את השאלה">' + esc(q.q) + '</textarea>' +
             '<div class="edrow"><div class="edimg">' + (q.img ? '<img src="' + q.img + '" alt=""><div style="display:flex;gap:10px"><button class="lbtn" id="eImg">החלפה</button><button class="lbtn" id="eImgX">הסרה</button></div>' : 'אין תמונה<button class="lbtn" id="eImg">הוספת תמונה</button><span class="dh">או גררו לכאן תמונה</span>') + '</div>' +
               '<div class="edans">' + q.opts.map((o, i) => '<div class="ea"><span class="sw c' + i + '">' + SYM[i] + '</span><input data-o="' + i + '" maxlength="60" value="' + esc(o) + '" placeholder="תשובה ' + (i + 1) + '"><button class="ok' + (i === q.ok ? ' on' : '') + '" data-ok="' + i + '">' + (i === q.ok ? '✓ נכונה' : 'נכונה?') + '</button>' + (q.opts.length > 2 ? '<button class="x" data-x="' + i + '">✕</button>' : '<span style="width:64px"></span>') + '</div>').join('') +
                 '<div class="edmeta">' + (q.opts.length < 6 ? '<button class="lbtn" id="eAddA">+ תשובה</button>' : '') +
-                ' זמן לשאלה הזו <input id="eQt" type="number" min="5" max="300" placeholder="' + z.time + '" value="' + (q.time || '') + '"> שניות' +
+                ' זמן לשאלה הזו <input id="eQt" type="number" min="5" max="300" placeholder="' + z.time + '" value="' + (q.time || '') + '"> שניות <span class="sugg" id="eSg">(מומלץ ' + suggestTime(q) + ')</span>' +
                 ' <button class="lbtn" id="eUp">הזזה למעלה</button><button class="lbtn" id="eDn">למטה</button>' + (z.qs.length > 1 ? '<button class="lbtn" id="eDelQ">מחיקת השאלה</button>' : '') + '</div>' +
                 '<div class="edwarn" id="eW">' + (locked ? 'שימו לב: השאלה הזו כבר נשאלה במשחק הנוכחי.' : esc(problems(q))) + '</div>' +
               '</div></div></div>';
-        const W = () => { $('eW').textContent = problems(q); const it = box.querySelector('.it.on'); if (it) { it.classList.toggle('bad', !!problems(q)); it.querySelector('span').textContent = q.q || 'שאלה חדשה'; } persist(); };
+        const W = () => { $('eSg').textContent = '(מומלץ ' + suggestTime(q) + ')'; $('eW').textContent = problems(q); const it = box.querySelector('.it.on'); if (it) { it.classList.toggle('bad', !!problems(q)); it.querySelector('span').textContent = q.q || 'שאלה חדשה'; } persist(); };
         box.querySelectorAll('[data-q]').forEach(el => el.onclick = () => { sel = +el.dataset.q; draw(); });
         $('eAdd').onclick = () => { z.qs.splice(sel + 1, 0, { q:'', opts:['', '', '', ''], ok:0, time:null }); sel++; persist(); draw(); setTimeout(() => $('eQ').focus(), 30); };
         $('eT').oninput = e => { z.title = e.target.value; persist(); };
@@ -1294,6 +1306,7 @@ function startHost() {
         box.querySelectorAll('[data-ok]').forEach(el => el.onclick = () => { q.ok = +el.dataset.ok; persist(); draw(); });
         box.querySelectorAll('[data-x]').forEach(el => el.onclick = () => { const i = +el.dataset.x; q.opts.splice(i, 1); if (q.ok === i) q.ok = 0; else if (q.ok > i) q.ok--; persist(); draw(); });
         if ($('eAddA')) $('eAddA').onclick = () => { q.opts.push(''); persist(); draw(); const ins = box.querySelectorAll('[data-o]'); ins[ins.length - 1].focus(); };
+        $('eFit').onclick = () => arm($('eFit'), () => { z.qs.forEach(x => x.time = suggestTime(x)); persist(); draw(); toast('הזמנים הותאמו לאורך התשובות. אפשר לשנות כל שאלה ידנית'); }, 'לחצו שוב כדי להחליף את כל הזמנים');
         $('eQt').onchange = e => { const v = parseInt(e.target.value, 10); q.time = v >= 5 && v <= 300 ? v : null; e.target.value = q.time || ''; persist(); };
         $('eUp').onclick = () => { if (sel > 0) { z.qs.splice(sel - 1, 0, z.qs.splice(sel, 1)[0]); sel--; persist(); draw(); } };
         $('eDn').onclick = () => { if (sel < z.qs.length - 1) { z.qs.splice(sel + 1, 0, z.qs.splice(sel, 1)[0]); sel++; persist(); draw(); } };
@@ -1316,6 +1329,11 @@ function startHost() {
       draw();
     }
 
+    function timeLabel(z) {
+      if (!z.qs.length) return z.time + ' שניות לשאלה';
+      const t = z.qs.map(q => q.time || z.time), lo = Math.min(...t), hi = Math.max(...t);
+      return lo === hi ? lo + ' שניות לשאלה' : 'בין ' + lo + ' ל־' + hi + ' שניות לשאלה';
+    }
     /* ---------- המשחק ---------- */
     function start(quiz) {
       if (quiz.builtin) { quiz = JSON.parse(JSON.stringify(quiz)); delete quiz.builtin; quiz.temp = true; }
@@ -1337,26 +1355,45 @@ function startHost() {
     function aFont(t, n, img) { const L = t.length; let f = L > 40 ? 34 : L > 22 ? 40 : 48; if (img || n > 4) f -= 4; if (img && n > 3) f -= 4; return f; }
 
     function drawQ() {
-      const x = G.quiz.qs[G.i], n = x.opts.length, img = !!x.img, L = layout(n, img);
+      const x = G.quiz.qs[G.i], n = x.opts.length, img = !!x.img, L = layout(n, img), rd = G.phase === 'read';
       Core.screen(Core.header('טריוויה', 'שאלה ' + (G.i + 1) + ' מתוך ' + G.quiz.qs.length) +
         '<div class="qbox' + (img ? ' withimg' : '') + '" style="font-size:' + qFont(x.q, img) + 'px"><div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffe0c4" stroke-width="10"/><circle id="tArc" cx="50" cy="50" r="44" fill="none" stroke="#ff6a3d" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><div class="n" id="tNum">' + G.dur + '</div></div>' +
         esc(x.q) + '<div class="cnt"><b id="aCnt">' + Object.keys(G.ans).length + '</b>ענו</div></div>' +
         (img ? '<div class="qimg"><img src="' + x.img + '" alt=""></div>' : '') +
-        '<div class="grid' + (img ? ' withimg' : '') + '" style="grid-template-columns:repeat(' + L.cols + ',minmax(0,1fr));grid-template-rows:repeat(' + L.rows + ',1fr)">' +
-          x.opts.map((o, i) => '<div class="ans c' + i + '" id="a' + i + '"><span class="sym">' + SYM[i] + '</span><span class="tx" style="font-size:' + aFont(o, n, img) + 'px">' + esc(o) + '</span></div>').join('') + '</div>' +
-        '<div class="ctl"><button class="btn sec small" data-act="reveal">חשיפת התשובה</button><button class="btn sec small" data-act="pause">השהיה ועריכה</button></div>',
+        (rd ? '<div class="rdbox' + (img ? ' withimg' : '') + '"><div>קוראים את השאלה. התשובות ייפתחו עוד רגע</div><div class="rdbar"><i id="rdBar"></i></div></div>' :
+        '<div class="grid' + (img ? ' withimg' : '') + (G.opened ? ' open' : '') + '" style="grid-template-columns:repeat(' + L.cols + ',minmax(0,1fr));grid-template-rows:repeat(' + L.rows + ',1fr)">' +
+          x.opts.map((o, i) => '<div class="ans c' + i + '" id="a' + i + '"><span class="sym">' + SYM[i] + '</span><span class="tx" style="font-size:' + aFont(o, n, img) + 'px">' + esc(o) + '</span></div>').join('') + '</div>') +
+        '<div class="ctl">' + (rd ? '' : '<button class="btn sec small" data-act="reveal">חשיפת התשובה</button>') + '<button class="btn sec small" data-act="pause">השהיה ועריכה</button></div>',
         { reveal: () => reveal(), pause: () => pause() });
     }
+    /* כל שאלה מתחילה בשלב קריאה: השאלה לבד, בלי תשובות. השעון והניקוד מתחילים רק כשהתשובות נפתחות */
     function nextQ() {
-      G.i++; G.phase = 'q'; G.ans = {}; G.t0 = performance.now(); G.last = -1; G.paused = false;
-      const x = G.quiz.qs[G.i]; G.dur = x.time || G.quiz.time || DEFAULT_TIME;
-      drawQ();
-      Core.view({ kind:'choice', id:'q' + G.i + '-' + Date.now() % 100000, q:x.q, opts:x.opts, dur:G.dur, num:G.i + 1, of:G.quiz.qs.length, hint:x.ok });
-      G.vid = S.view.id;
+      G.i++; G.phase = 'read'; G.ans = {}; G.t0 = performance.now(); G.last = -1; G.paused = false; G.opened = false;
+      const x = G.quiz.qs[G.i]; G.dur = x.time || G.quiz.time || DEFAULT_TIME; G.rdur = readTime(x);
+      drawQ(); readView(G.rdur);
       clearInterval(G.timer); G.timer = setInterval(tick, 100); tick();
     }
+    function readView(left) {
+      const x = G.quiz.qs[G.i];
+      Core.view({ kind:'read', id:'r' + G.i + '-' + Date.now() % 100000, q:x.q, dur:G.rdur, left, num:G.i + 1, of:G.quiz.qs.length });
+    }
+    function openQ() {
+      G.phase = 'q'; G.t0 = performance.now(); G.last = -1; G.opened = true;
+      const x = G.quiz.qs[G.i];
+      drawQ(); G.opened = false;
+      Core.view({ kind:'choice', id:'q' + G.i + '-' + Date.now() % 100000, q:x.q, opts:x.opts, dur:G.dur, num:G.i + 1, of:G.quiz.qs.length, hint:x.ok });
+      G.vid = S.view.id;
+      tick();
+    }
     function tick() {
-      if (!G || G.phase !== 'q' || G.paused) return;
+      if (!G || G.paused) return;
+      if (G.phase === 'read') {
+        const el = (performance.now() - G.t0) / 1000, bar = $('rdBar');
+        if (bar) bar.style.width = Math.min(100, el / G.rdur * 100).toFixed(1) + '%';
+        if (el >= G.rdur) openQ();
+        return;
+      }
+      if (G.phase !== 'q') return;
       const left = Math.max(0, G.dur - (performance.now() - G.t0) / 1000), sec = Math.ceil(left);
       const arc = $('tArc'); if (arc) { arc.style.strokeDashoffset = (276.5 * (1 - left / G.dur)).toFixed(1); arc.style.stroke = left < 5 ? '#e8452c' : '#ff6a3d'; }
       if (sec !== G.last) { G.last = sec; if ($('tNum')) $('tNum').textContent = sec; if (sec <= 5 && sec > 0) Core.SND.tick(); }
@@ -1365,7 +1402,7 @@ function startHost() {
     /* השהיה: עוצרת את השעון ופותחת את העורך. אם השאלה הנוכחית שונתה, היא מתחילה מחדש */
     function pause() {
       if (!G || G.held) return;
-      if (G.phase === 'q') {
+      if (G.phase === 'q' || G.phase === 'read') {
         G.paused = true; G.pauseAt = performance.now();
         const snap = JSON.stringify(G.quiz.qs[G.i]);
         Core.view({ kind:'wait', title:'הפסקה קצרה', text:'המורה עוצר לרגע. מיד ממשיכים.' });
@@ -1382,6 +1419,7 @@ function startHost() {
     /* ממשיכים את אותה שאלה מהמקום שבו נעצרה, עם הזמן שנשאר */
     function continueQ() {
       G.t0 += performance.now() - G.pauseAt; G.paused = false;
+      if (G.phase === 'read') { drawQ(); readView(Math.max(0, G.rdur - (performance.now() - G.t0) / 1000)); tick(); return; }
       const x = G.quiz.qs[G.i]; drawQ();
       Core.view({ kind:'choice', id:G.vid, q:x.q, opts:x.opts, dur:Math.max(1, Math.round(G.dur - (performance.now() - G.t0) / 1000)), num:G.i + 1, of:G.quiz.qs.length, hint:x.ok });
       Object.keys(G.ans).forEach(pid => Core.viewFor(pid, waitAnswered));
@@ -1389,7 +1427,7 @@ function startHost() {
     }
     /* עצירה במעבר לרשת הכיתה. בלחיצה על "המשך" השאלה ממשיכה עם הזמן שנשאר */
     function hold() {
-      if (!G || G.phase !== 'q' || G.paused) return;
+      if (!G || (G.phase !== 'q' && G.phase !== 'read') || G.paused) return;
       G.paused = true; G.held = true; G.pauseAt = performance.now();
       Core.view({ kind:'wait', title:'הפסקה קצרה', text:'המורה עוצר לרגע. מיד ממשיכים.' });
     }
@@ -2627,6 +2665,14 @@ function startPhone() {
         '<div class="opts' + (long ? ' one' : '') + '">' + v.opts.map((o, i) => '<button class="c' + i + '" data-i="' + i + '"><span class="sym">' + SYM[i] + '</span><span>' + esc(o) + '</span></button>').join('') + '</div>';
       a.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { act(v, { v:+b.dataset.i }); a.innerHTML = VIEWS.wait({ title:v.sentT || 'התשובה נשלחה!', text:v.sentX != null ? v.sentX : 'מחכים לשאר הכיתה...' }); });
       if (v.dur) { const bar = $('tbar'); bar.style.transition = 'none'; bar.style.width = '100%'; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'width ' + v.dur + 's linear'; bar.style.width = '0%'; })); }
+      return null;
+    },
+    /* שלב קריאה: רק נוסח השאלה, והפס מתמלא עד שהתשובות נפתחות */
+    read: (v, a) => {
+      a.innerHTML = '<div class="stat">שאלה ' + v.num + ' מתוך ' + v.of + '</div><div class="rbar"><i id="rbar"></i></div><div class="pq">' + esc(v.q) + '</div><p class="rnote">קראו את השאלה. התשובות ייפתחו עוד רגע</p>';
+      const bar = $('rbar'), left = v.left != null ? v.left : v.dur, from = Math.max(0, Math.min(100, (1 - left / v.dur) * 100));
+      bar.style.width = from + '%';
+      requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'width ' + left + 's linear'; bar.style.width = '100%'; }));
       return null;
     },
     result: v => {
