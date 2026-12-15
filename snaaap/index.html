@@ -379,6 +379,10 @@ body.phone.gb main.top{justify-content:flex-start}
 .tp b{font-size:14px;border-radius:20px;padding:2px 10px;background:var(--g);flex:none}.tp b:empty{display:none}
 .tp b.ok{background:var(--ok);color:#fff}.tp b.half{background:#f4a261;color:#fff}.tp b.wait{color:var(--mut)}.tp b.off{background:#ddd;color:#777}
 .tnote{font-size:17px!important;color:var(--mut)}
+.tids{display:flex;flex-direction:column;gap:8px}
+.tid{background:var(--card);border-radius:14px;padding:8px 12px;text-align:right}
+.tid .tt{font-size:18px;font-weight:600;line-height:1.3}
+.tid .tw{font-size:15px;font-weight:700;color:var(--mut);margin-top:3px}.tid .tw i{font-style:normal;font-weight:500}
 body.gb.flash{animation:flg .9s}
 @keyframes flg{0%{background:#bfe6dc}100%{background:var(--g)}}
 </style>
@@ -763,7 +767,7 @@ function startHost() {
   const TEACHER_NAME = 'מורה', TEACHER_HASH = 'ce12efa';
   /* הצפנה קלה של קוד המורה: בדף שמור רק הגיבוב, לא הקוד עצמו */
   function tHash(s) { let h = 0x811c9dc5; const t = 'snaaap|gibush|' + s; for (let r = 0; r < 7; r++) for (const ch of t) { h ^= ch.codePointAt(0) + r * 31; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); }
-  const TDEF = { kind:'wait', title:'מחובר כמורה', text:'כאן יופיע מצב הזוגות בזמן פעילות גיבוש.' };
+  const TDEF = { kind:'wait', title:'מחובר כמורה', text:'כאן יופיע מצב הזוגות בגיבוש, ובסיעור מוחות מי שלח כל רעיון.' };
   function sendTeacher(tp) { if (T && tp.online) T.sendTo(tp.pid, { t:'view', v:Object.assign({}, S.tview || TDEF, { quiet:true }), tv:1 }, tp.via); }
   function addTeacher(pid, via) {
     const tp = S.teachers[pid] = S.teachers[pid] || { pid, auth:false, tries:0 };
@@ -1551,7 +1555,7 @@ function startHost() {
         { go: () => startIdeas(), lobby: () => Core.home() });
       const ta = $('bsQ'); ta.value = lastQ; ta.focus();
       ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); startIdeas(); } });
-      Core.side();
+      Core.side(); pushT();
     }
 
     /* ---------- שלב 2: איסוף רעיונות ---------- */
@@ -1570,7 +1574,7 @@ function startHost() {
       if (k && m.ks.includes(k)) return;          // אותו רעיון שהגיע פעמיים
       m.ks.push(k); m.ts.push(t);
       const p = S.players[pid];
-      B.base.push({ id:'b' + (++B.seq), t, by:pid, n:B.seq, tint:B.seq % 4 });
+      B.base.push({ id:'b' + (++B.seq), t, by:pid, nm:p ? p.name : '', n:B.seq, tint:B.seq % 4 });
       if (p && !p.sim) Core.viewFor(pid, { kind:'ideas', id:B.vid, q:B.q, max:MAXLEN, th:TH, mine:m.ts, ks:m.ks, quiet:1 });
       Core.SND.blip();
       drawWall(true);
@@ -1631,7 +1635,21 @@ function startHost() {
         Core.tone(520, .05, 'triangle', .08); drawWall();
       });
       if ((ph === 'ideas' || ph === 'merge') && $('bsWall')) $('bsWall').addEventListener('dblclick', e => { const c = e.target.closest('.idea'); if (c) askDelete(c.dataset.id); });
-      Core.side();
+      Core.side(); pushT();
+    }
+
+    /* ---------- הטלפון של המורה: מי שלח כל רעיון (השמות לא מופיעים על המסך ולא בטלפונים של התלמידים) ---------- */
+    function who(pid) {
+      const p = S.players[pid]; if (p) return p.name;
+      const b = B.base.find(x => x.by === pid); return (b && b.nm) || 'לא ידוע';
+    }
+    function pushT() {
+      if (!B) return;
+      if (B.phase === 'ask') { Core.teacher({ kind:'wait', title:'סיעור מוחות', text:'המורה כותב שאלה. כאן יופיע מי שלח כל רעיון.', th:TH }); return; }
+      const its = (B.phase === 'ideas' || B.phase === 'merge') ? items() : (B.items || []);
+      const ph = { ideas:'שולחים רעיונות', merge:'מאחדים רעיונות זהים', vote:'מחלקים נקודות', replay:'שחזור ההצבעה', final:'התוצאות' }[B.phase] || '';
+      Core.teacher({ kind:'tideas', title:B.q, sub:ph + ' · ' + its.length + (its.length === 1 ? ' רעיון' : ' רעיונות'),
+        rows:its.map(it => ({ t:it.t, w:it.by.map(who).join(', '), g:it.group ? it.parts : 0 })), th:TH });
     }
 
     /* מחיקת רעיון לא ראוי: לחיצה כפולה מסמנת, לחיצה כפולה נוספת תוך 3 שניות מוחקת */
@@ -1724,7 +1742,7 @@ function startHost() {
         '<div class="ctl" id="bsCtl"></div>', {});
       B.step = 0; place(order(scores(0)), true);
       B.rt = setTimeout(stepReplay, 1200);
-      Core.side();
+      Core.side(); pushT();
     }
     function place(sorted, instant) {
       const L = B.lay, sideOff = (1800 - L.cw) / 2;
@@ -1768,7 +1786,7 @@ function startHost() {
       $('bsCtl').innerHTML = '<button class="btn acc small" data-act="save">שמירת קובץ תוצאות</button><button class="btn sec small" data-act="again">שאלה חדשה</button><button class="btn sec small" data-act="lobby">ללובי</button>';
       S.handlers = { save: () => saveFile(), again: () => ask(), lobby: () => Core.home() };
       Core.view(waitV('הנה התוצאות!', 'תודה שהשתתפת. הסתכלו על המסך.'));
-      Core.SND.win(); Core.side();
+      Core.SND.win(); Core.side(); pushT();
     }
     async function saveFile() {
       try { await Core.lib(LIB_XLSX); } catch (_) { Core.toast('לא הצלחתי לטעון את רכיב האקסל', 'bad'); return; }
@@ -2797,6 +2815,9 @@ function startPhone() {
     tpairs: v => '<h1>' + esc(v.title || '') + '</h1>' + (v.sub ? '<div class="stat">' + esc(v.sub) + '</div>' : '') +
       '<div class="tps">' + (v.rows || []).map(r => '<div class="tp"><div><span>' + esc(r.a) + '</span><b' + (r.ac ? ' class="' + r.ac + '"' : '') + '>' + esc(r.as || '') + '</b></div><div><span>' + esc(r.b) + '</span><b' + (r.bc ? ' class="' + r.bc + '"' : '') + '>' + esc(r.bs || '') + '</b></div></div>').join('') + '</div>' +
       (v.note ? '<p class="tnote">' + esc(v.note) + '</p>' : ''),
+    /* הטלפון של המורה בסיעור מוחות: כל רעיון ומי ששלח אותו */
+    tideas: v => '<h1>' + esc(v.title || '') + '</h1>' + (v.sub ? '<div class="stat">' + esc(v.sub) + '</div>' : '') +
+      ((v.rows || []).length ? '<div class="tids">' + v.rows.map(r => '<div class="tid"><div class="tt">' + esc(r.t) + '</div><div class="tw">' + esc(r.w) + (r.g ? ' <i>(איחוד של ' + r.g + ' רעיונות)</i>' : '') + '</div></div>').join('') + '</div>' : '<p class="tnote">מחכים לרעיון הראשון...</p>'),
     kicked: (v, a) => {
       a.innerHTML = '<h1>יצאת מהפעילות</h1><p>המורה הסיר את השם. אפשר להיכנס שוב עם השם האמיתי.</p><button id="rejoin">כניסה מחדש</button>';
       $('rejoin').onclick = () => { pid = newPid(); store.set('sn-pid', pid); kicked = false; curKey = ''; $('app').classList.add('hidden'); $('join').classList.remove('hidden'); $('go').disabled = false; $('err').textContent = ''; $('name').value = ''; $('me').textContent = ''; $('led').classList.remove('on'); };
