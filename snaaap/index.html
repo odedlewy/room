@@ -102,9 +102,6 @@ body.room .floor{position:absolute;left:0;right:0;top:950px;bottom:0;background:
 .grid.withimg{left:850px;top:410px;height:400px}
 .grid.open{animation:gopen .45s ease-out}
 @keyframes gopen{0%{opacity:0;transform:translateY(30px)}100%{opacity:1;transform:none}}
-.rdbox{position:absolute;left:60px;right:60px;top:420px;height:390px;background:var(--card);border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;font-size:46px;font-weight:700;color:var(--mut)}
-.rdbox.withimg{left:850px;top:410px;height:400px;font-size:40px}
-.rdbar{width:60%;height:20px;border-radius:10px;background:var(--soft);overflow:hidden}.rdbar i{display:block;height:100%;width:0;background:var(--h);border-radius:10px}
 .ans{border-radius:26px;display:flex;align-items:center;gap:26px;padding:0 34px;font-weight:700;color:#fff;position:relative;transition:opacity .4s,transform .4s;min-width:0}
 .ans .sym{font-size:56px;width:62px;text-align:center;flex:none}.ans .tx{flex:1;line-height:1.15;overflow:hidden}
 .ans.no{opacity:.25}.ans.yes{box-shadow:0 0 0 9px var(--ink);transform:scale(1.02)}
@@ -190,8 +187,6 @@ body.phone button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--hd)}
 .opts .sym{font-size:34px;line-height:1}
 .opts button.c0{background:var(--c0)}.opts button.c1{background:var(--c1)}.opts button.c2{background:var(--c2)}.opts button.c3{background:var(--c3)}.opts button.c4{background:var(--c4)}.opts button.c5{background:var(--c5)}
 .tbar{height:8px;background:var(--h);border-radius:4px;width:100%}
-.rbar{height:8px;background:var(--soft);border-radius:4px;width:100%;overflow:hidden}.rbar i{display:block;height:100%;width:0;background:var(--h);border-radius:4px}
-.rnote{font-weight:600;opacity:.75}
 .res{border-radius:24px;padding:26px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;color:#fff}
 .res.ok{background:var(--ok)}.res.bad{background:var(--c1)}.res.none{background:var(--mut)}
 .res .mark{font-size:66px;line-height:1;font-weight:900}.res .pts{font-size:38px;font-weight:900}
@@ -1364,7 +1359,7 @@ function startHost() {
         '<div class="qbox' + (img ? ' withimg' : '') + '" style="font-size:' + qFont(x.q, img) + 'px"><div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffe0c4" stroke-width="10"/><circle id="tArc" cx="50" cy="50" r="44" fill="none" stroke="#ff6a3d" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><div class="n" id="tNum">' + G.dur + '</div></div>' +
         esc(x.q) + '<div class="cnt"><b id="aCnt">' + Object.keys(G.ans).length + '</b>ענו</div></div>' +
         (img ? '<div class="qimg"><img src="' + x.img + '" alt=""></div>' : '') +
-        (rd ? '<div class="rdbox' + (img ? ' withimg' : '') + '"><div>קוראים את השאלה. התשובות ייפתחו עוד רגע</div><div class="rdbar"><i id="rdBar"></i></div></div>' :
+        (rd ? '' :
         '<div class="grid' + (img ? ' withimg' : '') + (G.opened ? ' open' : '') + '" style="grid-template-columns:repeat(' + L.cols + ',minmax(0,1fr));grid-template-rows:repeat(' + L.rows + ',1fr)">' +
           x.opts.map((o, i) => '<div class="ans c' + i + '" id="a' + i + '"><span class="sym">' + SYM[i] + '</span><span class="tx" style="font-size:' + aFont(o, n, img) + 'px">' + esc(o) + '</span></div>').join('') + '</div>') +
         '<div class="ctl">' + (rd ? '' : '<button class="btn sec small" data-act="reveal">חשיפת התשובה</button>') + '<button class="btn sec small" data-act="pause">השהיה ועריכה</button></div>',
@@ -1392,8 +1387,7 @@ function startHost() {
     function tick() {
       if (!G || G.paused) return;
       if (G.phase === 'read') {
-        const el = (performance.now() - G.t0) / 1000, bar = $('rdBar');
-        if (bar) bar.style.width = Math.min(100, el / G.rdur * 100).toFixed(1) + '%';
+        const el = (performance.now() - G.t0) / 1000;
         if (el >= G.rdur) openQ();
         return;
       }
@@ -2685,12 +2679,9 @@ function startPhone() {
       if (v.dur) { const bar = $('tbar'); bar.style.transition = 'none'; bar.style.width = '100%'; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'width ' + v.dur + 's linear'; bar.style.width = '0%'; })); }
       return null;
     },
-    /* שלב קריאה: רק נוסח השאלה, והפס מתמלא עד שהתשובות נפתחות */
+    /* שלב קריאה: רק נוסח השאלה, עד שהתשובות נפתחות */
     read: (v, a) => {
-      a.innerHTML = '<div class="stat">שאלה ' + v.num + ' מתוך ' + v.of + '</div><div class="rbar"><i id="rbar"></i></div><div class="pq">' + esc(v.q) + '</div><p class="rnote">קראו את השאלה. התשובות ייפתחו עוד רגע</p>';
-      const bar = $('rbar'), left = v.left != null ? v.left : v.dur, from = Math.max(0, Math.min(100, (1 - left / v.dur) * 100));
-      bar.style.width = from + '%';
-      requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = 'width ' + left + 's linear'; bar.style.width = '100%'; }));
+      a.innerHTML = '<div class="stat">שאלה ' + v.num + ' מתוך ' + v.of + '</div><div class="pq">' + esc(v.q) + '</div>';
       return null;
     },
     result: v => {
