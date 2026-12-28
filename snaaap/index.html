@@ -387,6 +387,7 @@ body.gb.flash{animation:flg .9s}
 /* ======================= חוכמת ההמונים (כחול ודבש) =======================
    הצבעים מתחלפים רק כשהפעילות רצה: body.wc דורס את משתני האפרסק */
 body.wc{--g:#e2eaf6;--g2:#d2ddef;--card:#f5f8fd;--h:#25539b;--hd:#173868;--ink:#172336;--mut:#52637d;--soft:#cfdcf1;--softd:#9fb4d6;--a:#f6b73c;--ad:#c08413;--ak:#2c1d02;--bad:#d2453b;--s1:#2f66c4;--s2:#c96a10}
+.act.tfact{background:#c9356f;box-shadow:0 10px 0 #8f2450}
 .act.wcact{background:#25539b;box-shadow:0 10px 0 #173868}
 /* ההודעות מופיעות בתוך הכותרת, כדי שלא יסתירו את התוצאה */
 body.wc .toast{top:14px;font-size:30px;padding:18px 34px;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
@@ -924,8 +925,7 @@ function startHost() {
     S.act = null;
     Core.teacher(null);
     Core.view({ kind:'wait', title:'נכנסת!', text:'עוד רגע מתחילים. הסתכלו על המסך.' });
-    const acts = ACTIVITIES.map((a, i) => '<div class="act' + (a.cls ? ' ' + a.cls : '') + '" data-act="open" data-i="' + i + '"><div class="ic">' + a.icon + '</div><div class="nm">' + esc(a.name) + '</div>' + (a.desc ? '<div class="ds">' + esc(a.desc) + '</div>' : '') + '</div>').join('') +
-      '<div class="act soon"><div class="nm" style="font-size:40px">עוד פעילויות</div><div class="ds">בקרוב</div></div>';
+    const acts = ACTIVITIES.map((a, i) => '<div class="act' + (a.cls ? ' ' + a.cls : '') + '" data-act="open" data-i="' + i + '"><div class="ic">' + a.icon + '</div><div class="nm">' + esc(a.name) + '</div>' + (a.desc ? '<div class="ds">' + esc(a.desc) + '</div>' : '') + '</div>').join('');
     Core.screen('<div class="hdr"><span>סנאפ <span class="sub">· ' + (TEST_BUILD ? 'גרסה לבדיקה' : 'כיתה בזמן אמת') + '</span></span><span class="sub">' + (TEST_BUILD && !SERVED_LOCAL && !LOCAL ? 'בלי התוכנה: רק תלמידים מדומים, מקש T' : 'בחרו פעילות') + '</span></div>' +
       joinCard('qrMain') + netButton() +
       '<div class="acts">' + acts + '</div>' +
@@ -1409,6 +1409,9 @@ function startHost() {
      פעילות: טריוויה
      ============================================================ */
   const TRIVIA = (() => {
+    /* נבחר לפי הכרטיס שנפתח בלובי: טריוויה רגילה, או טריוויה עם הפתעות */
+    let fun = false;
+    const title = () => fun ? 'טריוויה עם הפתעות' : 'טריוויה';
     const KEY = 'snaaap-quizzes';
     let mine = [];
     const FOLDER = SERVED_LOCAL;   // שאלונים בתיקייה במחשב במקום בדפדפן
@@ -1722,7 +1725,7 @@ function startHost() {
     /* ---------- מסך בחירת שאלון ---------- */
     function pick() {
       const list = all();
-      Core.screen(Core.header('טריוויה', 'בחרו שאלון') +
+      Core.screen(Core.header(title(), 'בחרו שאלון') +
         '<div class="qlist">' + list.map((z, i) => '<div class="qcard"><h3>' + esc(z.title) + '</h3><div class="meta">' + z.qs.length + ' שאלות · ' + timeLabel(z) + (z.qs.some(q => q.img) ? ' · עם תמונות' : '') + '</div>' +
           '<div class="bb"><button class="btn small" data-act="play" data-i="' + i + '">התחלה</button><button class="btn sec small" data-act="edit" data-i="' + i + '">עריכה</button></div></div>').join('') + '</div>' +
         '<div class="ctl r"><button class="btn sec" data-act="back">ללובי</button></div>' +
@@ -1842,7 +1845,7 @@ function startHost() {
 
     function drawQ() {
       const x = G.quiz.qs[G.i], n = x.opts.length, img = !!x.img, L = layout(n, img), rd = G.phase === 'read';
-      Core.screen(Core.header('טריוויה', 'שאלה ' + (G.i + 1) + ' מתוך ' + G.quiz.qs.length) +
+      Core.screen(Core.header(title(), 'שאלה ' + (G.i + 1) + ' מתוך ' + G.quiz.qs.length) +
         '<div class="qbox' + (img ? ' withimg' : '') + '" style="font-size:' + qFont(x.q, img) + 'px"><div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffe0c4" stroke-width="10"/><circle id="tArc" cx="50" cy="50" r="44" fill="none" stroke="#ff6a3d" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><div class="n" id="tNum">' + G.dur + '</div></div>' +
         esc(x.q) + '<div class="cnt"><b id="aCnt">' + Object.keys(G.ans).length + '</b>ענו</div></div>' +
         (img ? '<div class="qimg"><img src="' + x.img + '" alt=""></div>' : '') +
@@ -1862,6 +1865,7 @@ function startHost() {
     }
     /* ההפתעה של השאלה הזאת, לפי מה שקרה בדירוג בסבב הקודם */
     function surprise(x) {
+      if (!fun) return;
       const g = G, i = G.i, img = !!x.img;
       const ranked = Core.ranked().map(p => ({ pid:p.pid, name:p.name, online:p.online, score:p.score, rank:p.rank, last:p.last || 0, move:g.moves[p.pid] || 0 }));
       SURPRISE.start(SURPRISE.pick(g.mem, ranked, g.quiz.qs.length - i, img ? 1010 : 1800), img, g.rdur, () => G !== g || g.paused || g.phase !== 'read' ? null : (performance.now() - g.t0) / 1000);
@@ -2015,7 +2019,7 @@ function startHost() {
       return '<h2>חמשת הראשונים</h2>' + (top.length ? top.map((p, i) => '<div class="row' + (i === 0 && p.score > 0 ? ' first' : '') + '"><span class="rk">' + p.rank + '</span><span class="nm">' + esc(p.name) + '</span><span class="sc">' + fmt(p.score) + '</span></div>').join('') : '<div class="center" style="top:200px">מחכים לתלמידים...</div>');
     }
     return { id:'trivia', icon:'?', name:'טריוויה', desc:'שאלות עם ניקוד לפי מהירות',
-             open: () => load().then(pick), onAct, next, reveal: () => { if (G && G.phase === 'q') reveal(); }, pause, stop, onNewPlayer, sideBoard, hold, resume, onRekey };
+             open: (_, withFun) => { fun = !!withFun; return load().then(pick); }, onAct, next, reveal: () => { if (G && G.phase === 'q') reveal(); }, pause, stop, onNewPlayer, sideBoard, hold, resume, onRekey };
   })();
 
   /* ============================================================
@@ -3493,7 +3497,9 @@ function startHost() {
   })();
 
   /* רשימת הפעילויות. פעילות חדשה נכנסת כאן. */
-  const ACTIVITIES = [TRIVIA, BRAIN, LLM, GIB, CROWD];
+  /* אותה טריוויה ואותם שאלונים, עם הפתעות בשלב הקריאה */
+  const TRIVIA_FUN = { ...TRIVIA, id:'trivia-fun', icon:'★', name:'טריוויה עם הפתעות', cls:'tfact', open: () => TRIVIA.open(Core, true) };
+  const ACTIVITIES = [TRIVIA, TRIVIA_FUN, BRAIN, LLM, GIB, CROWD];
 
   window.__S = S; window.__Core = Core;
   fit();
