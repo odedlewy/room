@@ -380,6 +380,77 @@ body.phone.gb main.top{justify-content:flex-start}
 .tid .tw{font-size:15px;font-weight:700;color:var(--mut);margin-top:3px}.tid .tw i{font-style:normal;font-weight:500}
 body.gb.flash{animation:flg .9s}
 @keyframes flg{0%{background:#bfe6dc}100%{background:var(--g)}}
+/* ======================= חוכמת ההמונים (כחול ודבש) =======================
+   הצבעים מתחלפים רק כשהפעילות רצה: body.wc דורס את משתני האפרסק */
+body.wc{--g:#e2eaf6;--g2:#d2ddef;--card:#f5f8fd;--h:#25539b;--hd:#173868;--ink:#172336;--mut:#52637d;--soft:#cfdcf1;--softd:#9fb4d6;--a:#f6b73c;--ad:#c08413;--ak:#2c1d02;--bad:#d2453b;--s1:#2f66c4;--s2:#c96a10}
+.act.wcact{background:#25539b;box-shadow:0 10px 0 #173868}
+/* ההודעות מופיעות בתוך הכותרת, כדי שלא יסתירו את התוצאה */
+body.wc .toast{top:14px;font-size:30px;padding:18px 34px;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+/* חמש פעילויות: שתי שורות של שלושה כרטיסים, הסמל ליד השם */
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.acts .act,.acts .act.soon{flex-direction:row;height:150px;padding:12px 18px;gap:16px;text-align:right;justify-content:flex-start}
+.acts .act .ic{width:76px;height:76px;font-size:46px}
+.acts .act .nm,.acts .act.soon .nm{font-size:36px!important}
+.acts .act .ds{display:none}.acts .act.soon{justify-content:center}
+.wcset{position:absolute;top:150px;left:160px;right:160px;display:flex;flex-direction:column;gap:22px}
+.wcline{background:var(--card);border-radius:28px;padding:18px 34px;display:flex;align-items:center;gap:26px;font-size:36px;font-weight:700;min-height:112px}
+.wcline .lb{width:330px;flex:none}
+.wcline small{font-size:27px;font-weight:500;color:var(--mut);line-height:1.3}
+.wcline input{font:700 40px "Rubik","Arial Hebrew",Arial,sans-serif;width:230px;height:76px;text-align:center;border:3px solid var(--softd);border-radius:18px;background:#fff;color:var(--ink);outline:none;user-select:text;-webkit-user-select:text}
+.wcline input:focus{border-color:var(--h)}
+.secw{position:relative;display:inline-block}
+.wcline input.sec{color:transparent;caret-color:transparent;-webkit-text-security:disc}.wcline input.sec::selection{background:transparent;color:transparent}
+.secw i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:30px;font-weight:500;color:var(--mut);pointer-events:none}
+.secw.has i{color:var(--h);font-weight:800}
+.wcseg{display:flex;gap:14px}
+.wcseg button{font:700 32px "Rubik","Arial Hebrew",Arial,sans-serif;height:76px;padding:0 34px;border-radius:18px;border:3px solid var(--softd);background:transparent;color:var(--ink);cursor:pointer}
+.wcseg button.on{background:var(--h);border-color:var(--h);color:#fff}
+.wcset .row2{display:flex;gap:26px;align-items:center;margin-top:6px}
+.wcbig{position:absolute;top:170px;left:120px;right:120px;text-align:center}
+.wcbig .k{font-size:38px;font-weight:700;color:var(--mut)}
+.wcbig h2{font-size:74px;font-weight:900;line-height:1.15;margin-top:14px}
+.wcbig p{font-size:42px;font-weight:500;color:var(--mut);margin-top:18px}
+.wccount{position:absolute;top:560px;left:0;right:0;text-align:center;font-size:44px;font-weight:600;color:var(--mut)}
+.wccount b{display:block;font-size:150px;line-height:1.1;font-weight:900;color:var(--h)}
+.wcres{position:absolute;top:150px;left:100px;right:100px;text-align:center}
+.wcres .lb{font-size:50px;font-weight:700}
+.wcres .pct{font-size:210px;line-height:1.08;font-weight:900;color:var(--h);direction:ltr;animation:pop .6s}
+.wcres .sm{font-size:32px;color:var(--mut)}
+.wcres .say2{font-size:52px;font-weight:800;margin-top:30px}
+/* לוח המטרה: קודם מופיעים הניחושים, ואז הקהל והמקום שלו */
+.wctarget{position:absolute;top:126px;right:70px;width:900px;height:900px}
+.wctarget text{font-family:"Rubik","Arial Hebrew",Arial,sans-serif;fill:var(--ink)}
+.wctarget .d{fill:#fff;stroke:var(--ink);stroke-width:5;animation:pop .4s both}
+.wctarget .cr{animation:pop .7s both}.wctarget .cr circle{fill:var(--a);stroke:var(--ink);stroke-width:5}
+.wctarget~.wcres{right:1000px;left:60px;top:160px}
+.wctarget~.wcres .pct{font-size:250px;animation:none}
+.late{animation:lt .6s 2.6s both}@keyframes lt{0%{opacity:0}100%{opacity:1}}
+.wckey{display:flex;justify-content:center;gap:44px;font-size:28px;color:var(--mut);margin-top:18px}
+.wckey span{display:flex;align-items:center;gap:12px}
+.wckey i{width:28px;height:28px;border-radius:50%;background:#fff;border:4px solid var(--ink);flex:none}.wckey i.on{background:var(--a)}
+.wctarget~.wcres .wckey{flex-direction:column;align-items:center;gap:10px;margin-top:34px}
+.wctiles{display:flex;justify-content:center;gap:34px;margin-top:40px}
+.wctile{background:var(--card);border-radius:30px;padding:30px 24px;width:460px;font-size:34px;font-weight:600;line-height:1.3}
+.wctile b{display:block;font-size:130px;line-height:1.1;font-weight:900;color:var(--h)}
+.wctile.hot{background:var(--h);color:#fff}.wctile.hot b{color:#fff}
+.wcchart{position:absolute;top:132px;left:100px;width:1720px;height:690px;background:var(--card);border-radius:30px}
+.wcchart text{font-family:"Rubik","Arial Hebrew",Arial,sans-serif;fill:var(--ink)}.wcchart .ax{fill:var(--mut);font-size:26px}
+.wctip{position:absolute;display:none;background:var(--ink);color:#fff;border-radius:16px;padding:14px 22px;font-size:27px;line-height:1.45;pointer-events:none;z-index:9;white-space:nowrap}
+.wcside{text-align:center;font-size:60px;font-weight:800;line-height:1.3;margin-top:50px}.wcside small{display:block;font-size:40px;font-weight:500;color:var(--mut);margin-top:24px}
+/* שאלת הצירוף, והקהל הגדול */
+.wcjoin{display:flex;justify-content:center;gap:40px;margin-top:80px}.wcjoin .btn{height:130px;font-size:52px;padding:0 70px}
+.wctarget .own{fill:var(--ink)}.wctarget text.ow{fill:#fff}
+.wcgh,.wcgs{position:absolute;width:840px;text-align:center;font-weight:800}
+.wcgh{top:122px;font-size:42px}.wcgs{top:826px;font-size:36px}.wcgs small{display:block;font-size:27px;font-weight:500;color:var(--mut)}
+.wcgk{position:absolute;top:966px;right:60px;margin:0;gap:36px}
+/* טלפון */
+.wcu{font-size:19px;color:var(--mut);font-weight:600}
+.wcconf{display:flex;gap:8px;direction:rtl}
+body.phone .wcconf button{flex:1;padding:18px 0;font-size:26px}
+.wcends{display:flex;justify-content:space-between;font-size:16px;color:var(--mut);font-weight:600}
+body.phone.wc .g{font-size:26px;font-weight:800}
+body.wc.flash{animation:flw .9s}
+@keyframes flw{0%{background:#b9cdf0}100%{background:var(--g)}}
 </style>
 </head>
 <body>
@@ -467,6 +538,10 @@ const fmt = n => Number(n || 0).toLocaleString('he-IL');
    ============================================================ */
 /* פעילות גיבוש: קובץ מאגר השאלות בתיקיית השאלונים (כשסנאפ מופעל מהתוכנה שבמחשב) */
 const GIB_BANK_FILE = 'מאגר שאלות גיבוש.xlsx';
+/* חוכמת ההמונים: כל קובץ שמתחיל בשם הזה הוא מאגר נתונים ולא שאלון */
+const CROWD_PREFIX = 'מאגר חוכמת ההמונים';
+/* true רק בגרסה לבדיקה שהדף שבאינטרנט עוד לא מכיר: הטלפונים נכנסים אז רק דרך המחשב */
+const TEST_BUILD = false;
 /* מאגר שאלות ההיכרות המובנה (אותו תוכן כמו בקובץ שבתיקיית השאלונים) */
 const GIB_BANK = [
   { q:'מה המאכל האהוב עליך?', opts:["פיצה", "המבורגר", "שניצל וצ'יפס", "סושי", "פסטה", "פלאפל או שווארמה"] },
@@ -583,7 +658,7 @@ function startHost() {
     screen(html, handlers) { S.handlers = handlers || {}; $('main').innerHTML = html; },
     header(title, sub) {
       return '<div class="hdr"><span>' + esc(title) + (sub ? ' <span class="sub">· ' + esc(sub) + '</span>' : '') + '</span>' +
-        '<span class="codechip">' + esc(SHOW_URL) + ' · קוד <b>' + esc(S.code) + '</b></span></div>';
+        '<span class="codechip">' + esc(NET.lan ? lanAddr().show : SHOW_URL) + ' · קוד <b>' + esc(S.code) + '</b></span></div>';
     },
     /* ברירת המחדל לטלפונים שנכנסים עכשיו, בלי לשלוח לכולם (כשכל טלפון מקבל תצוגה אישית) */
     setDefault(v) { S.view = v; S.pview = {}; },
@@ -722,8 +797,8 @@ function startHost() {
   }
   /* כפתור הרשת: "מעבר לרשת סנאפ" / "חזרה לרשת מקומית". בכל הפעלה מתחילים ברשת שהמחשב מחובר אליה */
   const netLabel = () => NET.lan ? 'חזרה לרשת מקומית' : 'מעבר לרשת סנאפ';
-  function netButton() { return SERVED_LOCAL ? '<button class="btn sec small netbtn" data-act="net">' + netLabel() + '</button>' : ''; }
-  function toggleNet() { if (NET.lan) goLocal(); else goLan(true); }
+  function netButton() { return SERVED_LOCAL && !TEST_BUILD ? '<button class="btn sec small netbtn" data-act="net">' + netLabel() + '</button>' : ''; }
+  function toggleNet() { if (TEST_BUILD) return; if (NET.lan) goLocal(); else goLan(true); }
   async function goLocal() {
     if (!NET.lan) return;
     let i = null; try { i = await (await fetch('/api/info', { cache:'no-store' })).json(); NET.info = i; } catch (_) {}
@@ -843,7 +918,7 @@ function startHost() {
     Core.view({ kind:'wait', title:'נכנסת!', text:'עוד רגע מתחילים. הסתכלו על המסך.' });
     const acts = ACTIVITIES.map((a, i) => '<div class="act' + (a.cls ? ' ' + a.cls : '') + '" data-act="open" data-i="' + i + '"><div class="ic">' + a.icon + '</div><div class="nm">' + esc(a.name) + '</div>' + (a.desc ? '<div class="ds">' + esc(a.desc) + '</div>' : '') + '</div>').join('') +
       '<div class="act soon"><div class="nm" style="font-size:40px">עוד פעילויות</div><div class="ds">בקרוב</div></div>';
-    Core.screen('<div class="hdr"><span>סנאפ <span class="sub">· כיתה בזמן אמת</span></span><span class="sub">בחרו פעילות</span></div>' +
+    Core.screen('<div class="hdr"><span>סנאפ <span class="sub">· ' + (TEST_BUILD ? 'גרסה לבדיקה' : 'כיתה בזמן אמת') + '</span></span><span class="sub">' + (TEST_BUILD && !SERVED_LOCAL && !LOCAL ? 'בלי התוכנה: רק תלמידים מדומים, מקש T' : 'בחרו פעילות') + '</span></div>' +
       joinCard('qrMain') + netButton() +
       '<div class="acts">' + acts + '</div>' +
       '<div class="plbox"><h3>מחוברים: <b id="pcount">0</b></h3><div class="plist" id="plist"></div><div class="hint">לחיצה כפולה על שם מסירה אותו מהפעילות</div></div>',
@@ -1029,6 +1104,7 @@ function startHost() {
       const byFile = new Map([...files].map(([id, f]) => [f.file, id]));
       const keep = [], bad = [];
       for (const f of list) {
+        if (f.name.startsWith(CROWD_PREFIX)) continue;
         if (f.name === GIB_BANK_FILE) continue;   // מאגר השאלות של פעילות גיבוש אינו שאלון טריוויה
         const id = byFile.get(f.name), known = id && mine.find(z => z.id === id);
         if (known && files.get(id).mtime === f.mtime) { keep.push(known); continue; }
@@ -1051,7 +1127,7 @@ function startHost() {
       if (bad.length) toast('לא הצלחתי לקרוא מהתיקייה: ' + bad.slice(0, 2).join(', '), 'bad');
     }
     async function writeFolder() {
-      const want = z => safeName(z.title) + (z.qs.some(q => q.img) ? '.zip' : '.xlsx');
+      const want = z => safeName(z.title).replace(CROWD_PREFIX, 'שאלון חוכמת ההמונים') + (z.qs.some(q => q.img) ? '.zip' : '.xlsx');
       const taken = new Set(), plan = new Map();
       // קודם שאלונים ששומרים על שם הקובץ שלהם, כדי ששאלון אחד לא ידרוס קובץ של אחר
       for (const z of mine) { const cur = files.get(z.id); if (cur && cur.file.toLowerCase() === want(z).toLowerCase()) { taken.add(cur.file.toLowerCase()); plan.set(z, cur.file); } }
@@ -2561,12 +2637,426 @@ function startHost() {
              open, stop, onAct, next, onPlayers, onRekey, hold, resume, sideBoard };
   })();
 
+  /* ============================================================
+     פעילות: חוכמת ההמונים
+     שני ניחושים: כמה יש בצנצנת, ומה אורך פס המתכת. כל ניחוש נשלח יחד עם רמת ביטחון (1 עד 5).
+     המספרים הנכונים קבועים לכל הכיתות, ולכן הם לא מופיעים על המסך או בטלפון בשום שלב.
+     גם הניחוש האמצעי, אחוז הטעות, הכיוון והטעות האישית לא מוצגים, כי מהם אפשר להתקרב לתשובה.
+     במקומם: לוח מטרה. כל ניחוש נמצא בטבעת לפי הקרבה שלו לתשובה, אבל המקום בתוך הטבעת אקראי.
+     המאגר: קובץ אקסל אחד בתיקיית השאלונים, ולפני כל עדכון נשמר עותק של המצב הקודם.
+     הגיליון "נתונים" הוא המקור. שאר הגיליונות מחושבים ממנו מחדש בכל שמירה.
+     בלי שמות: בתוך כל כיתה המשתתפים ממוספרים בסדר אקראי.
+     אם השתתפו תלמידים מדומים (מקש T), הכול נשמר בקובץ בדיקה נפרד.
+     לפני החשיפה המורה בוחר אם לצרף את הכיתה למאגר הכללי. כיתה שלא צורפה נשמרת בקובץ נפרד.
+     השאלה מופיעה לפני התוצאות בכוונה: אחרת היו נשארות בחוץ דווקא כיתות שבהן הקהל נכשל.
+     שלבים: setup → gender → ask (0,1) → join → res (0,1) → both → gen (הקהל הגדול) → all (הגרף)
+     ============================================================ */
+  const CROWD = (() => {
+    const TH = 'wc', FILE = CROWD_PREFIX + '.xlsx', MIN_N = 30, LSK = 'snaaap-crowd:';
+    const TASKS = ['צנצנת', 'פס'], KINDS = ['חרוזים', 'סוכריות'];
+    const HEAD = ['כיתה', 'תאריך', 'שעה', 'גיל', 'משתתף', 'מגדר', 'ניסוי', 'ניחוש', 'ביטחון', 'תשובה נכונה', 'טעות באחוזים', 'גודל הטעות באחוזים', 'דייק יותר מהקהל', 'ניחוש קיצוני'];
+    let B = null;
+    const waitV = (title, text) => ({ kind:'wait', title, text, th:TH });
+    const num = v => { const s = String(v == null ? '' : v).trim().replace(',', '.'); return /^\d+(\.\d+)?$/.test(s) ? +s : NaN; };
+    const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
+    const median = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return !n ? NaN : n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+    /* הטבעות: עד 5% טעות, עד 15%, עד 40%, והשאר. אותם גבולות בשני הניסויים ובכל הכיתות */
+    const EDGE = [5, 15, 40], RING = ['כמעט בול', 'קרוב', 'רחוק', 'רחוק מאוד'], RAD = [150, 230, 305, 380], RCOL = ['#7fa6e3', '#a9c4ee', '#cbdbf5', '#e3ecfa'];
+    const ringOf = e => { const i = EDGE.findIndex(x => e <= x + 1e-9); return i < 0 ? 3 : i; };
+    const err = (g, t) => (g - t) / t * 100;
+
+    /* ---------- המאגר ---------- */
+    /* main: המאגר הכללי. out: כיתות שלא צורפו. test: היו תלמידים מדומים */
+    const fname = m => m === 'test' ? CROWD_PREFIX + ' - בדיקה.xlsx' : m === 'out' ? CROWD_PREFIX + ' - לא צורפו.xlsx' : FILE;
+    const bname = t => fname(t).replace('.xlsx', ' - גיבוי.xlsx');
+    const url = n => '/api/quizzes/' + encodeURIComponent(n);
+    const b64 = buf => { let s = ''; new Uint8Array(buf).forEach(c => { s += String.fromCharCode(c); }); return btoa(s); };
+    const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+    /* מחזיר null רק כשהקובץ באמת לא קיים. כל תקלה אחרת נזרקת, כדי שלא נדרוס מאגר שלא הצלחנו לקרוא */
+    async function readBuf(name) {
+      if (!SERVED_LOCAL) { const s = ls.get(LSK + name); return s ? unb64(s) : null; }
+      const l = await fetch('/api/quizzes', { cache:'no-store' }); if (!l.ok) throw new Error('list');
+      if (!((await l.json()) || []).some(f => f.name === name)) return null;
+      const r = await fetch(url(name), { cache:'no-store' }); if (!r.ok) throw new Error('read');
+      return r.arrayBuffer();
+    }
+    async function writeBuf(name, buf) {
+      if (!SERVED_LOCAL) { if (!ls.set(LSK + name, b64(buf))) throw new Error('ls'); return; }
+      const r = await fetch(url(name), { method:'PUT', body:new Blob([buf]) }); if (!r.ok) throw new Error('put');
+    }
+    function parse(buf) {
+      const wb = XLSX.read(buf, { type:'array' }), ws = wb.Sheets['נתונים'], st = wb.Sheets['הגדרות'];
+      if (!ws || !st) throw new Error('format');
+      const a = XLSX.utils.sheet_to_json(ws, { header:1, raw:true }), h = (a[0] || []).map(String);
+      const ix = HEAD.map(n => h.indexOf(n)); if (ix.slice(0, 10).some(i => i < 0)) throw new Error('format');
+      const rows = a.slice(1).map(r => HEAD.slice(0, 10).map((_, k) => r[ix[k]])).filter(r => r.some(x => x != null && x !== ''))
+        .map(r => ({ cls:+r[0], date:String(r[1] || ''), time:String(r[2] || ''), age:+r[3], p:+r[4], sex:String(r[5] || ''), task:TASKS.indexOf(r[6]), g:+r[7], c:+r[8], t:+r[9] }));
+      if (rows.some(r => !(r.cls > 0) || r.task < 0 || !(r.g > 0) || !(r.t > 0))) throw new Error('format');
+      const s = {}; XLSX.utils.sheet_to_json(st, { header:1, raw:true }).forEach(r => { s[r[0]] = r[1]; });
+      return { rows, set:{ kind:KINDS.includes(s['תוכן הצנצנת']) ? s['תוכן הצנצנת'] : KINDS[0], jar:num(s['כמות בצנצנת']), strip:num(s['אורך הפס בסנטימטרים']) } };
+    }
+    async function load(test) {
+      await Core.lib(LIB_XLSX);
+      const buf = await readBuf(fname(test));
+      return Object.assign(buf ? parse(buf) : { rows:[], set:null }, { buf });
+    }
+    /* חישובים על קבוצת שורות של ניסוי אחד */
+    const crowdErr = rs => Math.abs(median(rs.map(r => err(r.g, r.t))));
+    const typErr = rs => median(rs.map(r => Math.abs(err(r.g, r.t))));
+    const classes = rows => [...new Set(rows.map(r => r.cls))].sort((a, b) => a - b);
+    const people = rows => new Set(rows.map(r => r.cls + '/' + r.p)).size;
+    function build(d) {
+      const wb = XLSX.utils.book_new(), add = (n, a, w, filter) => {
+        const s = XLSX.utils.aoa_to_sheet(a); s['!cols'] = w.map(wch => ({ wch }));
+        if (filter && a.length > 1) s['!autofilter'] = { ref:s['!ref'] };
+        XLSX.utils.book_append_sheet(wb, s, n);
+      };
+      const mid = {}; classes(d.rows).forEach(c => TASKS.forEach((_, k) => { mid[c + '/' + k] = crowdErr(d.rows.filter(r => r.cls === c && r.task === k)); }));
+      add('נתונים', [HEAD].concat(d.rows.map(r => { const e = err(r.g, r.t); return [r.cls, r.date, r.time, r.age, r.p, r.sex, TASKS[r.task], r.g, r.c, r.t, r2(e), r2(Math.abs(e)), Math.abs(e) < mid[r.cls + '/' + r.task] - 1e-9 ? 'כן' : 'לא', r.g > r.t * 10 || r.g < r.t / 10 ? 'כן' : '']; })), [8, 12, 8, 8, 10, 10, 10, 12, 10, 14, 15, 20, 18, 14], true);
+      const line = rs => rs.length ? [rs.length, r1(crowdErr(rs)), r1(typErr(rs))] : [0, '', ''];
+      const two = f => TASKS.flatMap((_, k) => line(d.rows.filter(r => r.task === k && f(r))));
+      const H2 = TASKS.flatMap(t => [t + ': משתתפים', t + ': טעות הקהל באחוזים', t + ': טעות של תלמיד טיפוסי באחוזים']);
+      const W2 = [12, 24, 36, 12, 24, 36];
+      let sofar = new Set();
+      add('כיתות', [['כיתה', 'תאריך', 'גיל'].concat(H2, TASKS.map(t => t + ': טעות הקהל מכל הכיתות עד כאן'))].concat(classes(d.rows).map(c => {
+        const f = d.rows.find(r => r.cls === c); sofar.add(c);
+        return [c, f.date, f.age].concat(two(r => r.cls === c), TASKS.map((_, k) => { const rs = d.rows.filter(r => r.task === k && sofar.has(r.cls)); return rs.length ? r1(crowdErr(rs)) : ''; }));
+      })), [8, 12, 8].concat(W2, [36, 36]));
+      const cut = (title, vals, f, note) => [[title].concat(H2, ['הערה'])].concat(vals.map(v => {
+        const rs = d.rows.filter(r => f(r) === v), n = Math.min(...TASKS.map((_, k) => rs.filter(r => r.task === k).length));
+        return [v].concat(two(r => f(r) === v), [[n < MIN_N ? 'פחות מ-' + MIN_N + ' משתתפים, אי אפשר להסיק' : '', note ? note(rs) : ''].filter(Boolean).join('. ')]);
+      }), [[]]);
+      const uniq = f => [...new Set(d.rows.map(f))].sort((a, b) => a > b ? 1 : a < b ? -1 : 0);
+      add('חיתוכים', [].concat(
+        cut('הכול', d.rows.length ? ['כל המשתתפים'] : [], () => 'כל המשתתפים'),
+        cut('מגדר', uniq(r => r.sex || 'לא נענה'), r => r.sex || 'לא נענה'),
+        cut('גיל הקבוצה', uniq(r => r.age), r => r.age, rs => classes(rs).length < 3 ? 'פחות מ-3 כיתות בגיל הזה, ההבדל עלול לנבוע מהכיתה' : ''),
+        cut('ביטחון (1 עד 5)', uniq(r => r.c), r => r.c),
+        [['טעות הקהל: בכמה אחוזים הניחוש האמצעי של הקבוצה רחוק מהתשובה.'],
+         ['טעות של תלמיד טיפוסי: חצי מהתלמידים טעו פחות מזה, וחצי יותר. זה המספר המתאים להשוואה בין קבוצות, כי הוא פחות תלוי בגודל הקבוצה.'],
+         ['כשמשווים הרבה קבוצות, חלק מההבדלים מופיעים במקרה. הבדל שלא שיערנו מראש הוא רמז ולא מסקנה.']]), [22].concat(W2, [60]));
+      const s = d.set || {};
+      add('הגדרות', [['תוכן הצנצנת', s.kind], ['כמות בצנצנת', s.jar], ['אורך הפס בסנטימטרים', s.strip], [], ['הקובץ מכיל את התשובות. לא לפתוח אותו מול כיתה.'], ['אפשר למחוק שורות בגיליון נתונים. בשמירה הבאה הכול יחושב מחדש.']], [60, 14]);
+      wb.Workbook = { Views:[{ RTL:true }] };
+      return XLSX.write(wb, { bookType:'xlsx', type:'array' });
+    }
+    /* קוראים שוב ממש לפני הכתיבה, כדי לא לדרוס שינוי שנעשה בקובץ באמצע */
+    async function store(test, change) {
+      const d = await load(test); change(d);
+      if (d.buf) await writeBuf(bname(test), d.buf);
+      await writeBuf(fname(test), build(d));
+      return d;
+    }
+
+    /* ---------- הכנה ---------- */
+    function open() {
+      document.body.classList.add('wc');
+      B = { phase:'load', simT:[], ans:[{}, {}], sex:{}, edit:false };
+      Core.view(waitV('עוד רגע מתחילים', 'הסתכלו על המסך.'));
+      Core.screen(Core.header('חוכמת ההמונים', 'טוען') + '<div class="gbwait">רגע...</div>');
+      const me = B;
+      load('main').then(d => { if (B === me) { me.data = d; me.set = d.set; me.kind = d.set ? d.set.kind : KINDS[0]; setup(); } }).catch(() => {
+        if (B !== me) return;
+        Core.screen(Core.header('חוכמת ההמונים', 'תקלה') + '<div class="gbwait">לא הצלחתי לקרוא את המאגר<small>אם הקובץ פתוח באקסל, סגרו אותו ונסו שוב. לא שיניתי בו כלום.</small></div><div class="ctl"><button class="btn" data-act="re">ניסיון נוסף</button><button class="btn sec" data-act="lobby">ללובי</button></div>',
+          { re: () => open(), lobby: () => Core.home() });
+      });
+    }
+    function stop() { if (B) B.simT.forEach(clearTimeout); B = null; document.body.classList.remove('wc'); }
+    const hasSet = () => !!(B.set && B.set.jar > 0 && B.set.strip > 0);
+    function setup() {
+      B.phase = 'setup';
+      const n = classes(B.data.rows).length, ed = B.edit || !hasSet(), age = B.age || '';
+      // השדה לא מראה כלום בזמן ההקלדה, גם לא כמה ספרות הוקלדו. רק "נקלט" כשיש בו משהו
+      const box = id => '<span class="secw"><input class="sec" id="' + id + '" autocomplete="off" spellcheck="false" inputmode="decimal"><i>ריק</i></span>';
+      const pair = (id, lb) => '<div class="wcline"><span class="lb">' + lb + '</span>' + box(id) + '<small>ושוב, לבדיקה</small>' + box(id + '2') + '</div>';
+      Core.screen(Core.header('חוכמת ההמונים', 'הכנה') + '<div class="wcset">' +
+        (ed ? '' : '<div class="wcline"><span class="lb">גיל הקבוצה</span><input id="wcAge" autocomplete="off" inputmode="numeric" maxlength="4" value="' + esc(age) + '"><small>' + (n ? 'במאגר: ' + (n === 1 ? 'כיתה אחת' : n + ' כיתות') + ', ' + people(B.data.rows) + ' משתתפים' : 'המאגר עוד ריק') + '</small></div>') +
+        '<div class="wcline"><span class="lb">בצנצנת יש</span><div class="wcseg">' + KINDS.map(k => '<button data-act="kind" data-k="' + k + '" class="' + (k === B.kind ? 'on' : '') + '">' + k + '</button>').join('') + '</div></div>' +
+        (ed ? pair('wcJ', 'כמה יש בצנצנת') + pair('wcS', 'אורך הפס בס״מ')
+          : '<div class="wcline"><span class="lb">התשובות</span><small>שמורות, ולא מוצגות על המסך</small><button class="btn sec small" data-act="edit">שינוי המספרים</button></div>') +
+        '<div class="row2">' + (ed ? '<button class="btn" data-act="num">שמירת המספרים</button>' + (hasSet() ? '<button class="btn sec small" data-act="cancel">ביטול</button>' : '<button class="btn sec small" data-act="lobby">חזרה ללובי</button>')
+          : '<button class="btn" data-act="go">התחלה</button><button class="btn sec small" data-act="lobby">חזרה ללובי</button>') + '</div>' +
+        (ed ? '<small style="font-size:28px;color:var(--mut);line-height:1.5">המסך לא מראה מה הוקלד, וגם לא כמה ספרות. ' + (hasSet() ? 'שדה שנשאר ריק: המספר הקודם נשמר. השינוי חל מהכיתה הבאה, וכיתות קודמות נמדדות לפי המספר שהיה אז.' : 'מזינים פעם אחת, רצוי לפני שהתלמידים נכנסים.') + '</small>' : '') + '</div>',
+        { go: () => start(), num: () => saveNums(), cancel: () => { B.edit = false; setup(); }, lobby: () => Core.home(), edit: () => { keep(); B.edit = true; setup(); }, kind: el => { B.kind = el.dataset.k; el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); } });
+      $('main').querySelectorAll('.wcset input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ed ? saveNums() : start(); } }));
+      $('main').querySelectorAll('.wcset input.sec').forEach(i => {
+        const show = () => { i.nextSibling.textContent = i.value ? 'נקלט' : 'ריק'; i.parentNode.classList.toggle('has', !!i.value); };
+        i.addEventListener('input', show); i.addEventListener('focus', () => { i.value = ''; show(); });   // חוזרים לשדה: מקלידים מחדש מההתחלה
+      });
+      if (!ed && !age) $('wcAge').focus();
+      Core.side();
+    }
+    const keep = () => { if ($('wcAge')) B.age = $('wcAge').value; };
+    /* שמירת המספרים נכתבת מיד לקובץ, כדי שאפשר יהיה להזין אותם הרבה לפני השיעור */
+    function saveNums() {
+      if (!B || B.phase !== 'setup' || B.busy) return;
+      const old = B.set || {}, get = (id, prev) => { const a = $(id).value.trim(), b = $(id + '2').value.trim(); return !a && !b && prev > 0 ? prev : a && num(a) === num(b) ? num(a) : a || b ? 'x' : 0; };
+      const j = get('wcJ', old.jar), s = get('wcS', old.strip);
+      if (j === 'x') { Core.toast('שתי ההקלדות של הכמות לא זהות', 'bad'); return; }
+      if (s === 'x') { Core.toast('שתי ההקלדות של האורך לא זהות', 'bad'); return; }
+      if (!(j >= 1) || j % 1) { Core.toast('כתבו את הכמות בצנצנת, במספר שלם', 'bad'); return; }
+      if (!(s > 0)) { Core.toast('כתבו את אורך הפס בסנטימטרים', 'bad'); return; }
+      const me = B, set = { kind:B.kind, jar:j, strip:s }; me.busy = true;
+      store('main', d => { d.set = set; }).then(d => { me.busy = false; me.data = d; me.set = set; me.edit = false; if (B === me) { Core.toast('המספרים נשמרו'); setup(); } })
+        .catch(() => { me.busy = false; if (B === me) Core.toast('השמירה נכשלה. אם הקובץ פתוח באקסל, סגרו אותו ונסו שוב', 'bad'); });
+    }
+    function start() {
+      if (!B || B.phase !== 'setup' || B.edit || !hasSet()) return;
+      keep();
+      const age = num(B.age); if (!(age >= 5 && age <= 120)) { Core.toast('כתבו את גיל הקבוצה', 'bad'); return; }
+      B.set = { kind:B.kind, jar:B.set.jar, strip:B.set.strip }; B.ageN = age;
+      Core.SND.start(); askGender();
+    }
+
+    /* ---------- בן או בת ---------- */
+    function askGender() {
+      B.phase = 'gender'; B.gid = 'g' + Date.now() % 1e7;
+      B.gview = { kind:'choice', id:B.gid, q:'בן או בת?', opts:['בן', 'בת'], lead:'התשובה והניחושים נשמרים בלי השם', th:TH, sentT:'נשמר', sentX:'עוד רגע מתחילים. הסתכלו על המסך.' };
+      Core.view(B.gview);
+      Core.screen(Core.header('חוכמת ההמונים', 'לפני שמתחילים') +
+        '<div class="wcbig"><h2>האם הכיתה כולה חכמה יותר מכל אחד לבד?</h2><p>ענו בטלפון על שאלה קצרה, ומתחילים.</p></div>' + counter('ענו') +
+        '<div class="ctl"><button class="btn" data-act="go">לניחוש הראשון</button></div>', { go: () => next() });
+      upd(); Core.side();
+    }
+    const counter = w => '<div class="wccount"><b id="wcN">0</b>' + w + ' מתוך <span id="wcO">0</span></div>';
+    const doneMap = () => B.phase === 'gender' ? B.sex : B.phase === 'ask' ? B.ans[B.k] : null;
+    const missing = () => Core.online().filter(p => !doneMap()[p.pid]).length;
+    function upd() {
+      if (!B || !doneMap()) return;
+      const on = Core.online(), d = doneMap();
+      if ($('wcN')) $('wcN').textContent = Core.list().filter(p => d[p.pid]).length;
+      if ($('wcO')) $('wcO').textContent = Core.list().filter(p => p.online || d[p.pid]).length;
+      if (B.phase === 'ask' && on.length && !missing() && !B.all) { B.all = true; Core.toast('כולם ניחשו'); }
+    }
+
+    /* ---------- ניחוש ---------- */
+    const quest = k => k ? 'מה האורך של פס המתכת?' : 'כמה ' + B.kind + ' יש בצנצנת?';
+    function ask(k) {
+      B.phase = 'ask'; B.k = k; B.all = false; B.aid = 'q' + k + Date.now() % 1e7;
+      B.aview = { kind:'guess', id:B.aid, q:quest(k), unit:k ? 'סנטימטרים' : B.kind, dec:k, n:k + 1, of:2, th:TH };
+      Core.view(B.aview);
+      Core.screen(Core.header('חוכמת ההמונים', 'ניחוש ' + (k + 1) + ' מתוך 2') +
+        '<div class="wcbig"><h2>' + esc(quest(k)) + '</h2><p>' + (k ? 'בסנטימטרים, בלי למדוד. ' : '') + 'כל אחד מנחש לבד, ובלי לומר מספרים בקול.</p></div>' + counter('ניחשו') +
+        '<div class="ctl"><button class="btn" data-act="go">' + (k ? 'לתוצאות' : 'לניחוש השני') + '</button></div>', { go: () => next() });
+      upd(); sims(); Core.side();
+    }
+    function onAct(pid, d) {
+      if (!B) return;
+      if (B.gview && d.id === B.gid) {
+        if (d.v !== 0 && d.v !== 1) return;
+        if (B.sex[pid] == null) { B.sex[pid] = d.v ? 'בת' : 'בן'; Core.SND.blip(); }
+        Core.viewFor(pid, B.phase === 'ask' && !B.ans[B.k][pid] ? B.aview : waitV('נשמר', 'הסתכלו על המסך.'));
+        upd(); return;
+      }
+      if (B.phase !== 'ask' || d.id !== B.aid) return;
+      if (!B.ans[B.k][pid]) {
+        const g = +d.g, c = +d.c;
+        if (!(g > 0 && g <= 1e7) || (!B.k && g % 1) || ![1, 2, 3, 4, 5].includes(c)) return;
+        B.ans[B.k][pid] = { g:r2(g), c }; Core.SND.blip();
+      }
+      Core.viewFor(pid, waitV('הניחוש נקלט', 'לא מגלים לאף אחד. הסתכלו על המסך.'));
+      upd();
+    }
+
+    /* ---------- תוצאות ---------- */
+    const truth = k => k ? B.set.strip : B.set.jar;
+    function result(k) {
+      const ps = Core.list().filter(p => B.ans[k][p.pid]), t = truth(k);
+      const e = ps.map(p => Math.abs(err(B.ans[k][p.pid].g, t))), ce = Math.abs(err(median(ps.map(p => B.ans[k][p.pid].g)), t));
+      return { n:ps.length, ce, e, win:ps.filter((p, i) => e[i] < ce - 1e-9).map(p => p.pid) };
+    }
+    function close() {
+      B.res = [result(0), result(1)];
+      Core.view(waitV('הניחושים נסגרו', 'הסתכלו על המסך.'));
+      if (B.res[0].n + B.res[1].n) askJoin(); else showRes(0);
+    }
+    function askJoin() {
+      B.phase = 'join';
+      Core.screen(Core.header('חוכמת ההמונים', 'רגע לפני התוצאות') +
+        '<div class="wcbig" style="top:260px"><h2>לצרף את הכיתה למאגר הכללי?</h2><p>הניחושים נשמרים בלי שמות, ומצטרפים לניחושים של כל הכיתות.</p>' +
+        '<div class="wcjoin"><button class="btn" data-act="yes">כן, לצרף</button><button class="btn sec" data-act="no">לא לצרף</button></div></div>',
+        { yes: () => join(true), no: () => join(false) });
+      Core.side();
+    }
+    function join(yes) { if (!B || B.phase !== 'join') return; B.join = yes; save(); showRes(0); }
+    function save() {
+      if (B.saving || B.saved || !(B.res[0].n + B.res[1].n)) return;
+      const me = B, now = new Date(), z = x => String(x).padStart(2, '0');
+      if (!me.rows) {
+        me.test = Core.list().some(p => p.sim); me.mode = me.test ? 'test' : me.join ? 'main' : 'out';
+        const ps = Core.list().filter(p => me.ans[0][p.pid] || me.ans[1][p.pid]);
+        for (let i = ps.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ps[i], ps[j]] = [ps[j], ps[i]]; }
+        me.rows = ps.flatMap((p, i) => [0, 1].filter(k => me.ans[k][p.pid]).map(k => ({ date:z(now.getDate()) + '.' + z(now.getMonth() + 1) + '.' + now.getFullYear(), time:z(now.getHours()) + ':' + z(now.getMinutes()), age:me.ageN, p:i + 1, sex:me.sex[p.pid] || '', task:k, g:me.ans[k][p.pid].g, c:me.ans[k][p.pid].c, t:truth(k) })));
+      }
+      me.saving = true;
+      const add = d => { me.cls = Math.max(0, ...classes(d.rows)) + 1; d.set = me.set; d.rows = d.rows.concat(me.rows.map(r => Object.assign({ cls:me.cls }, r))); };
+      // המאגר הכללי להצגה: כולל את הכיתה רק אם צורפה
+      (me.test && !me.join ? load('test') : store(me.mode, add).then(d => me.mode === 'out' ? load('main').catch(() => ({ rows:[] })) : d))
+        .then(d => { me.saving = false; me.saved = true; me.pool = d; if (B === me) { Core.toast(me.test ? (me.join ? 'נשמר בקובץ הבדיקה (היו תלמידים מדומים)' : 'לא נשמר (היו תלמידים מדומים)') : me.join ? 'הכיתה צורפה למאגר הכללי' : 'הכיתה לא צורפה. נשמרה בקובץ נפרד'); redraw(); } })
+        .catch(() => { me.saving = false; me.fail = true; if (B === me) { Core.toast('השמירה נכשלה. סגרו את הקובץ באקסל ולחצו על "שמירה חוזרת"', 'bad'); redraw(); } });
+    }
+    const redraw = () => { if (B.phase === 'res') showRes(B.k, true); else if (B.phase === 'both') both(); };
+    const saveBtn = () => B.fail && !B.saved ? '<button class="btn sec" data-act="save">שמירה חוזרת</button>' : '';
+    const doSave = () => { B.fail = false; save(); };
+    /* מיקומים אקראיים בתוך הטבעות, נקבעים פעם אחת. הקהל ראשון, ואחריו כל התלמידים בסדר מעורבב */
+    function place(res) {
+      const put = [], small = res.n > 30 ? 11 : 16;
+      const spot = (ring, rad) => {
+        const lo = ring ? RAD[ring - 1] + rad + 4 : 0, hi = RAD[ring] - rad - 4; let best = null, bd = -1e9;
+        for (let i = 0; i < 160; i++) {
+          const a = Math.random() * 6.2832, q = Math.sqrt(lo * lo + Math.random() * (hi * hi - lo * lo)), x = q * Math.cos(a), y = q * Math.sin(a);
+          if (Math.abs(x) < 80 + rad && y < 0 && RING.some((_, j) => Math.abs(y + RAD[j] - 28) < 20 + rad)) continue;   // לא על שם הטבעת
+          const m = Math.min(400, ...put.map(o => Math.hypot(o.x - x, o.y - y) - o.r - rad)); if (m > bd) { bd = m; best = { x, y, r:rad }; }
+        }
+        best = best || { x:0, y:(lo + hi) / 2, r:rad }; put.push(best); return best;
+      };
+      const crowd = spot(ringOf(res.ce), 34), dots = res.e.map((x, i) => ({ g:ringOf(x), own:i === res.own })).sort((a, b) => b.own - a.own || Math.random() - .5).map(o => Object.assign(spot(o.g, o.own ? 30 : small), { own:o.own }));
+      return { crowd, dots };
+    }
+    function target(res, still) {
+      const p = res.pos = res.pos || place(res), an = d => still ? ' style="animation:none"' : ' style="animation-delay:' + d.toFixed(2) + 's"';
+      let g = ''; for (let i = 3; i >= 0; i--) g += '<circle r="' + RAD[i] + '" fill="' + RCOL[i] + '" stroke="#fff" stroke-width="4"/>';
+      RING.forEach((t, i) => { g += '<text y="' + (38 - RAD[i]) + '" text-anchor="middle" font-size="27" font-weight="700">' + t + '</text>'; });
+      p.dots.forEach((o, i) => { g += '<g transform="translate(' + r1(o.x) + ',' + r1(o.y) + ')"><circle class="d' + (o.own ? ' own' : '') + '" r="' + o.r + '"' + an(.3 + 1.2 * i / p.dots.length) + '/>' + (o.own ? '<text class="ow" y="8" text-anchor="middle" font-size="22" font-weight="800">אתם</text>' : '') + '</g>'; });
+      g += '<g transform="translate(' + r1(p.crowd.x) + ',' + r1(p.crowd.y) + ')"><g class="cr"' + an(2.3) + '><circle r="34"/><text y="9" text-anchor="middle" font-size="25" font-weight="900">' + (res.lab || 'קהל') + '</text></g></g>';
+      return '<svg class="wctarget"' + (res.css ? ' style="' + res.css + '"' : '') + ' viewBox="-390 -390 780 780">' + g + '</svg>';
+    }
+    function showRes(k, still) {
+      B.phase = 'res'; B.k = k; const r = B.res[k], w = r.win.length;
+      if (!still) Core.SND.reveal();
+      if (!still && r.n) { const me = B; me.simT.push(setTimeout(() => { if (B === me && B.phase === 'res' && B.k === k) Core.SND.win(); }, 2300)); }
+      Core.screen(Core.header('חוכמת ההמונים', k ? 'פס המתכת' : 'הצנצנת') + (r.n ? target(r, still) + '<div class="wcres"><div class="late"' + (still ? ' style="animation:none"' : '') + '><div class="lb">אם הקהל היה תלמיד,<br>הוא היה מסיים במקום</div><div class="pct">' + (w + 1) + '</div><div class="lb">מתוך ' + (r.n + 1) + '</div>' +
+        '<div class="say2">' + (w === 0 ? 'אף תלמיד לא דייק יותר ממנו' : w === 1 ? 'רק תלמיד אחד דייק יותר ממנו' : w + ' תלמידים דייקו יותר ממנו') + '</div></div>' +
+        '<div class="wckey"><span><i></i>ניחוש של תלמיד</span><span><i class="on"></i>הקהל: הניחוש האמצעי של הכיתה</span></div></div>' : '<div class="gbwait">אף אחד לא ניחש</div>') +
+        '<div class="ctl" style="top:920px"><button class="btn" data-act="go">' + (k ? 'מי ניצח פעמיים?' : 'לתוצאה של הפס') + '</button>' + saveBtn() + '</div>', { go: () => next(), save: doSave });
+      Core.side();
+    }
+    function both() {
+      B.phase = 'both';
+      const [a, b] = B.res, live = pid => B.ans[0][pid] && B.ans[1][pid], z = a.win.filter(p => b.win.includes(p)).length;
+      const n = Core.list().filter(p => live(p.pid)).length;
+      Core.screen(Core.header('חוכמת ההמונים', 'שני הניסויים') + '<div class="wcres"><div class="lb">כמה תלמידים דייקו יותר מהקהל?</div><div class="wctiles">' +
+        '<div class="wctile"><b>' + a.win.length + '</b>בצנצנת</div><div class="wctile"><b>' + b.win.length + '</b>בפס המתכת</div><div class="wctile hot"><b>' + z + '</b>בשניהם</div></div>' +
+        '<div class="sm" style="margin-top:20px">' + n + ' תלמידים ניחשו בשני הניסויים</div><div class="say2">איך אפשר היה לדעת מראש את מי לשאול?</div></div>' +
+        '<div class="ctl" style="top:920px"><button class="btn" data-act="all">הצגת כל הכיתות</button>' + saveBtn() + '<button class="btn sec" data-act="again">כיתה חדשה</button><button class="btn sec" data-act="lobby">ללובי</button></div>',
+        { all: () => general(), save: doSave, lobby: el => leave(el, () => Core.home()), again: el => leave(el, () => { stop(); open(); }) });
+      Core.side();
+    }
+    /* אם הנתונים עוד לא נשמרו, לא יוצאים בלחיצה אחת */
+    const leave = (el, fn) => B.saved || !B.rows ? fn() : Core.arm(el, fn, 'לא נשמר! לחצו שוב');
+
+    /* ---------- הקהל הגדול: כל הכיתות על לוח המטרה. כל נקודה היא הקהל של כיתה אחת ---------- */
+    const poolRows = k => B.pool.rows.filter(r => r.task === k && r.t === truth(k));   // רק אותה צנצנת ואותו פס כמו היום
+    function general() {
+      if (!B.pool) { Core.toast('הנתונים עוד לא נשמרו', 'bad'); return; }
+      const back = '<button class="btn sec" data-act="back">חזרה</button>', cnt = [0, 1].map(k => classes(poolRows(k)).length), n = Math.max(...cnt);
+      B.phase = 'gen';
+      if (n < 2) {
+        Core.screen(Core.header('חוכמת ההמונים', 'כל הכיתות') + '<div class="gbwait">' + (n ? 'במאגר יש רק כיתה אחת' : 'המאגר הכללי עוד ריק') + '<small>התצוגה תופיע כשיהיו בו לפחות שתי כיתות שניחשו על אותם מספרים.</small></div><div class="ctl" style="top:920px">' + back + '</div>', { back: () => both() });
+        Core.side(); return;
+      }
+      const still = !!B.gen;
+      B.gen = B.gen || [0, 1].map(k => {
+        const rs = poolRows(k), cs = classes(rs); if (cs.length < 2) return null;
+        const e = cs.map(c => crowdErr(rs.filter(r => r.cls === c))), ce = crowdErr(rs), beat = e.filter(x => x > ce + 1e-9).length, N = cs.length;
+        let own = B.join ? cs.indexOf(B.cls) : -1; if (!B.join && B.res[k].n) { own = e.length; e.push(B.res[k].ce); }
+        return { n:e.length, e, ce, own, people:rs.length, lab:'כולם', css:'top:180px;width:640px;height:640px;' + (k ? 'right:auto;left:160px' : 'right:160px'),
+          say:beat === 0 ? 'הקהל הגדול לא דייק יותר מאף כיתה' : beat === N ? 'הקהל הגדול דייק יותר מכל ' + N + ' הכיתות' : 'הקהל הגדול דייק יותר מ־' + beat + ' מתוך ' + N + ' כיתות' };
+      });
+      if (!still) { const me = B; Core.SND.reveal(); me.simT.push(setTimeout(() => { if (B === me && B.phase === 'gen') Core.SND.win(); }, 2300)); }
+      Core.screen(Core.header('חוכמת ההמונים', 'הקהל הגדול, ' + n + ' כיתות') + B.gen.map((g, k) => {
+        const side = (k ? 'left' : 'right') + ':60px';
+        return '<div class="wcgh" style="' + side + '">' + (k ? 'פס המתכת' : 'הצנצנת') + '</div>' + (g ? target(g, still) + '<div class="wcgs" style="' + side + '">' + g.say + '<small>' + g.people + ' ניחושים</small></div>' : '<div class="wcgs" style="top:440px;' + side + '">עוד אין שתי כיתות שניחשו על אותו מספר</div>');
+      }).join('') + '<div class="wckey wcgk"><span><i></i>הקהל של כיתה אחת</span><span><i class="on"></i>כל הכיתות יחד</span>' + (B.join ? '' : '<span>הכיתה שלכם מוצגת, אבל לא צורפה</span>') + '</div>' +
+        '<div class="ctl" style="top:940px"><button class="btn small" data-act="graph">איך זה השתנה עם הזמן?</button>' + back.replace('btn sec', 'btn sec small') + '</div>', { graph: () => all(), back: () => both() });
+      Core.side();
+    }
+
+    /* ---------- כל הכיתות: טעות הקהל המצטבר ---------- */
+    function all() {
+      const d = B.pool; if (!d) { Core.toast('הנתונים עוד לא נשמרו', 'bad'); return; }
+      B.phase = 'all';
+      const cs = classes([0, 1].flatMap(poolRows)), ser = TASKS.map((_, k) => cs.map((c, i) => {
+        // מאחדים רק ניחושים על אותה צנצנת ואותו פס כמו היום
+        const rs = d.rows.filter(r => r.task === k && r.cls <= c && r.t === truth(k)); return rs.length ? { i, c, n:rs.length, e:crowdErr(rs) } : null;
+      }).filter(Boolean));
+      const back = '<div class="ctl" style="top:920px"><button class="btn sec" data-act="back">חזרה</button></div>';
+      if (cs.length < 2) {
+        Core.screen(Core.header('חוכמת ההמונים', 'כל הכיתות') + '<div class="gbwait">זו הכיתה הראשונה במאגר<small>ההשוואה תופיע אחרי שתשתתף עוד כיתה.</small></div>' + back, { back: () => general() }); return;
+      }
+      const W = 1720, H = 690, L = 200, R = 1230, Tp = 120, Bt = 560, BH = (Bt - Tp) / 4;
+      const X = i => L + (R - L) * i / (cs.length - 1), 
+        // כל טבעת היא פס בגובה שווה. למעלה: קרוב לתשובה
+        Y = e => { const k = ringOf(e), a = k ? EDGE[k - 1] : 0, f = k < 3 ? (e - a) / (EDGE[k] - a) : 1 - 40 / Math.max(40, e); return Tp + BH * (k + f); }, col = ['var(--s1)', 'var(--s2)'], nm = ['צנצנת', 'פס מתכת'];
+      let g = '<text x="' + (W - 40) + '" y="62" text-anchor="start" direction="rtl" font-size="40" font-weight="800">כמה הקהל מתקרב לתשובה, ככל שמצטרפות כיתות?</text>';
+      RING.forEach((t, k) => { g += '<rect x="' + L + '" y="' + (Tp + BH * k) + '" width="' + (R - L) + '" height="' + (BH - 3) + '" fill="' + RCOL[k] + '" opacity=".55"/><text class="ax" x="' + (L - 18) + '" y="' + (Tp + BH * (k + .5) + 9) + '" text-anchor="end">' + t + '</text>'; });
+      const every = Math.ceil(cs.length / 12);
+      cs.forEach((c, i) => { if (i % every === 0 || i === cs.length - 1 && i % every > every / 2) g += '<text class="ax" x="' + X(i) + '" y="' + (Bt + 42) + '" text-anchor="middle">' + (i + 1) + '</text>'; });
+      g += '<text class="ax" x="' + (L + R) / 2 + '" y="' + (Bt + 92) + '" text-anchor="middle">מספר הכיתות שהצטרפו</text>';
+      ser.forEach((s, k) => { if (s.length > 1) g += '<polyline points="' + s.map(p => X(p.i) + ',' + Y(p.e)).join(' ') + '" fill="none" stroke="' + col[k] + '" stroke-width="5" stroke-linejoin="round"/>'; s.forEach(p => { g += '<circle cx="' + X(p.i) + '" cy="' + Y(p.e) + '" r="9" fill="' + col[k] + '" stroke="var(--card)" stroke-width="3"/>'; }); });
+      // תוויות בקצה, עם מרווח מינימלי כדי שלא יעלו זו על זו
+      const ends = ser.map((s, k) => s.length ? { k, y:Y(s[s.length - 1].e), p:s[s.length - 1] } : null).filter(Boolean).sort((a, b) => a.y - b.y);
+      if (ends.length === 2 && ends[1].y - ends[0].y < 96) { const m = Math.max(Tp + 48, Math.min(Bt - 60, (ends[0].y + ends[1].y) / 2)); ends[0].y = m - 48; ends[1].y = m + 48; }
+      ends.forEach(o => { g += '<circle cx="' + (R + 46) + '" cy="' + (o.y - 8) + '" r="11" fill="' + col[o.k] + '"/><text x="' + (W - 40) + '" y="' + (o.y + 2) + '" text-anchor="start" direction="rtl" font-size="32" font-weight="800">' + nm[o.k] + ': ' + RING[ringOf(o.p.e)] + '</text><text class="ax" x="' + (W - 40) + '" y="' + (o.y + 36) + '" text-anchor="start" direction="rtl">' + o.p.n + ' ניחושים</text>'; });
+      Core.screen(Core.header('חוכמת ההמונים', 'כל הכיתות') + '<svg class="wcchart" id="wcSvg" viewBox="0 0 ' + W + ' ' + H + '" direction="ltr">' + g + '</svg><div class="wctip" id="wcTip"></div>' +
+        '<div class="gbsub" style="top:840px">הכיתה שלכם לבדה' + (B.join ? '' : ' (לא צורפה)') + ': צנצנת ' + (B.res[0].n ? RING[ringOf(B.res[0].ce)] : '-') + ', פס ' + (B.res[1].n ? RING[ringOf(B.res[1].ce)] : '-') + '</div>' + back, { back: () => general() });
+      const svg = $('wcSvg'), tip = $('wcTip');
+      svg.addEventListener('pointermove', e => {
+        const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, i = Math.max(0, Math.min(cs.length - 1, Math.round((x - L) / (R - L) * (cs.length - 1))));
+        tip.innerHTML = '<b>' + (i + 1) + ' כיתות</b>' + ser.map((s, k) => { const p = s.find(q => q.i === i); return p ? '<br>' + nm[k] + ': ' + RING[ringOf(p.e)] + ' (' + p.n + ' ניחושים)' : ''; }).join('');
+        tip.style.display = 'block'; tip.style.left = Math.min(1500, 100 + X(i) + 20) + 'px'; tip.style.top = '270px';
+      });
+      svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+      Core.side();
+    }
+
+    /* ---------- תלמידים מדומים (מקש T) ---------- */
+    function simOne(p) {
+      const k = B.k, me = B;
+      B.simT.push(setTimeout(() => {
+        if (B !== me || B.phase !== 'ask' || B.k !== k) return;
+        if (B.sex[p.pid] == null) B.sex[p.pid] = Math.random() < .5 ? 'בן' : 'בת';
+        const z = Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.283 * Math.random()), g = truth(k) * Math.exp(z * (k ? .22 : .5));
+        onAct(p.pid, { id:B.aid, g:k ? Math.max(.1, r1(g)) : Math.max(1, Math.round(g)), c:1 + Math.floor(Math.random() * 5) });
+      }, 500 + Math.random() * 3000));
+    }
+    function sims() { Core.list().filter(p => p.sim && p.online).forEach(simOne); }
+
+    /* ---------- חיבור לליבה ---------- */
+    function onNewPlayer(p) {
+      if (!B || B.phase !== 'ask') return;
+      if (p.sim) simOne(p); else Core.viewFor(p.pid, B.gview);   // מי שנכנס באמצע עונה קודם בן או בת
+    }
+    function onPlayers() { upd(); }
+    function onRekey(op, pid) { if (B) [B.sex, B.ans[0], B.ans[1]].forEach(m => { if (m[op] != null) { m[pid] = m[op]; delete m[op]; } }); }
+    /* לשלב הבא. אם עוד לא כולם ענו, צריך ללחוץ פעמיים */
+    function next() {
+      if (!B) return;
+      if (B.phase === 'setup') { if ($('wcJ')) saveNums(); else start(); return; }
+      if (doneMap()) {
+        const m = missing();
+        if (m && Date.now() - (B.warn || 0) > 4000) { B.warn = Date.now(); Core.toast((m === 1 ? 'תלמיד אחד עוד לא ענה' : m + ' תלמידים עוד לא ענו') + '. לחצו שוב כדי להמשיך', 'bad'); return; }
+        B.warn = 0;
+        if (B.phase === 'gender') ask(0); else if (!B.k) ask(1); else close();
+      } else if (B.phase === 'res') { if (B.k) both(); else showRes(1); }
+      else if (B.phase === 'join') Core.toast('בחרו אם לצרף את הכיתה', 'bad');
+      else if (B.phase === 'both') general();
+      else if (B.phase === 'gen') { if ($('main').querySelector('[data-act=graph]')) all(); }
+    }
+    function sideBoard() {
+      if (!B || !B.res || B.phase === 'join') return '<h2>חוכמת ההמונים</h2><div class="wcside">כל אחד מנחש לבד<small>בלי לומר מספרים בקול</small></div>';
+      const seen = B.phase === 'res' && !B.k ? 1 : 2;
+      return '<h2>באיזה מקום הקהל?</h2><div class="wcside">' + [0, 1].slice(0, seen).filter(k => B.res[k].n).map(k => (k ? 'פס המתכת' : 'הצנצנת') + ': מקום ' + (B.res[k].win.length + 1) + ' מתוך ' + (B.res[k].n + 1)).join('<br>') + '</div>';
+    }
+    return { id:'crowd', icon:'≈', name:'חוכמת ההמונים', desc:'', cls:'wcact', open, stop, onAct, next, onNewPlayer, onPlayers, onRekey, sideBoard };
+  })();
+
   /* רשימת הפעילויות. פעילות חדשה נכנסת כאן. */
-  const ACTIVITIES = [TRIVIA, BRAIN, LLM, GIB];
+  const ACTIVITIES = [TRIVIA, BRAIN, LLM, GIB, CROWD];
 
   window.__S = S; window.__Core = Core;
   fit();
-  (SERVED_LOCAL ? fetch('/api/info', { cache:'no-store' }).then(r => r.json()).then(i => { NET.info = i; NET.lan = !i.online; }).catch(() => { NET.lan = true; }) : Promise.resolve())
+  (SERVED_LOCAL ? fetch('/api/info', { cache:'no-store' }).then(r => r.json()).then(i => { NET.info = i; NET.lan = TEST_BUILD || !i.online; }).catch(() => { NET.lan = true; }) : Promise.resolve())
     .then(() => { connect(); lobby(); });
 }
 
@@ -2793,6 +3283,32 @@ function startPhone() {
       const r = v.ok / v.total, line = r >= .8 ? 'אתם כבר ממש מכירים!' : r >= .5 ? 'התחלה מצוינת של היכרות!' : 'יש עוד הרבה לגלות, וזה החלק הכיפי!';
       return '<div class="emo">✦</div><h1>' + esc(line) + '</h1><div class="sum"><div>ניחשת נכון על <b>' + esc(v.name) + '</b></div><div><b>' + v.ok + '</b> מתוך ' + v.total + ' שאלות</div></div><p>הסתכלו על המסך</p>';
     },
+    /* חוכמת ההמונים: מספר, ואז רמת ביטחון. נשלחים יחד, ואחרי השליחה אין שינויים */
+    guess: (v, a) => {
+      const ask = val => {
+        a.innerHTML = '<div class="stat">ניחוש ' + v.n + ' מתוך ' + v.of + '</div><div class="pq">' + esc(v.q) + '</div><input id="wgIn" inputmode="' + (v.dec ? 'decimal' : 'numeric') + '" maxlength="8" autocomplete="off" enterkeyhint="done" placeholder="הניחוש שלי"><div class="wcu">' + esc(v.unit) + '</div><div class="err" id="wgErr"></div><button id="wgGo">המשך</button>';
+        const i = $('wgIn'); i.value = val || '';
+        const go = () => {
+          const s = i.value.trim().replace(',', '.'), g = +s;
+          if (!/^\d+(\.\d+)?$/.test(s) || !(g > 0) || (!v.dec && g % 1)) { $('wgErr').textContent = v.dec ? 'כתבו מספר גדול מאפס' : 'כתבו מספר שלם גדול מאפס'; i.focus(); return; }
+          conf(g, i.value);
+        };
+        i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+        $('wgGo').onclick = go;
+      };
+      const conf = (g, val) => {
+        a.innerHTML = '<div class="stat">הניחוש שלך</div><div class="g">' + fmt(g) + ' ' + esc(v.unit) + '</div><div class="pq">כמה אתה בטוח בניחוש?</div><div class="wcconf">' + [1, 2, 3, 4, 5].map(n => '<button data-c="' + n + '">' + n + '</button>').join('') + '</div><div class="wcends"><span>בכלל לא בטוח</span><span>בטוח מאוד</span></div><p>אחרי הבחירה הניחוש נשלח.</p><button class="sec" id="wgBack">תיקון הניחוש</button>';
+        a.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+          const send = () => act(v, { g, c:+b.dataset.c });
+          a.innerHTML = '<h1 id="wgSend">שולח...</h1>'; send();
+          // שולחים שוב עד שמגיע אישור מהמחשב של המורה
+          const t = setInterval(() => { if ($('wgSend')) send(); else clearInterval(t); }, 2500);
+        });
+        $('wgBack').onclick = () => ask(val);
+      };
+      ask('');
+      return null;
+    },
     /* כניסה כמורה: קוד אישור */
     tcode: (v, a) => {
       a.innerHTML = '<h1>כניסה כמורה</h1><p>הקלידו את קוד המורה</p>' + (v.lock ? '' : '<input id="tcIn" inputmode="numeric" type="password" maxlength="8" autocomplete="off"><button id="tcGo">אישור</button>') + '<div class="err">' + esc(v.err || '') + '</div>';
@@ -2820,6 +3336,7 @@ function startPhone() {
     document.body.classList.toggle('bs', v.th === 'bs');
     document.body.classList.toggle('lm', v.th === 'lm');
     document.body.classList.toggle('gb', v.th === 'gb');
+    document.body.classList.toggle('wc', v.th === 'wc');
     a.classList.toggle('top', v.kind === 'ideas' || v.kind === 'points' || v.kind === 'word' || v.kind === 'tpairs');
     if (v.kind !== 'ideas') delete a.dataset.vid;
     const html = f(v, a); if (html != null) a.innerHTML = html;
