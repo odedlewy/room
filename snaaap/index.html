@@ -439,10 +439,10 @@ body.wc .toast{top:14px;font-size:30px;padding:18px 34px;box-shadow:0 0 0 3px rg
 .wcside{text-align:center;font-size:60px;font-weight:800;line-height:1.3;margin-top:50px}.wcside small{display:block;font-size:40px;font-weight:500;color:var(--mut);margin-top:24px}
 /* שאלת הצירוף, והקהל הגדול */
 .wcjoin{display:flex;justify-content:center;gap:40px;margin-top:80px}.wcjoin .btn{height:130px;font-size:52px;padding:0 70px}
-.wctarget .own{fill:var(--ink)}.wctarget text.ow{fill:#fff}
+.wctarget .d.sm{stroke-width:2.5}.wctarget .mine{fill:var(--h)}.wckey i.me{background:var(--h)}
 .wcgh,.wcgs{position:absolute;width:840px;text-align:center;font-weight:800}
 .wcgh{top:122px;font-size:42px}.wcgs{top:826px;font-size:36px}.wcgs small{display:block;font-size:27px;font-weight:500;color:var(--mut)}
-.wcgk{position:absolute;top:966px;right:60px;margin:0;gap:36px}
+.wcgk{position:absolute;top:966px;right:60px;margin:0;gap:30px;font-size:26px}
 /* טלפון */
 .wcu{font-size:19px;color:var(--mut);font-weight:600}
 .wcconf{display:flex;gap:8px;direction:rtl}
@@ -2649,7 +2649,7 @@ function startHost() {
      אם השתתפו תלמידים מדומים (מקש T), הכול נשמר בקובץ בדיקה נפרד.
      לפני החשיפה המורה בוחר אם לצרף את הכיתה למאגר הכללי. כיתה שלא צורפה נשמרת בקובץ נפרד.
      השאלה מופיעה לפני התוצאות בכוונה: אחרת היו נשארות בחוץ דווקא כיתות שבהן הקהל נכשל.
-     שלבים: setup → gender → ask (0,1) → join → res (0,1) → both → gen (הקהל הגדול) → all (הגרף)
+     שלבים: setup → gender → ask (0,1) → join → res (0,1) → both → gen (כל המשתתפים) → all (הגרף)
      ============================================================ */
   const CROWD = (() => {
     const TH = 'wc', FILE = CROWD_PREFIX + '.xlsx', MIN_N = 30, LSK = 'snaaap-crowd:';
@@ -2900,24 +2900,24 @@ function startHost() {
     const doSave = () => { B.fail = false; save(); };
     /* מיקומים אקראיים בתוך הטבעות, נקבעים פעם אחת. הקהל ראשון, ואחריו כל התלמידים בסדר מעורבב */
     function place(res) {
-      const put = [], small = res.n > 30 ? 11 : 16;
+      const put = [], small = res.n > 400 ? 5 : res.n > 200 ? 6.5 : res.n > 80 ? 8.5 : res.n > 30 ? 11 : 16, tries = res.n > 150 ? 40 : 160;
       const spot = (ring, rad) => {
         const lo = ring ? RAD[ring - 1] + rad + 4 : 0, hi = RAD[ring] - rad - 4; let best = null, bd = -1e9;
-        for (let i = 0; i < 160; i++) {
+        for (let i = 0; i < tries; i++) {
           const a = Math.random() * 6.2832, q = Math.sqrt(lo * lo + Math.random() * (hi * hi - lo * lo)), x = q * Math.cos(a), y = q * Math.sin(a);
           if (Math.abs(x) < 80 + rad && y < 0 && RING.some((_, j) => Math.abs(y + RAD[j] - 28) < 20 + rad)) continue;   // לא על שם הטבעת
           const m = Math.min(400, ...put.map(o => Math.hypot(o.x - x, o.y - y) - o.r - rad)); if (m > bd) { bd = m; best = { x, y, r:rad }; }
         }
         best = best || { x:0, y:(lo + hi) / 2, r:rad }; put.push(best); return best;
       };
-      const crowd = spot(ringOf(res.ce), 34), dots = res.e.map((x, i) => ({ g:ringOf(x), own:i === res.own })).sort((a, b) => b.own - a.own || Math.random() - .5).map(o => Object.assign(spot(o.g, o.own ? 30 : small), { own:o.own }));
+      const crowd = spot(ringOf(res.ce), 34), dots = res.e.map((x, i) => ({ g:ringOf(x), mine:!!(res.mine && res.mine[i]) })).sort(() => Math.random() - .5).map(o => Object.assign(spot(o.g, small), { mine:o.mine }));
       return { crowd, dots };
     }
     function target(res, still) {
       const p = res.pos = res.pos || place(res), an = d => still ? ' style="animation:none"' : ' style="animation-delay:' + d.toFixed(2) + 's"';
       let g = ''; for (let i = 3; i >= 0; i--) g += '<circle r="' + RAD[i] + '" fill="' + RCOL[i] + '" stroke="#fff" stroke-width="4"/>';
       RING.forEach((t, i) => { g += '<text y="' + (38 - RAD[i]) + '" text-anchor="middle" font-size="27" font-weight="700">' + t + '</text>'; });
-      p.dots.forEach((o, i) => { g += '<g transform="translate(' + r1(o.x) + ',' + r1(o.y) + ')"><circle class="d' + (o.own ? ' own' : '') + '" r="' + o.r + '"' + an(.3 + 1.2 * i / p.dots.length) + '/>' + (o.own ? '<text class="ow" y="8" text-anchor="middle" font-size="22" font-weight="800">אתם</text>' : '') + '</g>'; });
+      p.dots.forEach((o, i) => { g += '<g transform="translate(' + r1(o.x) + ',' + r1(o.y) + ')"><circle class="d' + (o.mine ? ' mine' : '') + (o.r < 12 ? ' sm' : '') + '" r="' + o.r + '"' + an(.3 + 1.2 * i / p.dots.length) + '/>' + '</g>'; });
       g += '<g transform="translate(' + r1(p.crowd.x) + ',' + r1(p.crowd.y) + ')"><g class="cr"' + an(2.3) + '><circle r="34"/><text y="9" text-anchor="middle" font-size="25" font-weight="900">' + (res.lab || 'קהל') + '</text></g></g>';
       return '<svg class="wctarget"' + (res.css ? ' style="' + res.css + '"' : '') + ' viewBox="-390 -390 780 780">' + g + '</svg>';
     }
@@ -2938,41 +2938,42 @@ function startHost() {
       Core.screen(Core.header('חוכמת ההמונים', 'שני הניסויים') + '<div class="wcres"><div class="lb">כמה תלמידים דייקו יותר מהקהל?</div><div class="wctiles">' +
         '<div class="wctile"><b>' + a.win.length + '</b>בצנצנת</div><div class="wctile"><b>' + b.win.length + '</b>בפס המתכת</div><div class="wctile hot"><b>' + z + '</b>בשניהם</div></div>' +
         '<div class="sm" style="margin-top:20px">' + n + ' תלמידים ניחשו בשני הניסויים</div><div class="say2">איך אפשר היה לדעת מראש את מי לשאול?</div></div>' +
-        '<div class="ctl" style="top:920px"><button class="btn" data-act="all">הצגת כל הכיתות</button>' + saveBtn() + '<button class="btn sec" data-act="again">כיתה חדשה</button><button class="btn sec" data-act="lobby">ללובי</button></div>',
+        '<div class="ctl" style="top:920px"><button class="btn" data-act="all">כל המשתתפים עד היום</button>' + saveBtn() + '<button class="btn sec" data-act="again">כיתה חדשה</button><button class="btn sec" data-act="lobby">ללובי</button></div>',
         { all: () => general(), save: doSave, lobby: el => leave(el, () => Core.home()), again: el => leave(el, () => { stop(); open(); }) });
       Core.side();
     }
     /* אם הנתונים עוד לא נשמרו, לא יוצאים בלחיצה אחת */
     const leave = (el, fn) => B.saved || !B.rows ? fn() : Core.arm(el, fn, 'לא נשמר! לחצו שוב');
 
-    /* ---------- הקהל הגדול: כל הכיתות על לוח המטרה. כל נקודה היא הקהל של כיתה אחת ---------- */
+    /* ---------- הקהל הגדול על לוח המטרה ----------
+       כולם מנחשים על אותה צנצנת ואותו פס, ולכן כל מי שצורף עד היום הוא קהל אחד. כל נקודה היא משתתף אחד */
     const poolRows = k => B.pool.rows.filter(r => r.task === k && r.t === truth(k));   // רק אותה צנצנת ואותו פס כמו היום
     function general() {
       if (!B.pool) { Core.toast('הנתונים עוד לא נשמרו', 'bad'); return; }
-      const back = '<button class="btn sec" data-act="back">חזרה</button>', cnt = [0, 1].map(k => classes(poolRows(k)).length), n = Math.max(...cnt);
+      const rows = [0, 1].flatMap(poolRows), np = people(rows), back = '<button class="btn sec small" data-act="back">חזרה</button>';
       B.phase = 'gen';
-      if (n < 2) {
-        Core.screen(Core.header('חוכמת ההמונים', 'כל הכיתות') + '<div class="gbwait">' + (n ? 'במאגר יש רק כיתה אחת' : 'המאגר הכללי עוד ריק') + '<small>התצוגה תופיע כשיהיו בו לפחות שתי כיתות שניחשו על אותם מספרים.</small></div><div class="ctl" style="top:920px">' + back + '</div>', { back: () => both() });
+      if (!np) {
+        Core.screen(Core.header('חוכמת ההמונים', 'כל המשתתפים') + '<div class="gbwait">המאגר הכללי עוד ריק<small>התצוגה תופיע אחרי שתצורף הכיתה הראשונה.</small></div><div class="ctl" style="top:940px">' + back + '</div>', { back: () => both() });
         Core.side(); return;
       }
       const still = !!B.gen;
       B.gen = B.gen || [0, 1].map(k => {
-        const rs = poolRows(k), cs = classes(rs); if (cs.length < 2) return null;
-        const e = cs.map(c => crowdErr(rs.filter(r => r.cls === c))), ce = crowdErr(rs), beat = e.filter(x => x > ce + 1e-9).length, N = cs.length;
-        let own = B.join ? cs.indexOf(B.cls) : -1; if (!B.join && B.res[k].n) { own = e.length; e.push(B.res[k].ce); }
-        return { n:e.length, e, ce, own, people:rs.length, lab:'כולם', css:'top:180px;width:640px;height:640px;' + (k ? 'right:auto;left:160px' : 'right:160px'),
-          say:beat === 0 ? 'הקהל הגדול לא דייק יותר מאף כיתה' : beat === N ? 'הקהל הגדול דייק יותר מכל ' + N + ' הכיתות' : 'הקהל הגדול דייק יותר מ־' + beat + ' מתוך ' + N + ' כיתות' };
+        const rs = poolRows(k); if (!rs.length) return null;
+        const e = rs.map(r => Math.abs(err(r.g, r.t))), ce = crowdErr(rs), w = e.filter(x => x < ce - 1e-9).length;
+        return { n:rs.length, e, ce, mine:rs.map(r => B.join && r.cls === B.cls), lab:'כולם', css:'top:180px;width:640px;height:640px;' + (k ? 'right:auto;left:160px' : 'right:160px'),
+          say:w === 0 ? 'אף משתתף לא דייק יותר מהקהל' : w === 1 ? 'רק משתתף אחד מתוך ' + rs.length + ' דייק יותר מהקהל' : w + ' מתוך ' + rs.length + ' משתתפים דייקו יותר מהקהל' };
       });
       if (!still) { const me = B; Core.SND.reveal(); me.simT.push(setTimeout(() => { if (B === me && B.phase === 'gen') Core.SND.win(); }, 2300)); }
-      Core.screen(Core.header('חוכמת ההמונים', 'הקהל הגדול, ' + n + ' כיתות') + B.gen.map((g, k) => {
+      Core.screen(Core.header('חוכמת ההמונים', np + ' משתתפים עד היום') + B.gen.map((g, k) => {
         const side = (k ? 'left' : 'right') + ':60px';
-        return '<div class="wcgh" style="' + side + '">' + (k ? 'פס המתכת' : 'הצנצנת') + '</div>' + (g ? target(g, still) + '<div class="wcgs" style="' + side + '">' + g.say + '<small>' + g.people + ' ניחושים</small></div>' : '<div class="wcgs" style="top:440px;' + side + '">עוד אין שתי כיתות שניחשו על אותו מספר</div>');
-      }).join('') + '<div class="wckey wcgk"><span><i></i>הקהל של כיתה אחת</span><span><i class="on"></i>כל הכיתות יחד</span>' + (B.join ? '' : '<span>הכיתה שלכם מוצגת, אבל לא צורפה</span>') + '</div>' +
-        '<div class="ctl" style="top:940px"><button class="btn small" data-act="graph">איך זה השתנה עם הזמן?</button>' + back.replace('btn sec', 'btn sec small') + '</div>', { graph: () => all(), back: () => both() });
+        return '<div class="wcgh" style="' + side + '">' + (k ? 'פס המתכת' : 'הצנצנת') + '</div>' + (g ? target(g, still) + '<div class="wcgs" style="' + side + '">' + g.say + '</div>' : '<div class="wcgs" style="top:440px;' + side + '">עוד אין ניחושים</div>');
+      }).join('') + '<div class="wckey wcgk"><span><i></i>משתתף אחד</span>' + (B.join ? '<span><i class="me"></i>הכיתה שלכם</span>' : '') + '<span><i class="on"></i>הקהל: כולם יחד</span>' + (B.join ? '' : '<span>הכיתה שלכם לא צורפה</span>') + '</div>' +
+        '<div class="ctl" style="top:940px">' + (classes(rows).length > 1 ? '<button class="btn small" data-act="graph">איך זה השתנה?</button>' : '') + back + '</div>',
+        { graph: () => all(), back: () => both() });
       Core.side();
     }
 
-    /* ---------- כל הכיתות: טעות הקהל המצטבר ---------- */
+    /* ---------- הגרף: כמה הקהל קרוב לתשובה ככל שמצטרפים משתתפים. נקודה אחרי כל כיתה שצורפה ---------- */
     function all() {
       const d = B.pool; if (!d) { Core.toast('הנתונים עוד לא נשמרו', 'bad'); return; }
       B.phase = 'all';
@@ -2980,30 +2981,27 @@ function startHost() {
         // מאחדים רק ניחושים על אותה צנצנת ואותו פס כמו היום
         const rs = d.rows.filter(r => r.task === k && r.cls <= c && r.t === truth(k)); return rs.length ? { i, c, n:rs.length, e:crowdErr(rs) } : null;
       }).filter(Boolean));
-      const back = '<div class="ctl" style="top:920px"><button class="btn sec" data-act="back">חזרה</button></div>';
-      if (cs.length < 2) {
-        Core.screen(Core.header('חוכמת ההמונים', 'כל הכיתות') + '<div class="gbwait">זו הכיתה הראשונה במאגר<small>ההשוואה תופיע אחרי שתשתתף עוד כיתה.</small></div>' + back, { back: () => general() }); return;
-      }
+      const back = '<div class="ctl" style="top:920px"><button class="btn sec" data-act="back">חזרה</button></div>', pr = [0, 1].flatMap(poolRows), cum = cs.map(c => people(pr.filter(r => r.cls <= c)));
+      if (cs.length < 2) { general(); return; }
       const W = 1720, H = 690, L = 200, R = 1230, Tp = 120, Bt = 560, BH = (Bt - Tp) / 4;
-      const X = i => L + (R - L) * i / (cs.length - 1), 
+      const X = i => L + (R - L) * cum[i] / cum[cum.length - 1], 
         // כל טבעת היא פס בגובה שווה. למעלה: קרוב לתשובה
         Y = e => { const k = ringOf(e), a = k ? EDGE[k - 1] : 0, f = k < 3 ? (e - a) / (EDGE[k] - a) : 1 - 40 / Math.max(40, e); return Tp + BH * (k + f); }, col = ['var(--s1)', 'var(--s2)'], nm = ['צנצנת', 'פס מתכת'];
-      let g = '<text x="' + (W - 40) + '" y="62" text-anchor="start" direction="rtl" font-size="40" font-weight="800">כמה הקהל מתקרב לתשובה, ככל שמצטרפות כיתות?</text>';
+      let g = '<text x="' + (W - 40) + '" y="62" text-anchor="start" direction="rtl" font-size="40" font-weight="800">כמה הקהל מתקרב לתשובה, ככל שמצטרפים משתתפים?</text>';
       RING.forEach((t, k) => { g += '<rect x="' + L + '" y="' + (Tp + BH * k) + '" width="' + (R - L) + '" height="' + (BH - 3) + '" fill="' + RCOL[k] + '" opacity=".55"/><text class="ax" x="' + (L - 18) + '" y="' + (Tp + BH * (k + .5) + 9) + '" text-anchor="end">' + t + '</text>'; });
-      const every = Math.ceil(cs.length / 12);
-      cs.forEach((c, i) => { if (i % every === 0 || i === cs.length - 1 && i % every > every / 2) g += '<text class="ax" x="' + X(i) + '" y="' + (Bt + 42) + '" text-anchor="middle">' + (i + 1) + '</text>'; });
-      g += '<text class="ax" x="' + (L + R) / 2 + '" y="' + (Bt + 92) + '" text-anchor="middle">מספר הכיתות שהצטרפו</text>';
+      let lx = 1e9; for (let i = cs.length - 1; i >= 0; i--) if (lx - X(i) > 85) { lx = X(i); g += '<text class="ax" x="' + lx + '" y="' + (Bt + 42) + '" text-anchor="middle">' + cum[i] + '</text>'; }
+      g += '<text class="ax" x="' + (L + R) / 2 + '" y="' + (Bt + 92) + '" text-anchor="middle">מספר המשתתפים</text>';
       ser.forEach((s, k) => { if (s.length > 1) g += '<polyline points="' + s.map(p => X(p.i) + ',' + Y(p.e)).join(' ') + '" fill="none" stroke="' + col[k] + '" stroke-width="5" stroke-linejoin="round"/>'; s.forEach(p => { g += '<circle cx="' + X(p.i) + '" cy="' + Y(p.e) + '" r="9" fill="' + col[k] + '" stroke="var(--card)" stroke-width="3"/>'; }); });
       // תוויות בקצה, עם מרווח מינימלי כדי שלא יעלו זו על זו
       const ends = ser.map((s, k) => s.length ? { k, y:Y(s[s.length - 1].e), p:s[s.length - 1] } : null).filter(Boolean).sort((a, b) => a.y - b.y);
       if (ends.length === 2 && ends[1].y - ends[0].y < 96) { const m = Math.max(Tp + 48, Math.min(Bt - 60, (ends[0].y + ends[1].y) / 2)); ends[0].y = m - 48; ends[1].y = m + 48; }
       ends.forEach(o => { g += '<circle cx="' + (R + 46) + '" cy="' + (o.y - 8) + '" r="11" fill="' + col[o.k] + '"/><text x="' + (W - 40) + '" y="' + (o.y + 2) + '" text-anchor="start" direction="rtl" font-size="32" font-weight="800">' + nm[o.k] + ': ' + RING[ringOf(o.p.e)] + '</text><text class="ax" x="' + (W - 40) + '" y="' + (o.y + 36) + '" text-anchor="start" direction="rtl">' + o.p.n + ' ניחושים</text>'; });
-      Core.screen(Core.header('חוכמת ההמונים', 'כל הכיתות') + '<svg class="wcchart" id="wcSvg" viewBox="0 0 ' + W + ' ' + H + '" direction="ltr">' + g + '</svg><div class="wctip" id="wcTip"></div>' +
+      Core.screen(Core.header('חוכמת ההמונים', 'כל המשתתפים') + '<svg class="wcchart" id="wcSvg" viewBox="0 0 ' + W + ' ' + H + '" direction="ltr">' + g + '</svg><div class="wctip" id="wcTip"></div>' +
         '<div class="gbsub" style="top:840px">הכיתה שלכם לבדה' + (B.join ? '' : ' (לא צורפה)') + ': צנצנת ' + (B.res[0].n ? RING[ringOf(B.res[0].ce)] : '-') + ', פס ' + (B.res[1].n ? RING[ringOf(B.res[1].ce)] : '-') + '</div>' + back, { back: () => general() });
       const svg = $('wcSvg'), tip = $('wcTip');
       svg.addEventListener('pointermove', e => {
-        const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, i = Math.max(0, Math.min(cs.length - 1, Math.round((x - L) / (R - L) * (cs.length - 1))));
-        tip.innerHTML = '<b>' + (i + 1) + ' כיתות</b>' + ser.map((s, k) => { const p = s.find(q => q.i === i); return p ? '<br>' + nm[k] + ': ' + RING[ringOf(p.e)] + ' (' + p.n + ' ניחושים)' : ''; }).join('');
+        const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, i = cs.reduce((m, _, j) => Math.abs(X(j) - x) < Math.abs(X(m) - x) ? j : m, 0);
+        tip.innerHTML = '<b>' + cum[i] + ' משתתפים</b>' + ser.map((s, k) => { const p = s.find(q => q.i === i); return p ? '<br>' + nm[k] + ': ' + RING[ringOf(p.e)] : ''; }).join('');
         tip.style.display = 'block'; tip.style.left = Math.min(1500, 100 + X(i) + 20) + 'px'; tip.style.top = '270px';
       });
       svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
