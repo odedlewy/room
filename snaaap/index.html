@@ -443,6 +443,8 @@ body.wc .toast{top:14px;font-size:30px;padding:18px 34px;box-shadow:0 0 0 3px rg
 .wcgh,.wcgs{position:absolute;width:840px;text-align:center;font-weight:800}
 .wcgh{top:122px;font-size:42px}.wcgs{top:826px;font-size:36px}.wcgs small{display:block;font-size:27px;font-weight:500;color:var(--mut)}
 .wcgk{position:absolute;top:966px;right:60px;margin:0;gap:30px;font-size:26px}
+/* אותו לוח לפי ביטחון: כהה = בטוח, לבן = מהסס, אפור = באמצע */
+.wctarget .hi,.wckey i.hi{fill:var(--ink);background:var(--ink)}.wctarget .md,.wckey i.md{fill:#8b9ab3;background:#8b9ab3;stroke:#66768f;border-color:#66768f}.wctarget .none{opacity:.25}
 /* טלפון */
 .wcu{font-size:19px;color:var(--mut);font-weight:600}
 .wcconf{display:flex;gap:8px;direction:rtl}
@@ -540,7 +542,7 @@ const fmt = n => Number(n || 0).toLocaleString('he-IL');
 const GIB_BANK_FILE = 'מאגר שאלות גיבוש.xlsx';
 /* חוכמת ההמונים: כל קובץ שמתחיל בשם הזה הוא מאגר נתונים ולא שאלון */
 const CROWD_PREFIX = 'מאגר חוכמת ההמונים';
-/* true רק בגרסה לבדיקה שהדף שבאינטרנט עוד לא מכיר: הטלפונים נכנסים אז רק דרך המחשב */
+/* גרסה לבדיקה: הטלפונים נכנסים רק דרך המחשב הזה, כי הדף שבאינטרנט עוד לא מכיר את הפעילות החדשה */
 const TEST_BUILD = false;
 /* מאגר שאלות ההיכרות המובנה (אותו תוכן כמו בקובץ שבתיקיית השאלונים) */
 const GIB_BANK = [
@@ -2649,7 +2651,7 @@ function startHost() {
      אם השתתפו תלמידים מדומים (מקש T), הכול נשמר בקובץ בדיקה נפרד.
      לפני החשיפה המורה בוחר אם לצרף את הכיתה למאגר הכללי. כיתה שלא צורפה נשמרת בקובץ נפרד.
      השאלה מופיעה לפני התוצאות בכוונה: אחרת היו נשארות בחוץ דווקא כיתות שבהן הקהל נכשל.
-     שלבים: setup → gender → ask (0,1) → join → res (0,1) → both → gen (כל המשתתפים) → all (הגרף)
+     שלבים: setup → gender → ask (0,1) → join → res (0,1) → both → gen (כל המשתתפים, ואותו לוח לפי ביטחון) → all (הגרף)
      ============================================================ */
   const CROWD = (() => {
     const TH = 'wc', FILE = CROWD_PREFIX + '.xlsx', MIN_N = 30, LSK = 'snaaap-crowd:';
@@ -2910,15 +2912,15 @@ function startHost() {
         }
         best = best || { x:0, y:(lo + hi) / 2, r:rad }; put.push(best); return best;
       };
-      const crowd = spot(ringOf(res.ce), 34), dots = res.e.map((x, i) => ({ g:ringOf(x), mine:!!(res.mine && res.mine[i]) })).sort(() => Math.random() - .5).map(o => Object.assign(spot(o.g, small), { mine:o.mine }));
+      const crowd = spot(ringOf(res.ce), 34), dots = res.e.map((x, i) => ({ g:ringOf(x), mine:!!(res.mine && res.mine[i]), lv:res.lv && res.lv[i] })).sort(() => Math.random() - .5).map(o => Object.assign(spot(o.g, small), { mine:o.mine, lv:o.lv }));
       return { crowd, dots };
     }
     function target(res, still) {
       const p = res.pos = res.pos || place(res), an = d => still ? ' style="animation:none"' : ' style="animation-delay:' + d.toFixed(2) + 's"';
       let g = ''; for (let i = 3; i >= 0; i--) g += '<circle r="' + RAD[i] + '" fill="' + RCOL[i] + '" stroke="#fff" stroke-width="4"/>';
       RING.forEach((t, i) => { g += '<text y="' + (38 - RAD[i]) + '" text-anchor="middle" font-size="27" font-weight="700">' + t + '</text>'; });
-      p.dots.forEach((o, i) => { g += '<g transform="translate(' + r1(o.x) + ',' + r1(o.y) + ')"><circle class="d' + (o.mine ? ' mine' : '') + (o.r < 12 ? ' sm' : '') + '" r="' + o.r + '"' + an(.3 + 1.2 * i / p.dots.length) + '/>' + '</g>'; });
-      g += '<g transform="translate(' + r1(p.crowd.x) + ',' + r1(p.crowd.y) + ')"><g class="cr"' + an(2.3) + '><circle r="34"/><text y="9" text-anchor="middle" font-size="25" font-weight="900">' + (res.lab || 'קהל') + '</text></g></g>';
+      p.dots.forEach((o, i) => { g += '<g transform="translate(' + r1(o.x) + ',' + r1(o.y) + ')"><circle class="d' + (res.conf ? ' ' + (o.lv || 'none') : o.mine ? ' mine' : '') + (o.r < 12 ? ' sm' : '') + '" r="' + o.r + '"' + an(.3 + 1.2 * i / p.dots.length) + '/>' + '</g>'; });
+      if (!res.conf) g += '<g transform="translate(' + r1(p.crowd.x) + ',' + r1(p.crowd.y) + ')"><g class="cr"' + an(2.3) + '><circle r="34"/><text y="9" text-anchor="middle" font-size="25" font-weight="900">' + (res.lab || 'קהל') + '</text></g></g>';
       return '<svg class="wctarget"' + (res.css ? ' style="' + res.css + '"' : '') + ' viewBox="-390 -390 780 780">' + g + '</svg>';
     }
     function showRes(k, still) {
@@ -2947,8 +2949,27 @@ function startHost() {
 
     /* ---------- הקהל הגדול על לוח המטרה ----------
        כולם מנחשים על אותה צנצנת ואותו פס, ולכן כל מי שצורף עד היום הוא קהל אחד. כל נקודה היא משתתף אחד */
+    /* האם הבטוחים צדקו? משווים בין מי שסימן 4 או 5 לבין מי שסימן 1 או 2, ורק על כל המשתתפים יחד.
+       אומרים שיש הבדל רק אם מבחן מאן-ויטני על גודל הטעות עובר סף מחמיר (כ-1% סיכוי שההבדל מקרי),
+       כי בודקים שני ניסויים, וחוזרים ובודקים אחרי כל כיתה. בנוסף, המניין שמוצג חייב להצביע לאותו כיוון */
+    const CONF_N = 50, CONF_G = 10, CONF_Z = 2.58;
+    const level = c => c >= 4 && c <= 5 ? 'hi' : c === 3 ? 'md' : c >= 1 && c <= 2 ? 'lo' : '';
+    function mwz(a, b) {   // חיובי: הטעויות של a קטנות יותר
+      const all = a.map(x => [x, 1]).concat(b.map(x => [x, 0])).sort((x, y) => x[0] - y[0]), n = all.length; let R = 0, T = 0;
+      for (let i = 0; i < n;) { let j = i; while (j < n && all[j][0] === all[i][0]) j++; const t = j - i; T += t * t * t - t; for (let q = i; q < j; q++) if (all[q][1]) R += (i + j + 1) / 2; i = j; }
+      const v = a.length * b.length / 12 * (n + 1 - T / (n * (n - 1)));
+      return v > 0 ? (a.length * (n + 1) / 2 - R) / Math.sqrt(v) : 0;
+    }
+    function confSay(g) {
+      const of = l => g.e.filter((_, i) => g.lv[i] === l), hi = of('hi'), lo = of('lo'), near = a => a.filter(x => ringOf(x) < 2).length;
+      if (g.n < CONF_N) return ['עוד מוקדם לדעת', 'יש ' + g.n + ' ניחושים, וצריך לפחות ' + CONF_N];
+      if (Math.min(hi.length, lo.length) < CONF_G) return ['עוד אי אפשר להשוות', 'בטוחים: ' + hi.length + ', מהססים: ' + lo.length + '. צריך לפחות ' + CONF_G + ' מכל סוג'];
+      const z = mwz(hi, lo), d = near(hi) / hi.length - near(lo) / lo.length, a = near(hi), b = near(lo);
+      return [z >= CONF_Z && d > 0 ? 'הבטוחים היו קרובים יותר לתשובה' : z <= -CONF_Z && d < 0 ? 'המהססים היו קרובים יותר לתשובה' : 'אין הבדל ברור בין הבטוחים למהססים',
+        'בשתי הטבעות הפנימיות: ' + a + ' מתוך ' + hi.length + ' בטוחים, ' + b + ' מתוך ' + lo.length + ' מהססים'];
+    }
     const poolRows = k => B.pool.rows.filter(r => r.task === k && r.t === truth(k));   // רק אותה צנצנת ואותו פס כמו היום
-    function general() {
+    function general(conf) {
       if (!B.pool) { Core.toast('הנתונים עוד לא נשמרו', 'bad'); return; }
       const rows = [0, 1].flatMap(poolRows), np = people(rows), back = '<button class="btn sec small" data-act="back">חזרה</button>';
       B.phase = 'gen';
@@ -2956,20 +2977,22 @@ function startHost() {
         Core.screen(Core.header('חוכמת ההמונים', 'כל המשתתפים') + '<div class="gbwait">המאגר הכללי עוד ריק<small>התצוגה תופיע אחרי שתצורף הכיתה הראשונה.</small></div><div class="ctl" style="top:940px">' + back + '</div>', { back: () => both() });
         Core.side(); return;
       }
+      if (conf && np < CONF_N) { Core.toast('השאלה נפתחת מ-' + CONF_N + ' משתתפים. עד היום: ' + np, 'bad'); return; }
+      B.conf = !!conf;
       const still = !!B.gen;
       B.gen = B.gen || [0, 1].map(k => {
         const rs = poolRows(k); if (!rs.length) return null;
         const e = rs.map(r => Math.abs(err(r.g, r.t))), ce = crowdErr(rs), w = e.filter(x => x < ce - 1e-9).length;
-        return { n:rs.length, e, ce, mine:rs.map(r => B.join && r.cls === B.cls), lab:'כולם', css:'top:180px;width:640px;height:640px;' + (k ? 'right:auto;left:160px' : 'right:160px'),
+        return { n:rs.length, e, ce, lv:rs.map(r => level(r.c)), mine:rs.map(r => B.join && r.cls === B.cls), lab:'כולם', css:'top:180px;width:640px;height:640px;' + (k ? 'right:auto;left:160px' : 'right:160px'),
           say:w === 0 ? 'אף משתתף לא דייק יותר מהקהל' : w === 1 ? 'רק משתתף אחד מתוך ' + rs.length + ' דייק יותר מהקהל' : w + ' מתוך ' + rs.length + ' משתתפים דייקו יותר מהקהל' };
       });
       if (!still) { const me = B; Core.SND.reveal(); me.simT.push(setTimeout(() => { if (B === me && B.phase === 'gen') Core.SND.win(); }, 2300)); }
-      Core.screen(Core.header('חוכמת ההמונים', np + ' משתתפים עד היום') + B.gen.map((g, k) => {
+      Core.screen(Core.header('חוכמת ההמונים', B.conf ? 'האם הבטוחים צדקו?' : np + ' משתתפים עד היום') + B.gen.map((g, k) => {
         const side = (k ? 'left' : 'right') + ':60px';
-        return '<div class="wcgh" style="' + side + '">' + (k ? 'פס המתכת' : 'הצנצנת') + '</div>' + (g ? target(g, still) + '<div class="wcgs" style="' + side + '">' + g.say + '</div>' : '<div class="wcgs" style="top:440px;' + side + '">עוד אין ניחושים</div>');
-      }).join('') + '<div class="wckey wcgk"><span><i></i>משתתף אחד</span>' + (B.join ? '<span><i class="me"></i>הכיתה שלכם</span>' : '') + '<span><i class="on"></i>הקהל: כולם יחד</span>' + (B.join ? '' : '<span>הכיתה שלכם לא צורפה</span>') + '</div>' +
-        '<div class="ctl" style="top:940px">' + (classes(rows).length > 1 ? '<button class="btn small" data-act="graph">איך זה השתנה?</button>' : '') + back + '</div>',
-        { graph: () => all(), back: () => both() });
+        return '<div class="wcgh" style="' + side + '">' + (k ? 'פס המתכת' : 'הצנצנת') + '</div>' + (g ? target(Object.assign(g, { conf:B.conf }), still) + '<div class="wcgs" style="' + side + '">' + (B.conf ? confSay(g).join('<small>') + '</small>' : g.say) + '</div>' : '<div class="wcgs" style="top:440px;' + side + '">עוד אין ניחושים</div>');
+      }).join('') + (B.conf ? '<div class="wckey wcgk"><span><i class="hi"></i>בטוחים (4 או 5)</span><span><i class="md"></i>באמצע (3)</span><span><i></i>מהססים (1 או 2)</span></div>' : '<div class="wckey wcgk"><span><i></i>משתתף אחד</span>' + (B.join ? '<span><i class="me"></i>הכיתה שלכם</span>' : '') + '<span><i class="on"></i>הקהל: כולם יחד</span>' + (B.join ? '' : '<span>הכיתה שלכם לא צורפה</span>') + '</div>') +
+        '<div class="ctl" style="top:940px">' + (B.conf ? '' : '<button class="btn small' + (np < CONF_N ? ' sec' : '') + '" data-act="conf">האם הבטוחים צדקו?</button>') + (classes(rows).length > 1 ? '<button class="btn small" data-act="graph">איך זה השתנה?</button>' : '') + back + '</div>',
+        { graph: () => all(), conf: () => general(true), back: () => B.conf ? general() : both() });
       Core.side();
     }
 
@@ -2997,7 +3020,7 @@ function startHost() {
       if (ends.length === 2 && ends[1].y - ends[0].y < 96) { const m = Math.max(Tp + 48, Math.min(Bt - 60, (ends[0].y + ends[1].y) / 2)); ends[0].y = m - 48; ends[1].y = m + 48; }
       ends.forEach(o => { g += '<circle cx="' + (R + 46) + '" cy="' + (o.y - 8) + '" r="11" fill="' + col[o.k] + '"/><text x="' + (W - 40) + '" y="' + (o.y + 2) + '" text-anchor="start" direction="rtl" font-size="32" font-weight="800">' + nm[o.k] + ': ' + RING[ringOf(o.p.e)] + '</text><text class="ax" x="' + (W - 40) + '" y="' + (o.y + 36) + '" text-anchor="start" direction="rtl">' + o.p.n + ' ניחושים</text>'; });
       Core.screen(Core.header('חוכמת ההמונים', 'כל המשתתפים') + '<svg class="wcchart" id="wcSvg" viewBox="0 0 ' + W + ' ' + H + '" direction="ltr">' + g + '</svg><div class="wctip" id="wcTip"></div>' +
-        '<div class="gbsub" style="top:840px">הכיתה שלכם לבדה' + (B.join ? '' : ' (לא צורפה)') + ': צנצנת ' + (B.res[0].n ? RING[ringOf(B.res[0].ce)] : '-') + ', פס ' + (B.res[1].n ? RING[ringOf(B.res[1].ce)] : '-') + '</div>' + back, { back: () => general() });
+        '<div class="gbsub" style="top:840px">הכיתה שלכם לבדה' + (B.join ? '' : ' (לא צורפה)') + ': צנצנת ' + (B.res[0].n ? RING[ringOf(B.res[0].ce)] : '-') + ', פס ' + (B.res[1].n ? RING[ringOf(B.res[1].ce)] : '-') + '</div>' + back, { back: () => general(B.conf) });
       const svg = $('wcSvg'), tip = $('wcTip');
       svg.addEventListener('pointermove', e => {
         const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, i = cs.reduce((m, _, j) => Math.abs(X(j) - x) < Math.abs(X(m) - x) ? j : m, 0);
@@ -3039,7 +3062,7 @@ function startHost() {
       } else if (B.phase === 'res') { if (B.k) both(); else showRes(1); }
       else if (B.phase === 'join') Core.toast('בחרו אם לצרף את הכיתה', 'bad');
       else if (B.phase === 'both') general();
-      else if (B.phase === 'gen') { if ($('main').querySelector('[data-act=graph]')) all(); }
+      else if (B.phase === 'gen') { if (!B.conf && B.pool && people([0, 1].flatMap(poolRows)) >= CONF_N) general(true); else if ($('main').querySelector('[data-act=graph]')) all(); }
     }
     function sideBoard() {
       if (!B || !B.res || B.phase === 'join') return '<h2>חוכמת ההמונים</h2><div class="wcside">כל אחד מנחש לבד<small>בלי לומר מספרים בקול</small></div>';
