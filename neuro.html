@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- מיון נוירולוגי · דף הטלפון · © 2026 עודד לוי · כל הזכויות שמורות -->
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="author" content="© 2026 עודד לוי · כל הזכויות שמורות"><title>התייעצות · מיון נוירולוגי</title>
+<meta name="author" content="© 2026 עודד לוי · כל הזכויות שמורות"><title>כל דקה חשובה · התייעצות</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@ably/pubsub-device@3.2.0/dist/cdn/ably.min.js"></script>
 <style>
@@ -20,7 +20,7 @@ label{display:block;font-size:18px;margin:16px 0 8px}#code{width:100%;font-size:
 .m{max-width:84%;padding:10px 14px;border-radius:16px;font-size:18px;line-height:1.4}.me{align-self:flex-start;background:#c9ecd9;border-top-right-radius:4px}.they{align-self:flex-end;background:#fff;border-top-left-radius:4px}.note{align-self:center;text-align:center;color:#46687c;font-size:17px;max-width:92%}
 #qs{padding:12px;background:#f9fdfd;display:grid;gap:8px;padding-bottom:max(12px,env(safe-area-inset-bottom))}#qs button{font-size:18px;font-weight:600;padding:13px 14px;text-align:right;border:0;border-radius:14px;background:#d3e8f0;color:#123a52}#qs button:disabled{opacity:.35}#left{font-size:15px;color:#0a6b79;text-align:center}
 </style></head><body>
-<div id="join"><h1>התייעצות עם מומחים</h1><label>הקוד שעל הקיר</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off"><label>איזה צוות אתם?</label>
+<div id="join"><div style="text-align:center;font-size:18px;color:#46687c">כל דקה חשובה · מיון נוירולוגי</div><h1>התייעצות עם מומחים</h1><label>הקוד שעל הקיר</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off"><label>איזה צוות אתם?</label>
 <div class="tm" id="tm"><button data-t="0" style="--c:#0a7d93">צוות א׳</button><button data-t="1" style="--c:#c24a18">צוות ב׳</button><button data-t="2" style="--c:#6d45bd">צוות ג׳</button></div>
 <button id="go">מתחברים</button><div id="err"></div><div style="text-align:center;font-size:13px;opacity:.45;margin-top:24px">© 2026 עודד לוי · כל הזכויות שמורות</div></div>
 <div id="app" class="hid"><div id="top"><b id="ti"></b><span><i id="led"></i><span id="me"></span></span></div><div id="tabs"></div><div id="log"></div><div id="qs"></div></div>
