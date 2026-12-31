@@ -13,7 +13,7 @@ label{display:block;font-size:18px;margin:16px 0 8px}#code{width:100%;font-size:
 #go{width:100%;margin-top:22px;font-size:24px;font-weight:800;padding:16px;border:0;border-radius:14px;background:#0b7a89;color:#fff}#err{min-height:28px;margin-top:12px;text-align:center;color:#c22d2d;font-size:17px}
 #app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 #top{padding:12px 16px;background:#f9fdfd;border-bottom:4px solid var(--c,#0a6b79);display:flex;justify-content:space-between;align-items:center;gap:10px}#top b{font-size:19px}#top span{font-size:15px;opacity:.85}
-#led{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e04848;margin-left:6px}#led.on{background:#3fbf7f}
+#led,#led2{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e04848;margin-left:6px}#led.on,#led2.on{background:#3fbf7f}
 #tabs{display:flex;background:#f9fdfd}#tabs button{flex:1;padding:13px 4px;font-size:17px;font-weight:600;border:0;background:transparent;color:#46687c;border-bottom:4px solid transparent}#tabs button.sel{color:#0a6b79;border-color:#0a6b79}
 #log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#e3f0f3}
 .av{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 20%;vertical-align:middle;margin-left:8px}#tabs button{display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:16px}#tabs .av{width:36px;height:36px}.big{width:104px;height:104px;display:block;margin:4px auto 8px;border:3px solid #0a6b79}
@@ -24,6 +24,16 @@ label{display:block;font-size:18px;margin:16px 0 8px}#code{width:100%;font-size:
 .kt .kb{display:block;width:100%;margin-top:12px;border:0;border-radius:16px;background:#0b7a89;color:#fff;font:800 var(--kf,22px) Heebo,Arial,sans-serif;padding:.7em .4em;touch-action:none}.kt .kb.dn{background:#e59a1c;color:#1b2944}.kt .k2{display:flex;gap:12px}
 .kt .ka{background:#d3e8f0;color:#123a52;font-weight:600;text-align:right;padding:.55em .8em}.kt .ka.dn{background:#9cc2d0}.kt .kq{background:#fff;color:#16324a;border-radius:4px 18px 18px 18px;padding:.5em .8em;margin:6px 0 0 9%;font-size:calc(var(--kf,22px)*.92);line-height:1.35;min-height:2.3em}.kt .kin{animation:kin .35s}@keyframes kin{from{opacity:0;transform:translateY(-8px)}}
 .kt .kz{display:flex;align-items:center;gap:14px;margin:22px 0 14px;font-size:var(--kf,20px);color:inherit}.kt .kz div{flex:1;height:26px;border-radius:13px;background:#0d2233;overflow:hidden}.kt .kz b{display:block;height:100%;width:5%;background:linear-gradient(90deg,#d8433b,#f2a93a 60%,#3fbf7f)}
+
+#tsw{display:block;margin:26px auto 0;border:0;background:transparent;color:#0a6b79;font-size:18px;font-weight:600;text-decoration:underline;padding:10px 16px}#tcode{width:100%;font-size:30px;text-align:center;letter-spacing:8px;padding:12px;border:2px solid #a9ccd6;border-radius:14px;color:#16324a;background:#fff}
+#old .bx1{margin-top:16px;background:#fff;border-radius:16px;padding:14px 16px;font-size:17px;line-height:1.4}
+.tb{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:19px;font-weight:800;background:#0b7a89;color:#fff;margin-top:10px}.tb.s{background:#d3e8f0;color:#123a52}.tb.l{background:transparent;color:#46687c;font-weight:600;text-decoration:underline}
+#tch{position:fixed;inset:0;background:#e3f0f3;display:flex;flex-direction:column}#tch header{background:#f9fdfd;border-bottom:4px solid #0a6b79;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}#tch header b{font-size:21px;display:block}#tch header span{font-size:15px;color:#46687c}
+#tch .sc{flex:1;overflow:auto;padding:12px 14px;width:100%;max-width:640px;margin:0 auto}#tch .ft{background:#f9fdfd;padding:10px 14px max(12px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}#tch .ft .tb{margin:0;max-width:300px}
+.tq{background:#fff;border-radius:14px;border-right:9px solid var(--c);padding:9px 14px;margin-bottom:9px;font-size:17px;line-height:1.35}.tq b{font-size:18px;color:var(--c)}.tq .al{display:inline-block;margin-top:4px;padding:3px 12px;border-radius:12px;font-weight:800;font-size:16px;background:#fde8c4;color:#7a4700}.tq .al.r{background:#c22d2d;color:#fff}.tq small{color:#46687c;font-size:14px}
+#tch h3{font-size:18px;color:#0a6b79;margin:16px 2px 8px}.tr{background:#fff;border-radius:12px;border-right:6px solid #9db8c2;padding:8px 13px;margin-bottom:7px;font-size:16.5px;line-height:1.35}.tr.g{border-color:#2fa866}.tr.r{border-color:#d8433b}.tr.o{border-color:#e59a1c}.tr small{display:block;color:#46687c;font-size:14px}.tr p{margin:2px 0 0;color:#8e2424}.tr.g p,.tr.n p{color:#46687c}
+#tch .dlg{position:absolute;inset:0;background:rgba(16,41,58,.7);display:flex;align-items:center;justify-content:center;padding:18px}#tch .dlg>div{background:#fff;border-radius:20px;padding:22px 20px;width:100%;max-width:420px;text-align:center;font-size:18px;line-height:1.45}#tch .dlg h2{margin:0 0 8px;font-size:25px;color:#0a6b79}
+#tch .pv{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column}#tch .pv iframe{flex:1;border:0;width:100%}#tch .pv .tb{margin:0;border-radius:0}
 
 #ov{position:fixed;inset:0;z-index:9;background:#10293a;color:#fff;overflow:auto}#ov .in{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:20px 18px max(20px,env(safe-area-inset-bottom))}
 #ov h2{margin:4px 0 6px;font-size:25px;text-align:center}#ov p{font-size:18px;line-height:1.4;margin:8px 0;text-align:center}#ov .c{width:130px;height:130px;border-radius:50%;margin:9vh auto 20px;background:#2f7f92;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:800}#ov .c.r{animation:pr 1s infinite}@keyframes pr{0%{box-shadow:0 0 0 0 rgba(120,220,235,.6)}100%{box-shadow:0 0 0 38px rgba(120,220,235,0)}}
@@ -37,10 +47,10 @@ label{display:block;font-size:18px;margin:16px 0 8px}#code{width:100%;font-size:
 #ov .ab{background:#e8c15a;color:#1b2944;font-size:16px;font-weight:800;text-align:center;border-radius:12px;padding:8px 10px;margin:0 0 12px;position:sticky;top:8px;z-index:2}#ov .ab.o{background:#bcd3dc}#ov .bx{align-self:stretch;background:#c22d2d;color:#fff;border-radius:16px;padding:13px 16px;font-size:20px;font-weight:600;line-height:1.4;margin:8px 0}#ov .bw{font-size:17px;line-height:1.4;margin:4px 6px 12px;color:#cfe3ea}
 #mis{width:100%;border:0;background:#f4bd45;color:#1b2944;font-size:18px;font-weight:800;padding:12px}
 </style></head><body>
-<div id="join"><div style="text-align:center;font-size:18px;color:#46687c">כל דקה חשובה · מיון נוירולוגי</div><h1>הטלפון של הצוות</h1><label>הקוד שעל הקיר</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off"><label>איזה צוות אתם?</label>
-<div class="tm" id="tm"><button data-t="0" style="--c:#0a7d93">צוות א׳</button><button data-t="1" style="--c:#c24a18">צוות ב׳</button><button data-t="2" style="--c:#6d45bd">צוות ג׳</button></div>
-<button id="go">מתחברים</button><div id="err"></div><div style="text-align:center;font-size:13px;opacity:.45;margin-top:24px">© 2026 עודד לוי · כל הזכויות שמורות</div></div>
-<div id="app" class="hid"><div id="top"><b id="ti"></b><span><i id="led"></i><span id="me"></span></span></div><button id="mis" class="hid"></button><div id="tabs"></div><div id="log"></div><div id="qs"></div></div><div id="ov" class="hid"></div>
+<div id="join"><div style="text-align:center;font-size:18px;color:#46687c">כל דקה חשובה · מיון נוירולוגי</div><h1>הטלפון של הצוות</h1><label>הקוד שעל הקיר</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off"><div id="stu"><label>איזה צוות אתם?</label>
+<div class="tm" id="tm"><button data-t="0" style="--c:#0a7d93">צוות א׳</button><button data-t="1" style="--c:#c24a18">צוות ב׳</button><button data-t="2" style="--c:#6d45bd">צוות ג׳</button></div></div><div id="tcb" class="hid"><label>קוד המורה (מופיע בחוברת)</label><input id="tcode" inputmode="numeric" maxlength="5" autocomplete="off"></div>
+<button id="go">מתחברים</button><div id="err"></div><button id="tsw">כניסת מורה</button><div id="old"></div><div style="text-align:center;font-size:13px;opacity:.45;margin-top:24px">© 2026 עודד לוי · כל הזכויות שמורות</div></div>
+<div id="app" class="hid"><div id="top"><b id="ti"></b><span><i id="led"></i><span id="me"></span></span></div><button id="mis" class="hid"></button><div id="tabs"></div><div id="log"></div><div id="qs"></div></div><div id="ov" class="hid"></div><div id="tch" class="hid"></div>
 <script>
 /* מיון נוירולוגי · דף הטלפון · © 2026 עודד לוי · כל הזכויות שמורות */
 'use strict';
@@ -113,7 +123,7 @@ let team=st.get('ne-team')==null?-1:+st.get('ne-team'),T=null,joined=false,cur='
 $('code').value=Q.get('c')||'';const mark=()=>document.querySelectorAll('#tm button').forEach(b=>b.classList.toggle('sel',+b.dataset.t===team));mark();
 $('tm').onclick=e=>{const b=e.target.closest('button');if(b){team=+b.dataset.t;mark();}};
 function make(code,h){
- if(LOCAL){const bc=new BroadcastChannel('neuro-'+code);bc.onmessage=e=>{const m=e.data;if(m&&m.to===pid)h.msg(m.d);};setTimeout(h.open,30);return{send:d=>bc.postMessage({to:'host',from:pid,d})};}
+ if(LOCAL){const bc=new BroadcastChannel('neuro-'+code);bc.onmessage=e=>{const m=e.data;if(m&&m.to===pid)h.msg(m.d);};setTimeout(h.open,30);return{close:()=>bc.close(),send:d=>bc.postMessage({to:'host',from:pid,d})};}
  if(typeof AblyPubSub==='undefined'){h.err('אין חיבור לאינטרנט. רעננו את הדף.');return null;}
  const rt=AblyPubSub.createClient({key:ABLY_KEY,clientId:pid,echoMessages:false,disconnectedRetryTimeout:3000}),base='game:n'+code;
  const main=rt.channels.get(base),mine=rt.channels.get(base+':p:'+pid),pres=rt.channels.get(base+':presence');let ok=false;
@@ -121,10 +131,85 @@ function make(code,h){
  rt.connection.on(s=>h.state(s.current));
  rt.connection.once('connected',async()=>{try{const mem=await pres.presence.get();if(!mem.some(m=>m.data&&m.data.host)){clearTimeout(tm);rt.close();h.err('לא מצאתי פעילות עם הקוד הזה. בדקו את הקוד שעל הקיר.');return;}
   await mine.subscribe('m',m=>h.msg(m.data));await pres.presence.enter({});ok=true;clearTimeout(tm);h.open();}catch(_){clearTimeout(tm);h.err('שגיאת חיבור. נסו שוב.');}});
- return{send:d=>main.publish('up',d).catch(()=>{})};}
-const hello=()=>T&&T.send({t:'join',team});
+ return{close:()=>{clearTimeout(tm);rt.close();},send:d=>main.publish('up',d).catch(()=>{})};}
+// ---------- טלפון המורה: עדכונים חיים ויומן לשמירה. הקוד נבדק בקיר, ולא כאן ----------
+let teach=false,tk='',tC='',tOn=false,tW=0,tAsk='',tUI='',tMsg='';
+const SHN=['משמרת בוקר','משמרת צהריים','משמרת לילה'];
+const JK='ne-journal',ls={get(){try{return JSON.parse(localStorage.getItem(JK))}catch(_){return null}},set(v){try{localStorage.setItem(JK,JSON.stringify(v))}catch(_){}}};
+let JL={g:'',d:0,e:[],p:{},top:[],v:null};
+const tHello=()=>({t:'teach',k:tk,g:JL.g,f:JL.e.length});
+const tm2=s=>(s/60|0)+':'+String(s%60).padStart(2,'0');
+function tErr(m){$('err').textContent=m;$('go').disabled=false;}
+$('tsw').onclick=()=>{teach=!teach;$('stu').classList.toggle('hid',teach);$('tcb').classList.toggle('hid',!teach);$('tsw').textContent=teach?'חזרה לכניסת צוות':'כניסת מורה';$('err').textContent='';if(teach&&!$('tcode').value)$('tcode').value=st.get('ne-tk')||'';};
+function tGo(c){tk=$('tcode').value.trim();if(!/^\d{5}$/.test(tk)){tErr('הקלידו את 5 הספרות של קוד המורה');return;}$('err').textContent='מתחברים…';$('go').disabled=true;awake();
+ clearTimeout(tW);const wait=()=>{tW=setTimeout(()=>{if(!tOn)tErr('הקיר לא ענה. נסו שוב.');},9000);};
+ if(T&&tC===c){hello();wait();return;}if(T)T.close();tC=c;T=make(c,{open(){hello();wait();},state(s){if(tOn){$('led2')&&$('led2').classList.toggle('on',s==='connected');if(s==='connected')hello();}},err(m){if(tOn)return;T=null;tC='';clearTimeout(tW);tErr(m);},msg:tMsgIn});if(!T)tC='';}
+let tSv=0;const tKeep=()=>{clearTimeout(tSv);tSv=setTimeout(()=>ls.set(JL),400);};
+function tMsgIn(m){if(!m)return;
+ if(m.t==='no'){clearTimeout(tW);if(!tOn)tErr(m.w?'יותר מדי ניסיונות. נסו שוב בעוד '+m.w+' שניות.':'קוד המורה לא נכון. הוא מופיע בחוברת.');return;}
+ if(m.t==='tok'){clearTimeout(tW);if(JL.g!==m.g)JL={g:m.g,d:m.d,e:[],p:{},top:[],v:null};if(!tOn){tOn=true;joined=true;st.set('ne-tk',tk);$('join').classList.add('hid');$('tch').classList.remove('hid');}tDraw();return;}
+ if(!tOn||m.g!==JL.g)return;
+ if(m.t==='tl'){if(m.f>JL.e.length){hello();return;}JL.e=JL.e.slice(0,m.f).concat(m.e);}
+ else if(m.t==='tp')m.p.forEach(p=>JL.p[p.i]=p);
+ else if(m.t==='tv'){JL.v=m.v;JL.top=m.top;if(m.v.md==='end'&&tAsk!==JL.g){tAsk=JL.g;tUI='end';}}
+ tKeep();tDraw();}
+const pn=e=>JL.p[e.p]?JL.p[e.p].n:'';
+const cls=e=>e.k==='st'||e.k==='sen'?'o':e.g>0?'g':e.g<0?'r':'n';
+const headOf=e=>e.k==='st'?'המצב החמיר':e.k==='sen'?'הרופאה הבכירה':e.k==='f'?'שיחה מהשטח':e.w||'';
+function tDraw(){const o=$('tch'),v=JL.v,sc=o.querySelector('.sc'),y=sc?sc.scrollTop:0;
+ if(tUI==='view'&&o.querySelector('.pv'))return;
+ const F=JL.e.filter(e=>['d','m','st','sen','f'].includes(e.k)).slice(-60).reverse();
+ o.innerHTML=`<header><div><b>יומן המורה</b><span>${v?(v.md==='run'?v.sh+(v.pz?' · הפסקה':''):v.md==='brief'?'לפני '+v.sh:v.md==='sum'?'סיכום '+v.sh:v.md==='end'?'המשחק הסתיים':'המשחק עוד לא התחיל'):''}</span></div><span><i id="led2" class="on"></i> מחובר</span></header><div class="sc">
+ ${v?v.T.map((z,t)=>`<div class="tq" style="--c:${TC[t]}"><b>${TN[t]}</b>${z.pl?' · '+esc(z.pl):''}${z.p?' · '+esc(z.p):''}${z.st?`<div>${esc(z.st)}</div>`:''}${z.l?`<span class="al ${z.lv>1?'r':''}">${esc(z.l)}</span>`:''}${z.ph?'':'<div><small>אין טלפון מחובר</small></div>'}</div>`).join(''):''}
+ <h3>מה קרה עד עכשיו</h3>${F.length?F.map(e=>`<div class="tr ${cls(e)}"><small>${esc([TN[e.m],pn(e),headOf(e)].filter(Boolean).join(' · '))} · ${SHN[e.s].replace('משמרת ','')} ${tm2(e.t)}</small>${esc(e.c||'')}${e.x?`<p>${esc(e.x)}</p>`:''}</div>`).join(''):'<div class="tr n">כשהצוותים יתחילו להחליט, ההחלטות יופיעו כאן. אין צורך לעשות דבר.</div>'}</div>
+ <div class="ft"><button class="tb" data-t="save" ${JL.e.length?'':'disabled style="opacity:.4"'}>שמירת היומן</button><button class="tb s" data-t="view" ${JL.e.length?'':'disabled style="opacity:.4"'}>לצפייה</button></div>${tDlg()}`;
+ o.querySelector('.sc').scrollTop=y;}
+const canSh=()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[tFile()]}))}catch(_){return false}};
+function tDlg(){if(tUI!=='end'&&tUI!=='save')return'';const end=tUI==='end';return `<div class="dlg"><div><h2>${end?'המשחק הסתיים':'שמירת היומן'}</h2>${tMsg?`<p>${tMsg}</p>`:`<p>${end?'לשמור את היומן לדיון בכיתה?':'היומן יישמר כמו שהוא עכשיו. אפשר לשמור שוב בהמשך.'}</p>`}<button class="tb" data-t="dl">שמירה בטלפון</button>${canSh()?'<button class="tb s" data-t="sh">שליחה, למשל אל עצמי</button>':''}<button class="tb l" data-t="x">${tMsg?'סגירה':'לא עכשיו'}</button></div></div>`;}
+const tName=()=>{const d=new Date(JL.d||Date.now()),z=n=>String(n).padStart(2,'0');return `יומן המיון ${z(d.getDate())}-${z(d.getMonth()+1)}-${d.getFullYear()}.html`;};
+const tFile=()=>new File([jDoc(JL)],tName(),{type:'text/html'});
+function tDl(){const u=URL.createObjectURL(new Blob([jDoc(JL)],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=tName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+async function tAct(a){if(a==='save'){tMsg='';tUI='save';}else if(a==='x'){tUI='';tMsg='';}else if(a==='view')tUI='view';
+ else if(a==='dl'){tDl();tMsg='הקובץ נשלח להורדות של הטלפון. פותחים אותו משם, או ממחשב, ואפשר להדפיס.';}
+ else if(a==='sh'){try{await navigator.share({files:[tFile()],title:'יומן המיון'});tMsg='היומן נשלח.';}catch(e){if(e&&e.name!=='AbortError')tMsg='השליחה לא הצליחה. נסו "שמירה בטלפון".';}}
+ if(tOn)tDraw();else tOld();
+ if(tUI==='view'){const d=document.createElement('div');d.className='pv';d.innerHTML='<iframe title="יומן המיון"></iframe><button class="tb" data-t="x0">סגירה</button>';d.querySelector('iframe').srcdoc=jDoc(JL);$('tch').classList.remove('hid');$('tch').appendChild(d);}}
+$('tch').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='x0'){b.parentNode.remove();tUI='';if(!tOn)$('tch').classList.add('hid');else tDraw();return;}tAct(b.dataset.t);};
+// יומן מהפעם הקודמת נשאר בטלפון של המורה, למקרה שהדף נסגר לפני השמירה
+function tOld(){const z=ls.get();if(!z||!z.e||!z.e.length||tOn)return;JL=z;$('old').innerHTML=`<div class="bx1"><b>היומן האחרון עדיין בטלפון הזה</b><br>${new Date(z.d).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}${tMsg?'<br>'+tMsg:''}<button class="tb" data-t="dl">שמירה בטלפון</button>${canSh()?'<button class="tb s" data-t="sh">שליחה</button>':''}<button class="tb s" data-t="view">לצפייה</button><button class="tb l" data-t="rm">מחיקה מהטלפון</button></div>`;}
+$('old').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='rm'){try{localStorage.removeItem(JK)}catch(_){}JL={g:'',d:0,e:[],p:{},top:[],v:null};$('old').innerHTML='';return;}tAct(b.dataset.t);};
+setTimeout(tOld,0);
+// ---------- הקובץ עצמו: עמוד פתיחה, ועמוד לכל מטופל. בלי סקריפטים, כדי שייפתח בכל מכשיר ----------
+function jDoc(L){const E=L.e,OUT=['טופל לפני שהמצב החמיר','המצב החמיר, והתייצב אחרי הטיפול','הרופאה הבכירה נכנסה לעזור, והמצב התייצב'],OC=['g','o','r'];
+ const seen=[...new Set(E.filter(e=>e.p&&e.k!=='arr').map(e=>e.p))].map(i=>L.p[i]).filter(Boolean).sort((a,b)=>a.s-b.s);
+ const chip=t=>t>=0?`<i class="ch c${t}">${TN[t]}</i>`:'';
+ const fact=e=>`<span><b>${esc(e.k==='ex'?e.w:e.k==='rs'?e.w:e.k==='fa'?'המלווה: '+e.w:'המומחית: '+e.w)}</b> ${esc(e.k==='rs'&&e.c.length>120?e.c.split('. ').slice(0,2).join('. ').replace(/\.?$/,'.'):e.c)}</span>`;
+ const row=e=>`<div class="rw ${cls(e)}"><div class="h">${chip(e.m)} דקה ${tm2(e.t)} · ${esc(headOf(e))}</div><div class="c">${esc(e.c||'')}</div>${e.x?`<div class="x">${e.k==='d'&&e.g<0?'<b>מה קרה למטופל:</b> ':''}${esc(e.x)}</div>`:''}</div>`;
+ const line=p=>{let h='',f=[];const fl=()=>{if(f.length)h+=`<div class="k"><div class="h">מה התגלה</div>${f.map(fact).join('')}</div>`;f=[];};
+  E.filter(e=>e.p===p.i).forEach(e=>{if(['ex','rs','fa','as'].includes(e.k))f.push(e);else if(e.k==='arr'){}else if(e.k==='in'){fl();h+=`<div class="in">דקה ${tm2(e.t)}: ${p.m?'נכנס':'נכנסה'} ל${esc(e.c)}</div>`;}else{fl();h+=row(e);}});fl();return h;};
+ const fld=E.filter(e=>e.k==='f'),d=new Date(L.d);
+ return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>יומן המיון · כל דקה חשובה</title><style>
+*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#dfeaee;color:#16324a;font:400 18px/1.45 Heebo,"Arial Hebrew","Segoe UI",Arial,sans-serif}
+.pg{max-width:980px;margin:18px auto;background:#fff;border-radius:16px;padding:26px 30px}h1{margin:0 0 4px;font-size:1.9em;line-height:1.15;color:#0a6b79}h2{font-size:1.25em;margin:20px 0 8px;color:#0a6b79}p{margin:4px 0}.mu{color:#46687c}
+.ch{font-style:normal;font-weight:800;color:#fff;border-radius:9px;padding:0 9px;display:inline-block}.c0{background:#0a7d93}.c1{background:#c24a18}.c2{background:#6d45bd}
+.top{border:2px solid #a9ccd6;border-radius:14px;padding:12px 16px;margin:10px 0;break-inside:avoid}.top h3{margin:0 0 4px;font-size:1.12em}.q{background:#fff3d9;border-radius:10px;padding:8px 14px;margin-top:8px;font-weight:700;break-inside:avoid}.q small{display:block;font-weight:400;color:#7a4700}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #c3d9e0;padding:6px 8px;text-align:right;vertical-align:top}th{color:#0a6b79}
+.hd{display:flex;gap:18px;align-items:center;margin-bottom:10px}.hd img{width:150px;height:112px;object-fit:cover;border-radius:12px;flex:none}.hd .o{font-weight:800}.hd .o.g{color:#1c7f52}.hd .o.o{color:#a86200}.hd .o.r{color:#c22d2d}
+.rw,.k{border-right:7px solid #9db8c2;border-radius:10px;background:#f1f7f9;padding:6px 14px;margin:6px 0;break-inside:avoid}.rw.g{border-color:#2fa866;background:#eaf7f0}.rw.r{border-color:#d8433b;background:#fdeeed}.rw.o{border-color:#e59a1c;background:#fff6e6}.h{font-size:.82em;color:#46687c}.rw .c{font-weight:700;background:none}.x{font-size:.95em}
+.k{background:none;border-right-style:dotted}.k span{display:block;font-size:.88em;line-height:1.35}.in{font-size:.88em;color:#46687c;margin:6px 0;font-weight:700}.lr{font-size:.92em;margin-top:10px;break-inside:avoid}.ln{display:none}
+@media(max-width:600px){body{font-size:16px}.pg{margin:0 0 10px;border-radius:0;padding:18px 14px}.hd img{width:104px;height:78px}td,th{padding:5px 4px;font-size:.88em}}
+@media print{@page{size:A4;margin:11mm 12mm}body{background:none;font-size:9.8pt;line-height:1.34}.pg{max-width:none;margin:0;padding:0;border-radius:0;break-after:page}.pg:last-child{break-after:auto}.rw,.k{margin:1.3mm 0;padding:1mm 3.5mm}.top{padding:1.5mm 4mm;margin:2mm 0}.top p{margin:0}.q{margin-top:1.5mm;padding:1.2mm 3.5mm}h2{margin:4mm 0 1mm}td,th{padding:.9mm 2mm}.hd{margin-bottom:2mm}.hd img{width:33mm;height:25mm}.ln{display:block}.ln i{display:block;height:7mm;border-bottom:.25mm solid #9db8c2}}
+</style></head><body><div class="pg"><h1>יומן המיון</h1><p class="mu">כל דקה חשובה · ${d.toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'})}</p>
+<p>היומן נרשם לבד בזמן המשחק: מה החליט כל צוות, ומה זה עשה למטופל. <b>למה</b> החליטו כך, היומן לא יודע. את זה שואלים בכיתה.</p>
+${L.top.length?`<h2>${L.top.length>2?'שלושה רגעים שכדאי לדבר עליהם':'רגעים שכדאי לדבר עליהם'}</h2>`+L.top.map(t=>`<div class="top"><h3>${esc(t.n)} ${chip(t.m)}</h3><div class="mu">${SHN[t.s]}, דקה ${tm2(t.t)}${t.w?' · '+esc(t.w):''}</div><p><b>${esc(t.c)}</b></p>${t.x?`<p>${esc(t.x)}</p>`:''}${t.f?`<p>אחר כך: ${esc(t.f)}</p>`:''}<div class="q">${esc(t.q)}</div></div>`).join(''):''}
+${seen.length?`<h2>מי טיפל במי</h2><table><tr><th>מטופל</th><th>משמרת</th><th>במוקד</th><th>בחדר</th><th>איך זה נגמר</th></tr>${seen.map(p=>`<tr><td><b>${esc(p.n)}</b></td><td>${SHN[p.s].replace('משמרת ','')}</td><td>${chip(p.ht)}</td><td>${chip(p.rt)}</td><td>${p.d?OUT[p.out]:'הטיפול לא הסתיים'}</td></tr>`).join('')}</table>`:''}</div>
+${seen.map(p=>`<div class="pg"><div class="hd">${PH[p.i]?`<img src="${PH[p.i]}" alt="">`:''}<div><h1>${esc(p.n)}, ${p.a}</h1><div>${esc(p.c)}</div><div class="mu">${SHN[p.s]} · במוקד: ${chip(p.ht)}${p.rt>=0?' · בחדר: '+chip(p.rt):''}</div>${p.d?`<div class="o ${OC[p.out]}">${esc(p.dx)}. ${OUT[p.out]}.</div>`:'<div class="o">המשמרת הסתיימה לפני שהטיפול הושלם.</div>'}</div></div>
+${p.u&&p.su?`<p class="mu">דחיפות: הצוות קבע "${esc(p.u)}", והרופאה הבכירה הייתה קובעת "${esc(p.su)}".</p>`:''}${line(p)}${p.lr?`<div class="lr"><b>מה חשוב לזכור:</b> ${esc(p.lr)}</div>`:''}<div class="q"><small>לדיון</small>${esc(p.q)}</div><div class="ln"><i></i><i></i></div></div>`).join('')}
+${fld.length?`<div class="pg"><h1>שיחות מהשטח</h1><p class="mu">אנשים שהתקשרו למוקד להתייעץ, ולא הגיעו למיון.</p>${fld.map(e=>`<div class="rw ${cls(e)}"><div class="h">${chip(e.m)} ${SHN[e.s]} · ${esc(e.w)}: "${esc(e.q||'')}"</div><div class="c">${esc(e.c)}</div><div class="x">${esc(e.x||'')}</div></div>`).join('')}</div>`:''}</body></html>`;}
+
+const hello=()=>T&&T.send(teach?tHello():{t:'join',team});
 async function awake(){try{if('wakeLock'in navigator)await navigator.wakeLock.request('screen');}catch(_){}}
-$('go').onclick=()=>{const c=$('code').value.trim();if(!/^\d{4}$/.test(c)){$('err').textContent='הקלידו את 4 הספרות שעל הקיר';return;}if(team<0){$('err').textContent='בחרו צוות';return;}
+$('go').onclick=()=>{const c=$('code').value.trim();if(!/^\d{4}$/.test(c)){$('err').textContent='הקלידו את 4 הספרות שעל הקיר';return;}if(teach){tGo(c);return;}if(team<0){$('err').textContent='בחרו צוות';return;}
  st.set('ne-team',team);$('err').textContent='מתחברים…';$('go').disabled=true;awake();
  T=make(c,{open(){joined=true;$('join').classList.add('hid');$('app').classList.remove('hid');$('led').classList.add('on');$('me').textContent=TN[team];$('top').style.setProperty('--c',TC[team]);hello();render();},
   state(s){if(joined){$('led').classList.toggle('on',s==='connected');if(s==='connected')hello();}},err(m){if(!joined){$('err').textContent=m;$('go').disabled=false;}},
