@@ -95,7 +95,7 @@ function onMsg(m){if(!m||typeof m!=='object')return;
   else if(m.t==='mode'){const key=JSON.stringify(m.m)+(m.hint?'h':'');if(key===curKey)return;curKey=key;render(m.m,m.hint);notify();}}
 function notify(){document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash');try{navigator.vibrate&&navigator.vibrate([120,60,120]);}catch(_){}}
 function render(m,hint){const a=$('app');let h='';
-  if(m.kind==='wait'){h='<h1>'+esc(m.title||'')+'</h1><p>'+esc(m.text||'')+'</p>';if(hint)h+='<button class="sec" id="hint">💡 לשלוח רמז לחוקרים (פעם אחת לשלב)</button>';a.innerHTML=h;if(hint)$('hint').onclick=()=>{T.send({t:'hint'});$('hint').remove();};}
+  if(m.kind==='wait'){h='<h1>'+esc(m.title||'')+'</h1><p>'+esc(m.text||'')+'</p>';if(hint)h+='<button class="sec" id="hint">💡 לשלוח רמז לחוקרים</button>';a.innerHTML=h;if(hint)$('hint').onclick=()=>{T.send({t:'hint'});$('hint').remove();};}
   else if(m.kind==='vote'){h='<h1>הצבעה</h1><p>'+esc(m.q)+'</p><div class="opts">'+m.opts.map((o,i)=>'<button data-i="'+i+'">'+esc(o)+'</button>').join('')+'</div><p style="font-size:15px;opacity:.7">ההצבעה סודית</p>';a.innerHTML=h;
     a.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{T.send({t:'vote',id:m.id,opt:+b.dataset.i});a.innerHTML='<h1>ההצבעה נקלטה</h1><p>תודה! הסתכלו על הקירות.</p>';});}
   else if(m.kind==='num'||m.kind==='code'){const len=m.kind==='num'?2:(m.len||4);let v='';
