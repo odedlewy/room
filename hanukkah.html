@@ -52,6 +52,10 @@ footer{font-size:12px;opacity:.4;text-align:center;padding:6px}
 /* חוקרי הנס · דף הטלפון · © 2026 עודד לוי · כל הזכויות שמורות */
 'use strict';
 const ABLY_KEY='vL085Q.1JUw5w:HUpVZFcB748qPlSMjFPHAavjrmX5cfvCqKChNEgwbsw';
+// מזהה קבוע למכשיר: השירות סופר משתמשים חודשיים לפי clientId. אותו מזהה בכל הפעילויות באתר
+const DEV=(()=>{const nw=()=>'d'+Math.random().toString(36).slice(2,11),get=s=>{let d=s.getItem('room-dev');if(!/^d[a-z0-9]{4,12}$/.test(d||'')){d=nw();s.setItem('room-dev',d);}return d;};try{return get(localStorage);}catch(_){try{return get(sessionStorage);}catch(_){return nw();}}})();
+// pid הוא הלשונית, ונשלח בתוך ההודעה בשדה _p. קירות ישנים לא מכירים אותו ועונים לפי המכשיר
+const idFor=(mem,pid)=>{const h=mem.find(m=>m.data&&m.data.host);return h&&h.data.ids?pid:DEV;};
 const params=new URLSearchParams(location.search);const LOCAL=params.has('local');
 const $=id=>document.getElementById(id);
 const store={get(k){try{return sessionStorage.getItem(k);}catch(_){return null;}},set(k,v){try{sessionStorage.setItem(k,v);}catch(_){}}};
@@ -63,13 +67,13 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 function makePhone(code,h){const base='game:h'+code;
   if(LOCAL){const bc=new BroadcastChannel('hn-'+code);bc.onmessage=ev=>{const m=ev.data;if(m&&(m.to===pid||m.to==='*'))h.onMsg(m.d);};setTimeout(()=>h.onOpen(),40);return{send:o=>bc.postMessage({to:'host',from:pid,d:o})};}
   if(typeof AblyPubSub==='undefined'){h.onError('אין חיבור (הספרייה לא נטענה). רעננו את הדף.');return null;}
-  const rt=AblyPubSub.createClient({key:ABLY_KEY,clientId:pid,echoMessages:false,disconnectedRetryTimeout:3000});
-  const main=rt.channels.get(base),mine=rt.channels.get(base+':p:'+pid),pres=rt.channels.get(base+':presence');let opened=false;
+  const rt=AblyPubSub.createClient({key:ABLY_KEY,clientId:DEV,echoMessages:false,disconnectedRetryTimeout:3000});
+  const main=rt.channels.get(base),pres=rt.channels.get(base+':presence');let opened=false;
   const timer=setTimeout(()=>{if(!opened)h.onError('אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.');},15000);
   rt.connection.on(st=>h.onState&&h.onState(st.current));
   rt.connection.once('connected',async()=>{try{const mem=await pres.presence.get();if(!mem.some(m=>m.data&&m.data.host)){clearTimeout(timer);h.onError('לא מצאתי פעילות עם הקוד הזה. בדקו את הקוד שעל הקיר.');return;}
-    await mine.subscribe('m',m=>h.onMsg(m.data));await pres.presence.enter({});opened=true;clearTimeout(timer);h.onOpen();}catch(e){h.onError('שגיאת חיבור');}});
-  return{send:o=>main.publish('up',o).catch(()=>{})};}
+    await rt.channels.get(base+':p:'+idFor(mem,pid)).subscribe('m',m=>h.onMsg(m.data));await pres.presence.enter({_p:pid});opened=true;clearTimeout(timer);h.onOpen();}catch(e){h.onError('שגיאת חיבור');}});
+  return{send:o=>main.publish('up',{...o,_p:pid}).catch(()=>{})};}
 async function keepAwake(){try{if('wakeLock' in navigator){wake=await navigator.wakeLock.request('screen');}}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&joined){keepAwake();T&&T.send({t:'join',name:store.get('hn-name')});}});
 $('go').onclick=()=>{const code=$('code').value.trim(),name=$('name').value.trim();

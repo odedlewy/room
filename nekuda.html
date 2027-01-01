@@ -72,6 +72,8 @@ const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const LOCAL=params.has('local');
 const ABLY_KEY='vL085Q.1JUw5w:HUpVZFcB748qPlSMjFPHAavjrmX5cfvCqKChNEgwbsw';
+// מזהה קבוע למכשיר: השירות סופר משתמשים חודשיים לפי clientId. אותו מזהה בכל הפעילויות באתר
+const DEV=(()=>{const nw=()=>'d'+Math.random().toString(36).slice(2,11),get=s=>{let d=s.getItem('room-dev');if(!/^d[a-z0-9]{4,12}$/.test(d||'')){d=nw();s.setItem('room-dev',d);}return d;};try{return get(localStorage);}catch(_){try{return get(sessionStorage);}catch(_){return nw();}}})();
 const CODE=/^\d{4}$/.test(params.get('c')||'')?params.get('c'):null;
 const HAMKAR=location.href.replace(/nekuda\.html.*$/,'hamkar.html');
 const store={get(k){try{return localStorage.getItem(k);}catch(_){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(_){}}};
@@ -131,7 +133,7 @@ function connect(){
   if(LOCAL){const bc=new BroadcastChannel('wg-'+CODE);bc.onmessage=ev=>{if(ev.data&&ev.data.t==='ok')gotOk(ev.data);};$('led').className='led on';
     return {send:o=>bc.postMessage(o)};}
   if(typeof AblyPubSub==='undefined'){$('msg').textContent='ספריית התקשורת לא נטענה. רעננו את הדף.';return null;}
-  const rt=AblyPubSub.createClient({key:ABLY_KEY,clientId:'gps-'+Math.random().toString(36).slice(2,8),echoMessages:false,disconnectedRetryTimeout:3000});
+  const rt=AblyPubSub.createClient({key:ABLY_KEY,clientId:DEV,echoMessages:false,disconnectedRetryTimeout:3000});
   const ch=rt.channels.get(base);
   rt.connection.on(s=>{$('led').className='led '+(s.current==='connected'?'on':'off');});
   ch.subscribe('ok',m=>gotOk(m.data));

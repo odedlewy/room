@@ -177,6 +177,10 @@ const MAP_URL=location.href.replace(/hamkar\.html.*$/,'mapat-hamisdar-x7q4.pdf')
 const store={get(k){try{return sessionStorage.getItem(k);}catch(_){return null;}},set(k,v){try{sessionStorage.setItem(k,v);}catch(_){}}};
 const LOCAL=params.has('local');
 const ABLY_KEY='vL085Q.1JUw5w:HUpVZFcB748qPlSMjFPHAavjrmX5cfvCqKChNEgwbsw';
+// מזהה קבוע למכשיר: השירות סופר משתמשים חודשיים לפי clientId. אותו מזהה בכל הפעילויות באתר
+const DEV=(()=>{const nw=()=>'d'+Math.random().toString(36).slice(2,11),get=s=>{let d=s.getItem('room-dev');if(!/^d[a-z0-9]{4,12}$/.test(d||'')){d=nw();s.setItem('room-dev',d);}return d;};try{return get(localStorage);}catch(_){try{return get(sessionStorage);}catch(_){return nw();}}})();
+// pid הוא הלשונית, ונשלח בתוך ההודעה בשדה _p. קירות ישנים לא מכירים אותו ועונים לפי המכשיר
+const idFor=(mem,pid)=>{const h=mem.find(m=>m.data&&m.data.host);return h&&h.data.ids?pid:DEV;};
 let pid=store.get('hk-pid');if(!pid){pid='h'+Math.random().toString(36).slice(2,10);store.set('hk-pid',pid);}
 // מצב: בקבוצתי קונים מהתקציב שעל הקירות. ביחידים (או בלי קבוצה) הכלים בחינם
 const TEAMMODE=team==='L'||team==='R';
@@ -190,12 +194,12 @@ const has=it=>!!(owned[it]||info.bought[it]);
 function makeLink(c,h){const base='game:w'+c;
   if(LOCAL){const bc=new BroadcastChannel('ww-'+c);bc.onmessage=ev=>{const m=ev.data;if(m&&(m.to===pid))h.onMsg(m.d);};setTimeout(()=>h.onOpen(),40);return{send:o=>bc.postMessage({to:'host',from:pid,d:o})};}
   if(typeof AblyPubSub==='undefined'){h.onError('אין חיבור לאינטרנט');return null;}
-  const rt=AblyPubSub.createClient({key:ABLY_KEY,clientId:pid,echoMessages:false,disconnectedRetryTimeout:3000});
-  const main=rt.channels.get(base),mine=rt.channels.get(base+':p:'+pid),pres=rt.channels.get(base+':presence');let opened=false;
+  const rt=AblyPubSub.createClient({key:ABLY_KEY,clientId:DEV,echoMessages:false,disconnectedRetryTimeout:3000});
+  const main=rt.channels.get(base),pres=rt.channels.get(base+':presence');let opened=false;
   const timer=setTimeout(()=>{if(!opened)h.onError('אין חיבור לשרת');},12000);
   rt.connection.once('connected',async()=>{try{const mem=await pres.presence.get();if(!mem.some(m=>m.data&&m.data.host)){clearTimeout(timer);h.onError('nogame');return;}
-    await mine.subscribe('m',m=>h.onMsg(m.data));opened=true;clearTimeout(timer);h.onOpen();}catch(e){h.onError('שגיאת חיבור');}});
-  return{send:o=>main.publish('up',o).catch(()=>{})};}
+    await rt.channels.get(base+':p:'+idFor(mem,pid)).subscribe('m',m=>h.onMsg(m.data));opened=true;clearTimeout(timer);h.onOpen();}catch(e){h.onError('שגיאת חיבור');}});
+  return{send:o=>main.publish('up',{...o,_p:pid}).catch(()=>{})};}
 
 function connect(c,onDone){
   const L=makeLink(c,{onOpen:()=>{conn=L;L.send({t:'s3hello',team});onDone&&onDone(true);},

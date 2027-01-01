@@ -516,6 +516,14 @@ body.wc.flash{animation:flw .9s}
    פעילות חדשה = אובייקט חדש בחלק 3, ובדרך כלל בלי לגעת בטלפון. */
 'use strict';
 const ABLY_KEY = 'vL085Q.1JUw5w:HUpVZFcB748qPlSMjFPHAavjrmX5cfvCqKChNEgwbsw';
+// מזהה קבוע למכשיר: השירות סופר משתמשים חודשיים לפי clientId. אותו מזהה בכל הפעילויות באתר
+const DEV=(()=>{const nw=()=>'d'+Math.random().toString(36).slice(2,11),get=s=>{let d=s.getItem('room-dev');if(!/^d[a-z0-9]{4,12}$/.test(d||'')){d=nw();s.setItem('room-dev',d);}return d;};try{return get(localStorage);}catch(_){try{return get(sessionStorage);}catch(_){return nw();}}})();
+// pid הוא הלשונית, ונשלח בתוך ההודעה בשדה _p. קירות ישנים לא מכירים אותו ועונים לפי המכשיר
+const idFor=(mem,pid)=>{const h=mem.find(m=>m.data&&m.data.host);return h&&h.data.ids?pid:DEV;};
+// מזהה קבוע לקירות ולמסך המורה. אם האחסון חסום, מזהה אחד קבוע
+const wallId=()=>{try{let w=localStorage.getItem('room-wall');if(!/^wall-[a-z0-9]{4,12}$/.test(w||'')){w='wall-'+Math.random().toString(36).slice(2,8).padEnd(4,'0');localStorage.setItem('room-wall',w);}return w;}catch(_){return'wall-room';}};
+// מזהה הלשונית מגיע בשדה _p. דף טלפון ישן לא שולח אותו, ואז לפי clientId. CX זוכר איזו לשונית שייכת לכל חיבור
+const CX={},pidOf=m=>{const p=String(m.data&&typeof m.data._p==='string'&&m.data._p||m.clientId||'').slice(0,40);if(p&&m.connectionId)CX[m.connectionId]=p;return p;},leftId=m=>CX[m.connectionId]||pidOf(m);
 const PUBLIC_URL = 'https://odedlewy.github.io/room/snaaap/';
 const SHOW_URL = 'odedlewy.github.io/room/snaaap';
 const CH = 's';                          // אות הערוץ: game:sCODE
@@ -723,7 +731,7 @@ function startHost() {
     }
     function openAbly() {
       if (typeof AblyPubSub === 'undefined') { h.onError('nolib'); return; }
-      const rt = AblyPubSub.createClient({ key:ABLY_KEY, clientId:'host-' + Math.random().toString(36).slice(2, 8), echoMessages:false, disconnectedRetryTimeout:3000 });
+      const rt = AblyPubSub.createClient({ key:ABLY_KEY, clientId:wallId(), echoMessages:false, disconnectedRetryTimeout:3000 });
       const main = rt.channels.get(base), pres = rt.channels.get(base + ':presence');
       ably = { rt, all:rt.channels.get(base + ':all'), outs:{} };
       rt.connection.on(st => h.onAblyState && h.onAblyState(st.current));
@@ -731,9 +739,9 @@ function startHost() {
         try {
           const mem = await pres.presence.get();
           if (mem.some(m => m.data && m.data.host)) { h.onError('taken'); return; }
-          await pres.presence.enter({ host:true });
-          await main.subscribe('up', msg => { const pid = String(msg.clientId || '').slice(0, 40); if (pid && msg.data) h.onMsg(pid, msg.data, 'ably'); });
-          pres.presence.subscribe('leave', m => h.onLeave(m.clientId, 'ably'));
+          await pres.presence.enter({host:true,ids:1});
+          await main.subscribe('up', msg => { const pid = pidOf(msg); if (pid && msg.data) h.onMsg(pid, msg.data, 'ably'); });
+          pres.presence.subscribe('leave', m => h.onLeave(leftId(m), 'ably'));
           h.onReady();
         } catch (e) { h.onError('err'); }
       });
@@ -3556,19 +3564,19 @@ function startPhone() {
       return { send:o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }, close(){ closed = true; clearTimeout(timer); try { ws && ws.close(); } catch (_) {} } };
     }
     if (typeof AblyPubSub === 'undefined') { h.onError('אין חיבור (הספרייה לא נטענה). רעננו את הדף.'); return null; }
-    const rt = AblyPubSub.createClient({ key:ABLY_KEY, clientId:pid, echoMessages:false, disconnectedRetryTimeout:3000 });
-    const main = rt.channels.get(base), mine = rt.channels.get(base + ':p:' + pid), all = rt.channels.get(base + ':all'), pres = rt.channels.get(base + ':presence'); let opened = false;
+    const rt = AblyPubSub.createClient({ key:ABLY_KEY, clientId:DEV, echoMessages:false, disconnectedRetryTimeout:3000 });
+    const main = rt.channels.get(base), all = rt.channels.get(base + ':all'), pres = rt.channels.get(base + ':presence'); let opened = false;
     const timer = setTimeout(() => { if (!opened) h.onError('אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.'); }, 15000);
     rt.connection.on(st => h.onState && h.onState(st.current));
     rt.connection.once('connected', async () => {
       try {
         const mem = await pres.presence.get();
         if (!mem.some(m => m.data && m.data.host)) { clearTimeout(timer); h.onError('לא מצאתי פעילות עם הקוד הזה. בדקו את הקוד שעל המסך.'); try { rt.close(); } catch (_) {} return; }
-        await mine.subscribe('m', m => h.onMsg(m.data)); await all.subscribe('b', m => h.onMsg(m.data));
-        await pres.presence.enter({}); opened = true; clearTimeout(timer); h.onOpen();
+        await rt.channels.get(base+':p:'+idFor(mem,pid)).subscribe('m', m => h.onMsg(m.data)); await all.subscribe('b', m => h.onMsg(m.data));
+        await pres.presence.enter({_p:pid}); opened = true; clearTimeout(timer); h.onOpen();
       } catch (e) { h.onError('שגיאת חיבור. נסו שוב.'); }
     });
-    return { send:o => main.publish('up', o).catch(() => {}), close(){ try { rt.close(); } catch (_) {} } };
+    return { send:o => main.publish('up',{...o,_p:pid}).catch(() => {}), close(){ try { rt.close(); } catch (_) {} } };
   }
   async function keepAwake() { try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch (_) {} }
   const sendJoin = () => P && !kicked && P.send({ t:'join', name:store.get('sn-name') });
